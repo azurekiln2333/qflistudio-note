@@ -1,0 +1,46 @@
+{
+  "app": {
+    // 签名材料来自 DevEco 的「Automatically generate signature」：
+    //
+    // hvigor 不会自动挑「唯一的那一个」，缺了它只会打
+    // 然后跳过 SignHap（`SignHap... after 1 ms`），产出 entry-default-unsigned.hap，
+    // 装到设备上报：
+    //   code:9568320  error: no signature file.
+    //
+    // 自动生成，要么去 AGC 新建应用重签。把 bundleName 改回 com.azurekiln.qflistudio
+    // 也能复用主工程那套，但两个 App 会互相覆盖安装。
+    "products": [
+      {
+        "name": "default",
+        "compatibleSdkVersion": "5.1.0(18)",
+        "runtimeOS": "HarmonyOS",
+        "targetSdkVersion": "6.1.1(24)"
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "profile"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
