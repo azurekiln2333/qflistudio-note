@@ -1,0 +1,65 @@
+{
+  "artifact": "ohos/entry/build/default/outputs/default/entry-default-unsigned.hap",
+  "sha256": "ba7c21824970b177a0830030198b7e6b849864ba115da86621d7ed1d7a4632d5",
+  "evidenceScope": "Package contents only; no signing or device acceptance",
+  "assetChecks": [
+    {
+      "asset": "note_examples_blocks.json",
+      "bytes": 35464,
+      "sha256": "3221f85a20cc9746100cd229dce561c85ecd93255211f39cc93de1f8344643a9",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_examples_documents.json",
+      "bytes": 30198,
+      "sha256": "a9948d520b77a2e432b2bfc36efa1e1e91bfec457cc906b40fa2029268ccdd16",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_examples_gfm.json",
+      "bytes": 17377,
+      "sha256": "c0b4b2469b646ef257499f1139b5a633c42361d3aff1865ee13e587ca3b52e36",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_examples_inline.json",
+      "bytes": 21479,
+      "sha256": "3ec5e8c89856d9c3cfeffcd97c5948f41e72ccdc407efeac8a85df13541fa9da",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_examples_languages.json",
+      "bytes": 19640,
+      "sha256": "51d11a881d4d14f68e7c4189f65373e3aa87eafde632c52c62c9384c7a51fcb6",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_examples_links.json",
+      "bytes": 22380,
+      "sha256": "9fe3e0e4151e4e78c18a8df0bf2bd8351fb3de8954c121f423c7439cc6aba832",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_examples_math.json",
+      "bytes": 13360,
+      "sha256": "10f0f6bd3ceb523114913ab408c695f4bd25dbf44e724e36b9a8a9bdd5c71569",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_examples_tables.json",
+      "bytes": 14525,
+      "sha256": "823c7dec136e4912ebb5229b9050997c104567324f40b536cadc350f0cc29fe1",
+      "matchesSource": true
+    },
+    {
+      "asset": "note_tutorials.json",
+      "bytes": 37332,
+      "sha256": "ca03090b4d8c8b1e9d67763c71c5ca3303c9272ca9907872ff8cbd9207a856e2",
+      "matchesSource": true
+    }
+  ],
+  "engineLibraries": [
+    "libs/arm64-v8a/libflutter.so",
+    "libs/x86_64/libflutter.so"
+  ]
+}

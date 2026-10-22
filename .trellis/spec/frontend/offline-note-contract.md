@@ -1,0 +1,64 @@
+# Offline QFLINote contract
+
+## Existing architecture
+
+`lib/main.dart` installs `noteProfile` (`isOffline: true`, `runtimeKind: markdown-preview`) before bootstrap. `MarkdownWorkspace` supports standalone document locations and `DocumentToolRequest` from the common editor. Save paths and native content/file URIs go through `lib/document/note_document.dart`; preferences and recent files use `NoteStore`.
+
+`MarkdownParser` is the common pure-Dart AST producer. `MarkdownPreview` and `MarkdownHtmlExporter` must share heading anchors, task behavior and supported extension semantics. `MarkdownHighlightController` owns source spans and must preserve editing selection and composing ranges.
+
+## Required behavior
+
+- All product features operate offline. Resource resolution must never create a network image/provider, download a script/style/font, or launch a remote URL. Preserve remote references as readable source or placeholders; local file/data images and local Markdown links remain useful.
+- Export is standalone HTML with inline style and inert unsupported source (including math/Mermaid). Do not introduce remote dependencies or execute raw user HTML.
+- Tools belong directly on the tools tab. Reuse the actual editor/preview/analyzer rather than maintain a different toy parser.
+- Diagnostics are conservative Markdown findings with exact source ranges. Share the diagnostic result between source markers and Problems entries; jump to the selected range. Suppress misleading findings inside fenced/indented code and supported HTML where appropriate.
+- Store content in the product repository. Verify the full authored inventory and expected behavior, not a selected prefix or count-only test.
+- Keep controllers owned by mounted state until disposal; cancel timers/listeners in `dispose`, and guard asynchronous UI work with `mounted`.
+- Report host tests, OHOS package compilation and actual device execution separately. Do not call a host renderer test an OHOS runtime pass.
+
+## Verification
+
+Run `dart analyze lib test`, meaningful focused tests and the full `flutter test` suite. Rendering/interaction tests cover narrow widths and large text where layout changes. Preserve user WIP and other agents' files; commits list explicit reviewed paths.
+
+## Executable integration contract
+
+### 1. Scope / Trigger
+
+Applies when editing the Note profile, preview/export, Tools tab, content repository or diagnostic adapter. Common core is owned by the C coordinator; product adapters consume its API without duplicating editor scheduling or multi-root persistence.
+
+### 2. Signatures
+
+- `MarkdownResourcePolicy.classifyNavigation(href)` and `resolveLocalPath(href, baseDirectory)` guard workspace navigation; `exportImageSource(src, baseDirectory)` guards emitted images.
+- `MarkdownDiagnostics.analyze(String)` returns findings with UTF-16 half-open `start`/`end`, one-based `line`/`column`, code, message and severity.
+- `NoteCodeAnalyzer.analyze(CodeAnalysisRequest)` maps the matching active unsaved snapshot to core diagnostics. Missing/stale snapshots and unsupported extensions return `unavailableReason`.
+- `NoteHubPage.tab(ProjectStore, VoidCallback)` embeds the actual tools and forwards the shell terminal callback.
+- `NoteContentRepository()` is registered with `StudioProfile.contentRepositoryFactory`; content is packaged under `assets/content/`.
+
+### 3. Contracts
+
+Workspace diagnostics and highlight spans receive the same findings; text changes clear stale findings immediately, then refresh after the preview debounce. Problems selection sets the real editor selection and focus. Output records actual preview/actions, retains at most 100 entries and supports clearing.
+
+Content IDs and shard membership are pinned independently in `note_content_manifest.dart`. JSON `count` alone cannot bind inventory. Expected visible text and HTML are authored oracles, not regenerated from renderer output. Code fences display source and never promise execution of their indicated language.
+
+### 4. Validation & Error Matrix
+
+| Input/condition | Required outcome |
+|---|---|
+| HTTP/custom/protocol-relative/UNC or remote-host file reference | Inert placeholder/link text; no provider/system launch |
+| Entity-encoded raw HTML URL | Decode once before policy; escape emitted attributes fully |
+| Relative local path with a path-based document | Resolve against original directory, including export to another folder |
+| URI-backed document without authorized directory | No invented sibling path/grant; report missing local base |
+| Edited buffer/revision mismatch | Discard stale findings or return unavailable |
+| Remove entry and decrement its JSON count | Independent ID manifest rejects deletion |
+
+### 5. Good/Base/Bad Cases
+
+Good: local PNG successfully decodes; unsaved broken anchor navigates from Problems; 360px tools with 1.8x text work directly. Base: an empty diagnostic result is a real successful analysis. Bad: a provider/widget exists but only displays an error fallback; self-declared counts shrink with deleted content; host rendering is called OHOS proof.
+
+### 6. Tests Required
+
+Run the full inventory validator, actual per-example/lesson widgets, complete code-fence visibility, real PNG frame decode, negative resource cases, source/IME offsets and real FunctionsTab interactions. File IO in widget tests starts outside fake async; alternate `runAsync` and `pump` while observing real load/persist completion before deleting fixtures. Do not await a fake-zone IO chain from teardown.
+
+### 7. Wrong vs Correct
+
+Wrong: intercept Markdown source with a second regex sanitizer in Tools, or export without the original directory. Correct: pass exact source to shared preview/export and use their centralized resource policy with `baseDirectory`. Wrong: assert `Image` exists. Correct: resolve its image stream and verify a decoded frame.

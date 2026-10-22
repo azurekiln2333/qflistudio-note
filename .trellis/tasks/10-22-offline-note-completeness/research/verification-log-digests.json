@@ -1,0 +1,22 @@
+{
+  "final-analyze.log": {
+    "bytes": 806,
+    "sha256": "805f77b175ff2956cfa848f174ccefc4a1b2fd8cf86bf50f1585cbeeb1ac1d4c"
+  },
+  "final-test.log": {
+    "bytes": 38921,
+    "sha256": "6d1279c1756bade297d45bc74cdeae1b35086065aa7a97cc671d035096bf5883"
+  },
+  "final-content-validator.log": {
+    "bytes": 582,
+    "sha256": "c3d84132bfb03fa1fb57e40fed7ba35730669e18da9603899bbbcfc5561c09ab"
+  },
+  "final-native-bridge-check.log": {
+    "bytes": 286,
+    "sha256": "63384c7969d5482a04abeeed954da8034ed946e46da31006a2c8bfdd984e149f"
+  },
+  "final-ohos-package.log": {
+    "bytes": 86563,
+    "sha256": "698b37f88a37141403344c47fd6f05d53d6a5a1cb2679a548556778e1d629876"
+  }
+}
