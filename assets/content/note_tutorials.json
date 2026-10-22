@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 1,
+  "count": 4,
+  "entries": [
+    {
+      "id": "tutorial-markdown-basics",
+      "language": "markdown",
+      "type": "markdown",
+      "locale": "zh-CN",
+      "level": "beginner",
+      "title": "Markdown 基础：从一段文字到一篇笔记",
+      "summary": "六节课覆盖强调、标题、列表、链接、行内代码与表格，每节都给出可粘贴的源码与预期渲染。",
+      "concepts": ["markdown", "basics"],
+      "source": "curated",
+      "license": "CC-BY-4.0",
+      "updatedAt": "2026-10-22",
+      "lessons": [
+        {
+          "id": "lesson-basics-emphasis",
+          "title": "强调：加粗与斜体",
+          "summary": "用成对的星号或下划线表达强调，注意标记要贴着文字。",
+          "objective": "能在句子中正确加粗或倾斜任意片段，并知道嵌套写法。",
+          "prerequisites": [],
+          "concepts": ["emphasis", "strong", "italic"],
+          "explain": "Markdown 用成对的标记包裹文字：双星号或双下划线表示加粗，单星号或单下划线表示斜体。三个星号会同时加粗并倾斜，渲染结果是 em 里套 strong。标记必须紧贴文字，`** 文字 **` 这种带空格写法通常不会生效，所以写的时候不要把空格留在标记内侧。",
+          "code": "**加粗** 与 *斜体*，以及 ***又粗又斜***。\n",
+          "output": "三个片段分别是 strong、em、em>strong；星号本身不显示。",
+          "expectedHtml": ["<strong>加粗</strong>", "<em>斜体</em>", "<em><strong>又粗又斜</strong></em>"],
+          "exampleIds": ["inline-bold", "inline-italic", "inline-bold-italic", "inline-nested-emphasis"],
+          "pitfalls": ["标记与文字之间留空格会导致不生效", "单词内部的单下划线（snake_case）不会触发斜体"],
+          "exercises": [
+            {
+              "prompt": "把“重要”两个字加粗，同时把“注意”写成斜体。",
+              "hint": "加粗用两个星号，斜体用一个星号。",
+              "answer": "**重要** 与 *注意*"
+            }
+          ]
+        },
+        {
+          "id": "lesson-basics-headings",
+          "title": "标题与大纲",
+          "summary": "井号数量决定标题级别，大纲面板按标题顺序生成跳转项。",
+          "objective": "能写出 1-6 级标题，并理解锚点如何生成。",
+          "prerequisites": ["lesson-basics-emphasis"],
+          "concepts": ["heading", "outline", "slug"],
+          "explain": "行首写 1 到 6 个井号再加一个空格，就得到对应级别的标题；井号后没有空格时只是普通文字。标题会进入大纲面板，锚点由标题的纯文本生成：空格变连字符、标点被去掉、中文保留。同名标题的第二个锚点会自动加 `-1`，所以页内跳转不会串位。",
+          "code": "# 一级标题\n\n## 二级标题\n\n### 三级标题\n",
+          "output": "生成 h1/h2/h3 三个标题，锚点分别是“一级标题”“二级标题”“三级标题”，大纲按顺序列出三项。",
+          "expectedHtml": ["<h1 id=\"一级标题\">一级标题</h1>", "<h2 id=\"二级标题\">二级标题</h2>", "<h3 id=\"三级标题\">三级标题</h3>"],
+          "exampleIds": ["heading-h1", "heading-h2", "heading-h3", "heading-duplicate-slug", "heading-requires-space"],
+          "pitfalls": ["井号后漏掉空格就不再是标题", "把标题写在引用或列表里不会进入大纲"],
+          "exercises": [
+            {
+              "prompt": "写一个二级标题“安装步骤”。",
+              "hint": "两个井号加一个空格。",
+              "answer": "## 安装步骤"
+            }
+          ]
+        },
+        {
+          "id": "lesson-basics-lists",
+          "title": "列表与嵌套",
+          "summary": "短横、星号、加号都是无序列表，数字加点号是有序列表，缩进两空格即可嵌套。",
+          "objective": "能写无序、有序与两层嵌套列表。",
+          "prerequisites": ["lesson-basics-headings"],
+          "concepts": ["list", "unordered", "ordered", "nesting"],
+          "explain": "行首的 `-`、`*`、`+` 加空格生成无序列表，`1.` 或 `1)` 生成有序列表。子项比父项多缩进两个空格就会成为子列表，类型可以混用：无序里可以套有序。列表项之间留空行会让列表变“松散”，每项会多包一层段落，行距更大。",
+          "code": "- 外层\n  - 内层\n\n1. 第一步\n2. 第二步\n",
+          "output": "一个两层无序列表加一个两项有序列表；内层项目缩进显示。",
+          "expectedHtml": ["<ul>", "<li>外层", "<li>内层</li>", "<ol>", "<li>第一步</li>"],
+          "exampleIds": ["list-unordered-dash", "list-nested-unordered", "list-ordered", "list-loose", "list-ordered-start"],
+          "pitfalls": ["缩进不足会让子项变成同级项", "列表项之间空行会改变紧凑程度"],
+          "exercises": [
+            {
+              "prompt": "写一个两项有序列表：先“打开”，再“保存”。",
+              "hint": "用数字加点号。",
+              "answer": "1. 打开\n2. 保存"
+            }
+          ]
+        },
+        {
+          "id": "lesson-basics-links",
+          "title": "链接：本地优先，远程降级",
+          "summary": "方括号写文字、圆括号写地址；本地目标保留可点链接，远程地址在导出时降级为文字。",
+          "objective": "能区分本地链接与远程链接的行为差异。",
+          "prerequisites": ["lesson-basics-headings"],
+          "concepts": ["link", "anchor", "offline"],
+          "explain": "链接语法是 `[文字](地址)`。指向同目录文档的相对地址（如 `other.md`）和页内锚点（如 `#小节`）属于本地目标，预览与导出都会保留可点击的 a 标签。`http`/`https` 远程地址不会生成可点链接：导出时降级成“文字 (地址)”的纯文本，预览点击也只交给工作台判断，绝不自动发起网络请求。",
+          "code": "[本地文档](other.md) 与 [页内锚点](#小节)\n\n## 小节\n",
+          "output": "两个本地链接都保留 a 标签，href 分别是 other.md 与编码后的 #小节。",
+          "expectedHtml": ["<a href=\"other.md\">本地文档</a>", "<a href=\"#%E5%B0%8F%E8%8A%82\">页内锚点</a>"],
+          "exampleIds": ["link-relative-document", "link-anchor", "link-inline", "link-javascript-blocked"],
+          "pitfalls": ["远程链接不要指望导出后还能点击", "javascript: 等可执行 scheme 会被剥掉"],
+          "exercises": [
+            {
+              "prompt": "写一个指向同目录 readme.md 的链接，文字为“说明”。",
+              "hint": "相对路径直接写在圆括号里。",
+              "answer": "[说明](readme.md)"
+            }
+          ]
+        },
+        {
+          "id": "lesson-basics-code",
+          "title": "行内代码与围栏代码",
+          "summary": "反引号包裹行内片段，三个反引号加语言名生成带高亮的代码块。",
+          "objective": "能写行内代码与指定语言的代码块。",
+          "prerequisites": ["lesson-basics-emphasis"],
+          "concepts": ["code", "fence", "highlight"],
+          "explain": "单个反引号包裹的内容是行内代码，内部的 Markdown 标记不会解析；代码里要显示反引号时用两个反引号包裹。三个反引号（或波浪号）另起一行是围栏代码块，后面可以写语言名，预览会按该语言高亮并在右上角显示语言标签与复制按钮。代码块是展示内容，不会被执行。",
+          "code": "行内 `code` 与代码块：\n\n```dart\nvoid main() {}\n```\n",
+          "output": "行内片段是 code 元素；代码块是 pre/code 且带 language-dart 类。",
+          "expectedHtml": ["<code>code</code>", "<pre><code class=\"language-dart\">void main() {}"],
+          "exampleIds": ["inline-code", "inline-code-backtick", "fence-dart", "fence-no-language"],
+          "pitfalls": ["围栏没闭合会把后面的正文都当成代码", "代码块不会执行，只是高亮显示"],
+          "exercises": [
+            {
+              "prompt": "写一个 python 代码块，内容为 print(1)。",
+              "hint": "三个反引号后写 py 或 python。",
+              "answer": "```py\nprint(1)\n```"
+            }
+          ]
+        },
+        {
+          "id": "lesson-basics-tables",
+          "title": "表格与对齐",
+          "summary": "表头、分隔行、数据行三段式，冒号控制每列对齐。",
+          "objective": "能写两到三列表格并控制对齐方式。",
+          "prerequisites": ["lesson-basics-lists"],
+          "concepts": ["table", "alignment"],
+          "explain": "表格由表头行、分隔行和数据行组成，列之间用竖线分隔。分隔行里冒号的位置决定对齐：左边冒号左对齐、两侧冒号居中、右边冒号右对齐。数字列建议右对齐，读起来更整齐。缺少分隔行的竖线文字不会变成表格。",
+          "code": "| 项目 | 金额 |\n| :--- | ---: |\n| 咖啡 | 28 |\n| 面包 | 12 |\n",
+          "output": "两列表格：项目列左对齐，金额列右对齐，两个数据行。",
+          "expectedHtml": ["<th align=\"left\">项目</th>", "<th align=\"right\">金额</th>", "<td align=\"right\">28</td>"],
+          "exampleIds": ["table-basic", "table-align-left", "table-align-right", "table-empty-table-like-text"],
+          "pitfalls": ["分隔行缺失时整段只是普通文字", "单元格里的竖线要转义成 \\|"],
+          "exercises": [
+            {
+              "prompt": "写一个两列表格，表头为“名称”“数量”，一行数据“苹果”“3”。",
+              "hint": "别忘了中间的分隔行。",
+              "answer": "| 名称 | 数量 |\n| --- | --- |\n| 苹果 | 3 |"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial-markdown-documents",
+      "language": "markdown",
+      "type": "markdown",
+      "locale": "zh-CN",
+      "level": "intermediate",
+      "title": "Markdown 文档：元数据、目录、脚注与离线导出",
+      "summary": "把散落的语法组织成一篇真正的文档：Front Matter、目录、脚注、提示块、任务列表与离线导出规则。",
+      "concepts": ["markdown", "document", "offline"],
+      "source": "curated",
+      "license": "CC-BY-4.0",
+      "updatedAt": "2026-10-22",
+      "lessons": [
+        {
+          "id": "lesson-docs-front-matter",
+          "title": "Front Matter：文档元数据",
+          "summary": "文件开头两条 --- 之间的键值对不进入正文，用来存标题、标签等元数据。",
+          "objective": "能写合法的 Front Matter 并知道它的边界条件。",
+          "prerequisites": ["tutorial-markdown-basics"],
+          "concepts": ["front-matter", "metadata"],
+          "explain": "文档第一行是 `---`，之后每行写 `key: value`，再用一条 `---` 结束，这段内容就是 Front Matter。它不会渲染进正文，预览里显示为一张元数据卡片，导出时用 `title` 作为 HTML 标题。值两侧成对的引号会被去掉。注意它必须出现在文件最开头：正文中间的分隔线只是分隔线，缺少结束线的区块也不算元数据。",
+          "code": "---\ntitle: 我的笔记\ntags: 写作, 教程\n---\n\n# 正文\n",
+          "output": "元数据解析出 title 与 tags，正文只渲染 h1“正文”。",
+          "expectedHtml": ["<h1 id=\"正文\">正文</h1>"],
+          "exampleIds": ["frontmatter-basic", "frontmatter-quoted", "frontmatter-not-at-top", "frontmatter-unclosed"],
+          "pitfalls": ["Front Matter 不在第一行就失效", "缺少结束的 --- 会吞掉后面的内容"],
+          "exercises": [
+            {
+              "prompt": "写一个只含 title: 日记 的 Front Matter，正文是“今天很好”。",
+              "hint": "两条 --- 包住一行键值。",
+              "answer": "---\ntitle: 日记\n---\n\n今天很好"
+            }
+          ]
+        },
+        {
+          "id": "lesson-docs-toc",
+          "title": "目录：[TOC]",
+          "summary": "独占一段的 [TOC] 会展开成按标题级别缩进的目录。",
+          "objective": "能用 [TOC] 生成目录并理解它依赖标题。",
+          "prerequisites": ["lesson-basics-headings"],
+          "concepts": ["toc", "anchor"],
+          "explain": "在正文里单独写一行 `[TOC]`，预览会把它替换成目录卡片，导出会替换成 nav 导航。目录项来自文档里的标题，层级决定缩进；点目录项会滚动到对应标题。没有标题时目录为空，不会留下空框或字面量 `[TOC]`。",
+          "code": "[TOC]\n\n# 安装\n\n## 依赖\n\n# 使用\n",
+          "output": "生成 nav.toc，包含 toc-h1 与 toc-h2 三类条目，正文标题保持原样。",
+          "expectedHtml": ["<nav class=\"toc\">", "class=\"toc-h1\"", "class=\"toc-h2\""],
+          "exampleIds": ["toc-basic", "toc-with-h3", "toc-no-headings"],
+          "pitfalls": ["[TOC] 必须独占一段", "没有标题时不会生成目录"],
+          "exercises": [
+            {
+              "prompt": "在“# 手册”和“## 安装”之前插入一个目录。",
+              "hint": "目录标记单独占一行。",
+              "answer": "[TOC]\n\n# 手册\n\n## 安装"
+            }
+          ]
+        },
+        {
+          "id": "lesson-docs-footnotes",
+          "title": "脚注：正文标记与文末定义",
+          "summary": "用 [^标签] 在正文标记，文末写对应定义，导出为脚注区块。",
+          "objective": "能写单个和多个脚注。",
+          "prerequisites": ["lesson-basics-links"],
+          "concepts": ["footnote", "gfm"],
+          "explain": "正文里写 `[^1]` 或 `[^名称]` 标记脚注位置，文末用同样标签加冒号写内容。渲染时正文出现上标编号，文末生成 footnotes 区块并带返回链接。脚注内容是普通段落，可以加粗、放行内代码。多个脚注按出现顺序自动编号。",
+          "code": "结论[^1]，补充[^2]。\n\n[^1]: 第一条说明。\n[^2]: 第二条说明。\n",
+          "output": "正文两个脚注引用，文末一个 footnotes 区块含两条定义。",
+          "expectedHtml": ["<sup class=\"footnote-ref\">", "<section class=\"footnotes\">", "第一条说明。", "第二条说明。"],
+          "exampleIds": ["footnote-single", "footnote-multiple", "footnote-with-formatting"],
+          "pitfalls": ["正文标记与定义标签必须完全一致", "缺少定义时脚注不会展开"],
+          "exercises": [
+            {
+              "prompt": "给“结论”加一个脚注，内容为“来自实验”。",
+              "hint": "正文写 [^a]，文末写 [^a]: 内容。",
+              "answer": "结论[^a]\n\n[^a]: 来自实验"
+            }
+          ]
+        },
+        {
+          "id": "lesson-docs-alerts",
+          "title": "提示块：五种语义",
+          "summary": "引用里写 [!NOTE]/[!TIP]/[!IMPORTANT]/[!WARNING]/[!CAUTION] 生成不同颜色的提示块。",
+          "objective": "能选择合适的提示块类型表达说明、技巧、重要、警告与危险。",
+          "prerequisites": ["lesson-basics-lists"],
+          "concepts": ["alert", "gfm"],
+          "explain": "在引用块第一行写 `[!TYPE]`，后面继续用 `>` 写正文，就得到 GitHub 风格提示块。五种类型分别是 NOTE（说明）、TIP（技巧）、IMPORTANT（重要）、WARNING（警告）、CAUTION（危险），预览用不同颜色与图标区分，标题文字本地化。正文里可以放列表等块级结构。",
+          "code": "> [!WARNING]\n> 覆盖文件前请备份。\n",
+          "output": "生成 markdown-alert-warning 容器，标题为 Warning，正文为提示文字。",
+          "expectedHtml": ["markdown-alert-warning", "覆盖文件前请备份。"],
+          "exampleIds": ["alert-note", "alert-tip", "alert-warning", "alert-with-list"],
+          "pitfalls": ["类型名必须大写且写在引用第一行", "普通引用不会变成提示块"],
+          "exercises": [
+            {
+              "prompt": "写一个 TIP 提示块，内容为“先保存”。",
+              "hint": "第一行是 > [!TIP]。",
+              "answer": "> [!TIP]\n> 先保存"
+            }
+          ]
+        },
+        {
+          "id": "lesson-docs-tasks",
+          "title": "任务列表与勾选写回",
+          "summary": "方括号里留空或写 x 表示未完成与已完成，预览里可直接勾选并写回源码。",
+          "objective": "能写任务列表并理解序号与源码的对应关系。",
+          "prerequisites": ["lesson-basics-lists"],
+          "concepts": ["task-list", "gfm"],
+          "explain": "在列表项里写 `[ ]` 或 `[x]` 就得到任务项，预览显示复选框。勾选预览里的复选框会按“第几个任务项”修改源码里对应的字符，所以任务顺序必须与源码一致。代码块里的 `- [ ]` 只是示例文字，不生成复选框，也不计入任务序号。",
+          "code": "- [ ] 补测试\n- [x] 写文档\n",
+          "output": "两个任务项：第一个未勾选，第二个带 checked；任务序号为 0 和 1。",
+          "expectedHtml": ["class=\"contains-task-list\"", "type=\"checkbox\" disabled", "checked=\"true\""],
+          "exampleIds": ["task-unchecked", "task-checked", "task-mixed", "task-code-not-counted"],
+          "pitfalls": ["方括号里只认空格和 x", "代码块里的任务标记不参与勾选"],
+          "exercises": [
+            {
+              "prompt": "写两个任务项：已完成“写大纲”，未完成“补正文”。",
+              "hint": "已完成的方括号里写 x。",
+              "answer": "- [x] 写大纲\n- [ ] 补正文"
+            }
+          ]
+        },
+        {
+          "id": "lesson-docs-offline-export",
+          "title": "离线导出：图片与链接的边界",
+          "summary": "导出是自包含 HTML：本地图片可用，远程图片与远程链接都不会变成可加载资源。",
+          "objective": "能判断哪些图片与链接在离线导出后仍然可用。",
+          "prerequisites": ["lesson-basics-links"],
+          "concepts": ["offline", "export", "image", "link"],
+          "explain": "导出文件不引用任何 CDN、脚本或远程图片。本地相对图片会保留（有文档目录时转成绝对 file: 地址），栅格 `data:image/png` 等可以内联；远程 `http(s)` 图片换成“已阻止远程资源”的占位文字，协议相对地址与 SVG data URI 也被阻止。远程链接降级为可复制文字，只有本地文档与页内锚点保留 a 标签。公式与 Mermaid 只保留可读源码，不加载渲染器。",
+          "code": "![本地图](images/a.png)\n\n![远程图](https://example.com/a.png)\n\n[本地](other.md) 与 [远程](https://example.com)\n",
+          "output": "本地图保留 img；远程图变成阻止占位文字；本地链接保留 a；远程链接降级为文字。",
+          "expectedHtml": ["<img src=\"images/a.png\"", "已阻止远程资源", "<a href=\"other.md\">本地</a>", "远程 (https://example.com)"],
+          "exampleIds": ["image-relative", "image-remote-blocked", "image-data-png", "link-inline", "link-relative-document"],
+          "pitfalls": ["远程图片在导出件里不会显示", "SVG data URI 也被当作不安全资源阻止"],
+          "exercises": [
+            {
+              "prompt": "写一个本地图片和一个远程图片，并说明导出后的差异。",
+              "hint": "本地用相对路径，远程用 https。",
+              "answer": "![本地](a.png)\n\n![远程](https://example.com/a.png)\n\n本地图保留 img，远程图显示“已阻止远程资源”占位文字。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial-markdown-math",
+      "language": "markdown",
+      "type": "markdown",
+      "locale": "zh-CN",
+      "level": "intermediate",
+      "title": "数学公式：TeX 片段与可读降级",
+      "summary": "四节课讲清行内公式、块级公式、Unicode 近似显示与常见误判。",
+      "concepts": ["markdown", "math", "tex"],
+      "source": "curated",
+      "license": "CC-BY-4.0",
+      "updatedAt": "2026-10-22",
+      "lessons": [
+        {
+          "id": "lesson-math-inline",
+          "title": "行内公式",
+          "summary": "单个美元号包裹 TeX 片段，生成 math-inline。",
+          "objective": "能在句子里插入简单公式。",
+          "prerequisites": ["tutorial-markdown-basics"],
+          "concepts": ["math", "inline"],
+          "explain": "行内公式用一对美元号包裹，例如 `$x^2$`。首尾美元号必须紧贴内容：`$ 5 $` 这种带空格的写法不会被识别。渲染结果是 span.math.math-inline，预览会用 Unicode 近似显示上下标与常见符号。",
+          "code": "面积 $x^{2}$，比例 $\\frac{a}{b}$。\n",
+          "output": "两个 math-inline 片段，源码保留 TeX 命令，预览显示 x² 与 (a)/(b)。",
+          "expectedHtml": ["<span class=\"math math-inline\">x^{2}</span>", "<span class=\"math math-inline\">\\frac{a}{b}</span>"],
+          "exampleIds": ["math-inline-superscript", "math-inline-fraction", "math-inline-square-root"],
+          "pitfalls": ["美元号内侧留空格会失效", "公式里不要写未转义的美元号"],
+          "exercises": [
+            {
+              "prompt": "写一个行内公式表示 a 的平方。",
+              "hint": "用 ^ 表示上标，花括号包住指数。",
+              "answer": "$a^{2}$"
+            }
+          ]
+        },
+        {
+          "id": "lesson-math-display",
+          "title": "块级公式",
+          "summary": "两行或同一行的 $$…$$ 生成居中的 math-display 块。",
+          "objective": "能把独立公式排版成块级元素。",
+          "prerequisites": ["lesson-math-inline"],
+          "concepts": ["math", "display"],
+          "explain": "块级公式用两个美元号包裹：可以写成 `$$公式$$` 一行，也可以把 `$$` 单独放一行、公式写中间。块级公式生成 div.math.math-display，预览居中显示。多行内容会按行拼接，适合写推导过程。",
+          "code": "$$\n\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}\n$$\n",
+          "output": "生成一个 math-display 块，内容为求和公式。",
+          "expectedHtml": ["<div class=\"math math-display\">\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}</div>"],
+          "exampleIds": ["math-display-basic", "math-display-one-line", "math-display-multiline"],
+          "pitfalls": ["公式里的 $$ 不能出现在内容中间", "块级公式不要与正文写在同一行"],
+          "exercises": [
+            {
+              "prompt": "写一个块级公式 E = mc^2。",
+              "hint": "用两行美元号包住公式。",
+              "answer": "$$\nE = mc^2\n$$"
+            }
+          ]
+        },
+        {
+          "id": "lesson-math-prettify",
+          "title": "Unicode 近似显示",
+          "summary": "没有数学排版引擎时，常见 TeX 命令会换成 Unicode 符号。",
+          "objective": "知道哪些命令会变成可读符号，哪些只保留源码。",
+          "prerequisites": ["lesson-math-inline"],
+          "concepts": ["math", "unicode", "tex"],
+          "explain": "预览不加载 KaTeX，而是把常见命令替换成 Unicode：`\\alpha` 变 α、`\\le` 变 ≤、`\\to` 变 →、`\\frac{a}{b}` 变 (a)/(b)、`\\sqrt{x}` 变 √(x)。上下标能转换时用上标/下标字符，不能转换时保留 `^(…)`、`_(…)` 形式。矩阵等复杂环境保留 TeX 源码，至少可读。",
+          "code": "关系 $\\alpha \\le \\beta \\to \\gamma$。\n",
+          "output": "math-inline 源码保留命令，预览显示 α ≤ β → γ。",
+          "expectedHtml": ["<span class=\"math math-inline\">\\alpha \\le \\beta \\to \\gamma</span>"],
+          "exampleIds": ["math-inline-greek", "math-inline-relation", "math-inline-arrow", "math-display-matrix"],
+          "pitfalls": ["不是所有 TeX 命令都有对应 Unicode", "预览显示与导出源码可能不同"],
+          "exercises": [
+            {
+              "prompt": "写一个包含 α 与 ≤ 的行内公式。",
+              "hint": "用 \\alpha 与 \\le。",
+              "answer": "$\\alpha \\le 1$"
+            }
+          ]
+        },
+        {
+          "id": "lesson-math-pitfalls",
+          "title": "公式的常见误判",
+          "summary": "价格、代码与结尾紧跟数字的场景不会触发公式。",
+          "objective": "能避免把价格或代码误写成公式。",
+          "prerequisites": ["lesson-math-prettify"],
+          "concepts": ["math", "edge-case"],
+          "explain": "公式识别很保守，但配对只在同一行内发生：美元号后紧跟数字（如 `$5`）按价格处理；结束美元号后紧跟数字（如 `$x$2`）也不识别；反引号里的 `$x$` 属于行内代码，代码块里的美元号同样不解析。需要显示美元号时用 `\\$` 转义。注意同一行里多个孤立的美元号可能被意外配对，所以宁可分行写。",
+          "code": "单价 $5 不打公式。\n\n记作 $x$2 也不打公式。\n",
+          "output": "两段文字里都没有 math 片段：价格写法与结尾数字写法都被排除。",
+          "expectedHtml": ["单价 $5 不打公式。", "记作 $x$2 也不打公式。"],
+          "forbiddenHtml": ["math"],
+          "exampleIds": ["math-price-negative", "math-trailing-digit-negative", "math-code-fence-negative", "math-escaped-dollar"],
+          "pitfalls": ["价格文本不要用公式包裹", "行内代码优先于公式"],
+          "exercises": [
+            {
+              "prompt": "写一行同时包含价格 $5 和行内代码 `$x$` 的文字，并保证都不被当成公式。",
+              "hint": "价格直接写，代码用反引号。",
+              "answer": "价格 $5，代码 `$x$`"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial-markdown-safety-workflow",
+      "language": "markdown",
+      "type": "markdown",
+      "locale": "zh-CN",
+      "level": "advanced",
+      "title": "离线安全与写作工作流",
+      "summary": "资源策略、原始 HTML 清洗、字数统计、诊断形状与保存导出流程。",
+      "concepts": ["markdown", "offline", "security", "workflow"],
+      "source": "curated",
+      "license": "CC-BY-4.0",
+      "updatedAt": "2026-10-22",
+      "lessons": [
+        {
+          "id": "lesson-safety-images",
+          "title": "图片资源策略",
+          "summary": "本地文件与栅格 data URI 可加载，远程与 SVG data URI 被阻止。",
+          "objective": "能为文档选择离线可用的图片写法。",
+          "prerequisites": ["tutorial-markdown-documents"],
+          "concepts": ["image", "offline", "data-uri"],
+          "explain": "预览与导出共用同一套资源判定：相对路径、绝对路径与 `file:` URI 属于本地文件；`data:image/png`、`jpeg`、`gif`、`webp` 等栅格 data URI 可直接解码。`http(s)`、`//host/...`、`\\\\server\\share` 以及 `data:image/svg+xml` 都被视为远程或不安全资源，预览显示占位提示，导出写成“已阻止远程资源”的文字。",
+          "code": "![像素](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==)\n\n![矢量](data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=)\n",
+          "output": "PNG data URI 生成 img；SVG data URI 变成阻止占位文字。",
+          "expectedHtml": ["<img src=\"data:image/png;base64,", "已阻止远程资源"],
+          "exampleIds": ["image-data-png", "image-svg-data-blocked", "image-remote-blocked", "image-protocol-relative-blocked"],
+          "pitfalls": ["SVG data URI 可能携带脚本，因此被阻止", "远程图片不会自动下载"],
+          "exercises": [
+            {
+              "prompt": "说明为什么 data:image/svg+xml 不能像 PNG 一样内联。",
+              "hint": "SVG 可以包含脚本与外部引用。",
+              "answer": "SVG 是活动文档格式，可能携带脚本或外部资源，所以按不安全资源阻止，只放行栅格图片。"
+            }
+          ]
+        },
+        {
+          "id": "lesson-safety-links",
+          "title": "链接与导航策略",
+          "summary": "只有本地目标生成链接，远程与可执行 scheme 降级为文字。",
+          "objective": "能判断一个链接在离线产品里的最终形态。",
+          "prerequisites": ["tutorial-markdown-documents"],
+          "concepts": ["link", "offline", "security", "navigation"],
+          "explain": "链接判定与图片共用同一个策略入口。本地文档、`file:` 与页内锚点保留 a 标签；`http(s)` 远程地址在导出时降级为“文字 (地址)”；`javascript:`、`data:`、`obsidian:` 等自定义 scheme 与协议相对地址既不生成链接也不触发导航。预览里点击链接只把目标交给工作台，工作台再决定是否打开本地文件，绝不自动访问网络。",
+          "code": "[本地](other.md) [锚点](#小节) [远程](https://example.com) [危险](javascript:alert(1))\n\n## 小节\n",
+          "output": "本地与锚点保留 a；远程与 javascript 降级为惰性文字。",
+          "expectedHtml": ["<a href=\"other.md\">本地</a>", "远程 (https://example.com)", "危险 (javascript:alert(1))"],
+          "forbiddenHtml": ["<a href=\"https://", "href=\"javascript:"],
+          "exampleIds": ["link-relative-document", "link-anchor", "link-inline", "link-custom-scheme-blocked", "link-protocol-relative-blocked"],
+          "pitfalls": ["远程链接导出后不可点击", "自定义 scheme 可能唤起未知程序，必须阻止"],
+          "exercises": [
+            {
+              "prompt": "判断 [文档](other.md) 与 [站点](https://example.com) 导出后的差异。",
+              "hint": "一个本地、一个远程。",
+              "answer": "本地链接保留 <a href=\"other.md\">；远程链接降级为“站点 (https://example.com)”纯文本。"
+            }
+          ]
+        },
+        {
+          "id": "lesson-safety-html",
+          "title": "原始 HTML 的清洗边界",
+          "summary": "无害行内标签保留，注释丢弃，未知标签与活动内容变成可见文字。",
+          "objective": "知道哪些 HTML 可以写、哪些会被清洗。",
+          "prerequisites": ["tutorial-markdown-basics"],
+          "concepts": ["raw-html", "sanitize", "security"],
+          "explain": "导出器按白名单重建原始 HTML：`kbd`、`sub`、`sup`、`mark`、`b/i/u/s` 等无害行内格式保留，`br` 生成换行，注释直接丢弃。`script`、`style`、`iframe`、`svg` 等活动或会发起请求的标签整段丢弃；未识别的标签不保留标记，只把原文当可见文字输出。预览采用类似的保守处理。",
+          "code": "按 <kbd>Ctrl</kbd>+<kbd>B</kbd>，化学式 H<sub>2</sub>O。\n",
+          "output": "kbd 与 sub 标签保留，文字正常显示。",
+          "expectedHtml": ["<kbd>Ctrl</kbd>", "<kbd>B</kbd>", "H<sub>2</sub>O"],
+          "exampleIds": ["inline-raw-kbd", "inline-raw-sub-sup", "inline-html-comment", "link-javascript-blocked"],
+          "pitfalls": ["注释会被丢弃，不能用来藏内容", "活动标签与未知标签不会原样输出"],
+          "exercises": [
+            {
+              "prompt": "写一个化学式 H2O，让 2 显示为下标。",
+              "hint": "用 sub 标签。",
+              "answer": "H<sub>2</sub>O"
+            }
+          ]
+        },
+        {
+          "id": "lesson-workflow-stats",
+          "title": "字数统计口径",
+          "summary": "中文按字、英文按词，全角标点与代码块不计入字数。",
+          "objective": "能预测文档的字数与阅读时长。",
+          "prerequisites": ["tutorial-markdown-basics"],
+          "concepts": ["stats", "cjk", "code"],
+          "explain": "统计把中文按字计数、拉丁文按词计数，两者相加得到字数；全角标点与空白不计入字数。围栏代码块只计入字符数，不计入字数与阅读时长。标题文字也会计入。阅读时长按中文 400 字/分钟、英文 200 词/分钟估算，最少 1 分钟。",
+          "code": "# 统计\n\n你好世界 hello world\n\n```text\nignored words here\n```\n",
+          "output": "中文字数 6、英文词 2；代码块里的英文不计入。",
+          "expectedHtml": ["<h1 id=\"统计\">统计</h1>", "你好世界 hello world"],
+          "exampleIds": ["doc-stats-mixed", "doc-cjk-article", "doc-minimal"],
+          "pitfalls": ["代码块不是不算字数，只是不计入字数统计", "全角标点不算字"],
+          "exercises": [
+            {
+              "prompt": "一段文字只有“你好 world”，字数是多少？",
+              "hint": "中文按字、英文按词。",
+              "answer": "3 个字数：中文 2 字加英文 1 词。"
+            }
+          ]
+        },
+        {
+          "id": "lesson-workflow-diagnostics",
+          "title": "书写错误的典型形状",
+          "summary": "未闭合围栏、重复标题与空标题都会改变渲染结果，需要在保存前检查。",
+          "objective": "能识别几类会悄悄改变输出的 Markdown 书写错误。",
+          "prerequisites": ["lesson-basics-code"],
+          "concepts": ["diagnostics", "code", "heading"],
+          "explain": "未闭合的代码围栏会把后面的正文全部吞进代码块，看起来像内容消失；重复标题会让第二个锚点变成 `-1`，旧链接可能跳到错误位置；空标题会得到兜底锚点 `section`。这些都不是解析器错误，而是源码形状导致的预期外结果，写作时应通过预览与大纲确认。",
+          "code": "# 代码\n\n```dart\nvoid main() {}\n",
+          "output": "围栏未闭合，代码块持续到文末；大纲只剩“代码”一个标题。",
+          "expectedHtml": ["<h1 id=\"代码\">代码</h1>", "<pre><code class=\"language-dart\">void main() {}"],
+          "exampleIds": ["doc-unclosed-fence", "doc-duplicate-heading", "heading-empty", "heading-duplicate-slug"],
+          "pitfalls": ["未闭合围栏不会报错，只会吞内容", "重复标题的锚点会变化"],
+          "exercises": [
+            {
+              "prompt": "写一个会吞掉后续正文的最小例子，并说明原因。",
+              "hint": "开一个围栏但不闭合。",
+              "answer": "```dart\nvoid main() {}\n\n原因：缺少结束围栏，后面的正文都被当作代码块内容。"
+            }
+          ]
+        },
+        {
+          "id": "lesson-workflow-save-export",
+          "title": "保存与离线导出流程",
+          "summary": "先保存源码，再导出内联样式的独立 HTML；导出件不依赖网络。",
+          "objective": "能完整走一遍写作、保存、导出、检查的流程。",
+          "prerequisites": ["lesson-docs-offline-export"],
+          "concepts": ["save", "export", "offline"],
+          "explain": "写作时先保存源码（Ctrl+S），再导出 HTML。导出件是单个文件：样式内联，公式与 Mermaid 保留可读源码，图片只保留本地或栅格 data 引用，远程资源换成占位文字，原始 HTML 经过清洗。用浏览器打开导出件不应产生任何网络请求，打印成 PDF 也不需要联网。",
+          "code": "# 标题\n\n一句话。\n",
+          "output": "导出为完整 HTML 文档：标题、内联样式与正文，无脚本、无 CDN。",
+          "expectedHtml": ["<h1 id=\"标题\">标题</h1>", "<p>一句话。</p>"],
+          "exampleIds": ["doc-minimal", "doc-readme", "doc-blog-post"],
+          "pitfalls": ["导出前忘记保存会丢改动", "导出件里的远程图片只是占位文字"],
+          "exercises": [
+            {
+              "prompt": "列出导出后仍然可用的两类资源。",
+              "hint": "看离线资源策略。",
+              "answer": "本地文件图片（相对/绝对/file:）与栅格 data:image 图片。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

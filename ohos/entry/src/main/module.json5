@@ -35,12 +35,45 @@
             "actions": [
               "action.system.home"
             ]
+          },
+          {
+            // 文件管理器「打开方式」：.md 文件可以选 QFLINote 打开。
+            "actions": [
+              "ohos.want.action.viewData",
+              "ohos.want.action.editData"
+            ],
+            "uris": [
+              {
+                "scheme": "file",
+                "utd": "general.markdown",
+                "linkFeature": "FileOpen"
+              }
+            ]
+          },
+          {
+            // 其它 App「分享」过来的 Markdown / 纯文本。
+            "actions": [
+              "ohos.want.action.sendData"
+            ],
+            "uris": [
+              {
+                "scheme": "file",
+                "utd": "general.markdown",
+                "maxFileSupported": 1
+              },
+              {
+                "scheme": "file",
+                "utd": "general.plain-text",
+                "maxFileSupported": 1
+              }
+            ]
           }
         ]
       }
     ],
     "requestPermissions": [
       {"name" :  "ohos.permission.INTERNET"},
+      {"name": "ohos.permission.FILE_ACCESS_PERSIST"},
       {
         "name": "ohos.permission.READ_PASTEBOARD",
         "reason": "$string:pasteboard_reason",

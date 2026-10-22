@@ -8,16 +8,29 @@ import {
 } from '@ohos/flutter_ohos';
 import { authentication } from '@kit.AccountKit';
 import { systemShare } from '@kit.ShareKit';
-import { common, Want, ConfigurationConstant } from '@kit.AbilityKit';
+import { AbilityConstant, common, Want, ConfigurationConstant } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { GeneratedPluginRegistrant } from '../plugins/GeneratedPluginRegistrant';
 import { handlePickerCall, isPickerMethod } from './PickerBridge';
+import { attachDocumentChannel, CHANNEL_DOCUMENTS, deliverDocument, detachDocumentChannel, queueDocument } from './DocumentBridge';
 
 const CHANNEL_PLATFORM = 'qflistudio/platform';
 const CHANNEL_HUAWEI = 'qflistudio/huawei_account';
 
 export default class EntryAbility extends FlutterAbility {
+  onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    // 文件管理器「打开方式」冷启动：先暂存，Dart 就绪后经 takePending 取走。
+    queueDocument(want);
+    super.onCreate(want, launchParam);
+  }
+
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    super.onNewWant(want, launchParam);
+    // App 已在运行时再打开文件：直接推给 Dart。
+    deliverDocument(want);
+  }
+
   onWindowStageCreate(windowStage: window.WindowStage): void {
     // 启动遮罩消失后、Flutter 首帧渲染前，引擎初始化期间窗口会露出
     // 默认白底。窗口底色与 Flutter 的 MD3 surface 保持一致。
@@ -33,11 +46,21 @@ export default class EntryAbility extends FlutterAbility {
     super.onWindowStageCreate(windowStage);
   }
 
+  cleanUpFlutterEngine(flutterEngine: FlutterEngine): void {
+    detachDocumentChannel();
+    super.cleanUpFlutterEngine(flutterEngine);
+  }
+
   configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
     GeneratedPluginRegistrant.registerWith(flutterEngine)
 
     const abilityContext = this.context as common.UIAbilityContext;
+
+    attachDocumentChannel(new MethodChannel(
+      flutterEngine.dartExecutor.getBinaryMessenger(),
+      CHANNEL_DOCUMENTS,
+    ));
 
     // 通用平台能力：打开系统浏览器（HTML 预览用）。
     const platformChannel = new MethodChannel(

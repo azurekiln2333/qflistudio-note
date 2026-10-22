@@ -15,6 +15,13 @@ dependencies:
 
   path: ^1.9.1
 
+  # GFM 解析：纯 Dart，鸿蒙/桌面/移动端通用。
+  markdown: 7.3.1
+  # 代码块高亮；内核已依赖同一版本，这里显式声明直接依赖。
+  re_highlight: 0.0.3
+  # 另存为 / 打开文件对话框（桌面端）；内核已依赖同一版本。
+  file_selector: 1.0.3
+
   cupertino_icons: ^1.0.8
 
 dependency_overrides:
@@ -30,3 +37,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/app_icon.png
+    - assets/content/
