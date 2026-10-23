@@ -14,6 +14,7 @@ for (const moduleName of ['typescript', 'json5']) {
   }
 }
 const ts = require(path.join(etsLoader, 'node_modules/typescript'));
+const json5 = require(path.join(etsLoader, 'node_modules/json5'));
 
 function loadBridge(file, imports, globals = {}) {
   const source = fs.readFileSync(file, 'utf8');
@@ -31,6 +32,154 @@ function loadBridge(file, imports, globals = {}) {
     console, Uint8Array, ArrayBuffer, ...globals,
   }, { filename: file });
   return mod.exports;
+}
+
+async function verifyEntryAbilityOffline(documents, picker) {
+  const channels = new Map();
+  const outbound = [];
+  const onlineActions = [];
+  const accountActions = [];
+  const shares = [];
+  const lifecycle = [];
+  const backgrounds = [];
+  const context = {
+    config: { colorMode: 1 },
+    startAbility: async want => { onlineActions.push(['startAbility', want]); },
+  };
+  class FlutterAbility {
+    constructor() { this.context = context; }
+    onCreate() { lifecycle.push('create'); }
+    onNewWant() { lifecycle.push('new-want'); }
+    onWindowStageCreate() { lifecycle.push('window'); }
+    configureFlutterEngine() { lifecycle.push('configure'); }
+    cleanUpFlutterEngine() { lifecycle.push('cleanup'); }
+  }
+  class MethodChannel {
+    constructor(messenger, name) { this.name = name; channels.set(name, this); }
+    setMethodCallHandler(handler) { this.handler = handler; }
+    invokeMethod(method, document) { outbound.push([this.name, method, document.uri]); }
+  }
+  const EntryAbility = loadBridge('ohos/entry/src/main/ets/entryability/EntryAbility.ets', {
+    '@ohos/flutter_ohos': { FlutterAbility, MethodChannel },
+    '@kit.AccountKit': { authentication: {
+      HuaweiIDProvider: class {
+        constructor() { accountActions.push('provider'); }
+        createAuthorizationWithHuaweiIDRequest() { accountActions.push('request'); return {}; }
+      },
+      AuthenticationController: class {
+        constructor() { accountActions.push('controller'); }
+        async executeRequest() { accountActions.push('execute'); return { data: { authorizationCode: 'online' } }; }
+      },
+    } },
+    '@kit.ShareKit': { systemShare: {
+      SharedData: class { constructor(record) { this.record = record; } },
+      ShareController: class {
+        constructor(data) { this.data = data; }
+        async show(receivedContext) {
+          assert.equal(receivedContext, context);
+          shares.push(this.data.record);
+        }
+      },
+    } },
+    '@kit.AbilityKit': { ConfigurationConstant: { ColorMode: { COLOR_MODE_DARK: 1 } } },
+    '@kit.ArkUI': { router: {
+      pushUrl: async options => { onlineActions.push(['router', options]); },
+    } },
+    '../plugins/GeneratedPluginRegistrant': {
+      GeneratedPluginRegistrant: { registerWith: () => lifecycle.push('plugins') },
+    },
+    './PickerBridge': picker,
+    './DocumentBridge': documents,
+  }).default;
+  let argumentReads = 0;
+  const invoke = (channel, method, args = {}) => new Promise(resolve => {
+    const handler = channels.get(channel)?.handler;
+    assert.ok(handler, `${channel} must be registered`);
+    handler.onMethodCall({
+      method,
+      argument: key => { argumentReads++; return args[key]; },
+    }, {
+      success: value => resolve({ value }),
+      error: (code, message) => resolve({ code, message }),
+      notImplemented: () => resolve({ notImplemented: true }),
+    });
+  });
+
+  documents.detachDocumentChannel();
+  const ability = new EntryAbility();
+  const want = name => ({ uri: `file://docs/${name}.md`, flags: 1 });
+  const engine = { dartExecutor: { getBinaryMessenger: () => ({}) } };
+  ability.onCreate(want('entry-cold'), {});
+  ability.configureFlutterEngine(engine);
+  ability.onNewWant(want('entry-before-ready'), {});
+  assert.deepEqual(outbound, []);
+  let result = await invoke('qfli_note/documents', 'takePending');
+  assert.deepEqual(Array.from(result.value, document => document.uri), [
+    'file://docs/entry-cold.md', 'file://docs/entry-before-ready.md',
+  ]);
+  ability.onNewWant(want('entry-ready'), {});
+  assert.deepEqual(outbound, [['qfli_note/documents', 'open', 'file://docs/entry-ready.md']]);
+  ability.onWindowStageCreate({
+    getMainWindowSync: () => ({ setWindowBackgroundColor: color => backgrounds.push(color) }),
+  });
+  assert.deepEqual(backgrounds, ['#FF111418']);
+
+  // Reject at channel entry, including malformed/local/custom URL arguments.
+  // No online SDK action or argument processing may precede OFFLINE_ONLY.
+  for (const method of ['openAgreement', 'openUrl']) {
+    for (const url of [undefined, null, '', 'https://example.com', 'http://example.com',
+      '//example.com', 'file://docs/local.html', 'javascript:alert(1)', 'obsidian://vault/note']) {
+      result = await invoke('qflistudio/platform', method, { url, title: 'Agreement' });
+      assert.equal(result.code, 'OFFLINE_ONLY', `${method}(${url}) must remain offline`);
+      assert.ok(result.message.length > 0);
+    }
+  }
+  result = await invoke('qflistudio/huawei_account', 'login');
+  assert.equal(result.code, 'OFFLINE_ONLY');
+  assert.equal(argumentReads, 0);
+  assert.deepEqual(onlineActions, []);
+  assert.deepEqual(accountActions, []);
+
+  result = await invoke('qflistudio/platform', 'shareText', { title: 'My note', text: '# Local draft' });
+  assert.equal(result.value, null);
+  assert.equal(shares.length, 1);
+  assert.equal(shares[0].title, 'My note');
+  assert.equal(shares[0].content, '# Local draft');
+  assert.equal(shares[0].utd, 'general.plain-text');
+  result = await invoke('qflistudio/platform', 'pickDocument', { extensions: ['md'] });
+  assert.equal(result.value.uri, 'file://docs/picked.md');
+  result = await invoke('qflistudio/platform', 'saveDocument', { suggestedName: 'offline.md' });
+  assert.equal(result.value.uri, 'file://docs/saved.md');
+  result = await invoke('qflistudio/platform', 'readUri', { uri: 'file://docs/picked.md' });
+  assert.deepEqual(Array.from(result.value), [35, 32, 120]);
+  result = await invoke('qflistudio/platform', 'writeUri', {
+    uri: 'file://docs/saved.md', bytes: new Uint8Array([35, 32, 120]),
+  });
+  assert.equal(result.value, null);
+  assert.equal((await invoke('qflistudio/platform', 'unknown')).notImplemented, true);
+  assert.equal((await invoke('qflistudio/huawei_account', 'unknown')).notImplemented, true);
+  assert.deepEqual(onlineActions, []);
+  assert.deepEqual(accountActions, []);
+
+  const oldDocuments = channels.get('qfli_note/documents');
+  ability.cleanUpFlutterEngine(engine);
+  assert.equal(oldDocuments.handler, null);
+  ability.onNewWant(want('entry-detached'), {});
+  assert.equal(outbound.length, 1);
+  ability.configureFlutterEngine(engine);
+  result = await invoke('qfli_note/documents', 'takePending');
+  assert.deepEqual(Array.from(result.value, document => document.uri), ['file://docs/entry-detached.md']);
+  assert.ok(lifecycle.includes('create') && lifecycle.includes('new-want') &&
+    lifecycle.includes('configure') && lifecycle.includes('plugins') &&
+    lifecycle.includes('cleanup') && lifecycle.includes('window'));
+  ability.cleanUpFlutterEngine(engine);
+
+  const manifest = json5.parse(fs.readFileSync('ohos/entry/src/main/module.json5', 'utf8'));
+  const permissions = manifest.module.requestPermissions.map(permission => permission.name);
+  assert.ok(!permissions.includes('ohos.permission.INTERNET'), 'Note must not request Internet access');
+  assert.ok(permissions.includes('ohos.permission.FILE_ACCESS_PERSIST'), 'Local document grants must remain persistable');
+  assert.ok(permissions.includes('ohos.permission.READ_PASTEBOARD'), 'Local paste must remain available');
+  console.log('PASS actual EntryAbility: OFFLINE_ONLY before URL/account actions; zero router/startAbility/auth calls; local share/picker/URI IO and document readiness/detach retained; no INTERNET permission.');
 }
 
 async function main() {
@@ -161,5 +310,8 @@ async function main() {
   assert.equal(result.code, 'DOCUMENT_ACCESS_ERROR');
   assert.ok(result.message.includes('重新选择文件'));
   console.log('PASS actual PickerBridge: persist select/save; separate read/write; unsupported capability; temporary fallback; activate-before-IO; actionable reopen failure.');
+  denyOpen = false;
+  denyPersistWrite = false;
+  await verifyEntryAbilityOffline(bridge, picker);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

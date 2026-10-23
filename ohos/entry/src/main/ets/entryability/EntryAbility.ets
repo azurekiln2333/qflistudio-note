@@ -6,7 +6,6 @@ import {
   MethodCall,
   MethodResult,
 } from '@ohos/flutter_ohos';
-import { authentication } from '@kit.AccountKit';
 import { systemShare } from '@kit.ShareKit';
 import { AbilityConstant, common, Want, ConfigurationConstant } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
@@ -17,6 +16,8 @@ import { attachDocumentChannel, CHANNEL_DOCUMENTS, deliverDocument, detachDocume
 
 const CHANNEL_PLATFORM = 'qflistudio/platform';
 const CHANNEL_HUAWEI = 'qflistudio/huawei_account';
+const OFFLINE_ONLY_CODE = 'OFFLINE_ONLY';
+const OFFLINE_ONLY_MESSAGE = 'QFLINote 是离线应用，不提供在线协议、浏览器跳转或账号登录。';
 
 export default class EntryAbility extends FlutterAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
@@ -62,13 +63,18 @@ export default class EntryAbility extends FlutterAbility {
       CHANNEL_DOCUMENTS,
     ));
 
-    // 通用平台能力：打开系统浏览器（HTML 预览用）。
+    // 通用平台能力：仅允许本地文档、选择器和系统分享。
     const platformChannel = new MethodChannel(
       flutterEngine.dartExecutor.getBinaryMessenger(),
       CHANNEL_PLATFORM,
     );
     platformChannel.setMethodCallHandler({
       onMethodCall(call: MethodCall, result: MethodResult): void {
+        // 在读取参数或执行系统跳转前关闭共享内核保留的在线入口。
+        if (call.method === 'openAgreement' || call.method === 'openUrl') {
+          result.error(OFFLINE_ONLY_CODE, OFFLINE_ONLY_MESSAGE, null);
+          return;
+        }
         if (call.method === 'openUrl') {
           const url = call.argument('url') as string;
           const want: Want = {
@@ -109,9 +115,7 @@ export default class EntryAbility extends FlutterAbility {
       },
     });
 
-    // 华为账号（Account Kit v4 / API 11）：
-    // AuthorizationWithHuaweiIDRequest -> executeRequest -> authorizationCode，
-    // authorizationCode 交给服务端换取 token / userinfo。
+    // 保留共享调用方的通道契约，明确拒绝登录，不创建 Account Kit 请求。
     const huaweiChannel = new MethodChannel(
       flutterEngine.dartExecutor.getBinaryMessenger(),
       CHANNEL_HUAWEI,
@@ -119,34 +123,7 @@ export default class EntryAbility extends FlutterAbility {
     huaweiChannel.setMethodCallHandler({
       onMethodCall(call: MethodCall, result: MethodResult): void {
         if (call.method === 'login') {
-          try {
-            const provider = new authentication.HuaweiIDProvider();
-            const request: authentication.AuthorizationWithHuaweiIDRequest =
-              provider.createAuthorizationWithHuaweiIDRequest();
-            request.scopes = ['openid'];
-            request.permissions = [];
-
-            const controller =
-              new authentication.AuthenticationController(abilityContext);
-            controller.executeRequest(request)
-              .then((response: authentication.AuthenticationResponse) => {
-                const authResponse =
-                  response as authentication.AuthorizationWithHuaweiIDResponse;
-                const code: string =
-                  authResponse.data?.authorizationCode ?? '';
-                if (code.length > 0) {
-                  result.success(code);
-                } else {
-                  result.error('HUAWEI_LOGIN_EMPTY', '未获取到授权码', null);
-                }
-              })
-              .catch((err: BusinessError) => {
-                result.error('HUAWEI_LOGIN_FAILED', `${err.code}: ${err.message}`, null);
-              });
-          } catch (e) {
-            const err = e as BusinessError;
-            result.error('HUAWEI_LOGIN_ERROR', `${err.code}: ${err.message}`, null);
-          }
+          result.error(OFFLINE_ONLY_CODE, OFFLINE_ONLY_MESSAGE, null);
         } else {
           result.notImplemented();
         }
