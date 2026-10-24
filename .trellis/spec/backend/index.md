@@ -7,6 +7,7 @@ Note has no remote application backend. The native layer supplies system documen
 | Guide | Applies to |
 |---|---|
 | [Document Bridge](./document-bridge.md) | Native ready handshake, URI grants, lifecycle and validation limits |
+| [Device Audit](./note-device-audit.md) | Separate audit build, exact inventory/source evidence and target acceptance |
 | [Offline Note Contract](../frontend/offline-note-contract.md) | Product resource/navigation/export policy and diagnostic integration |
 
 ## Pre-Development Checklist
