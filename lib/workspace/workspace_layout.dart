@@ -164,10 +164,11 @@ extension WorkspaceLayout on MarkdownWorkspaceState {
                           readOnly: readOnly,
                           onClose: closeFind,
                           onReveal: (offset) {
-                            if (mode == WorkspaceMode.preview)
+                            if (mode == WorkspaceMode.preview) {
                               setMode(
                                 wide ? WorkspaceMode.split : WorkspaceMode.edit,
                               );
+                            }
                             WidgetsBinding.instance.addPostFrameCallback(
                               (_) => revealOffset(offset),
                             );

@@ -321,8 +321,9 @@ class MarkdownWorkspaceState extends State<MarkdownWorkspace>
   WorkspaceMode effectiveMode(bool wide) {
     final mode = _mode ?? defaultMode(wide);
     if (!wide && mode == WorkspaceMode.split) return WorkspaceMode.edit;
-    if (readOnly && mode != WorkspaceMode.preview && !wide)
+    if (readOnly && mode != WorkspaceMode.preview && !wide) {
       return WorkspaceMode.preview;
+    }
     return mode;
   }
 
@@ -338,8 +339,9 @@ class MarkdownWorkspaceState extends State<MarkdownWorkspace>
           ? previewScroll
           : editorScroll;
       if (ratio != null) _applyRatio(target, ratio);
-      if (mode != WorkspaceMode.preview && !readOnly)
+      if (mode != WorkspaceMode.preview && !readOnly) {
         editorFocus.requestFocus();
+      }
     });
   }
 
@@ -379,8 +381,9 @@ class MarkdownWorkspaceState extends State<MarkdownWorkspace>
   }
 
   void _sync(ScrollController from, ScrollController to) {
-    if (_syncing || !prefs.syncScroll || currentMode != WorkspaceMode.split)
+    if (_syncing || !prefs.syncScroll || currentMode != WorkspaceMode.split) {
       return;
+    }
     if (!from.hasClients || !to.hasClients) return;
     final ratio = _scrollRatio(from);
     if (ratio == null) return;
