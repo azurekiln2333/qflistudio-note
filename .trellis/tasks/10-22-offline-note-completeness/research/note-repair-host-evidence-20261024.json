@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "evidenceScope": "Note repair host gate; not OHOS or Android device acceptance",
+  "accepted": false,
+  "deviceExecuted": false,
+  "grant": "Web549-Note511",
+  "acceptSeq": 550,
+  "releaseSeq": 551,
+  "coreHead": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+  "coreInputScope": "Published core HEAD plus frozen dirty working inputs; exact file hashes retained in process report; not a clean-core publication claim",
+  "startedAt": "2026-10-24T06:27:03.631546+00:00",
+  "completedAt": "2026-10-24T06:27:23.196693+00:00",
+  "elapsedSeconds": 19.566987,
+  "overall": "FAIL_OR_INCOMPLETE",
+  "analyzeClean": true,
+  "contentVerified": true,
+  "python": {
+    "passed": 33,
+    "failed": 0
+  },
+  "metadataFailureInjection": {
+    "status": "PASS",
+    "scenarios": [
+      "hvigor-exit17",
+      "preflight-sdk-mismatch",
+      "manifest-digest-mismatch"
+    ],
+    "exactBytesRestored": true,
+    "exactTimestampsAndAttributesRestored": true,
+    "productionSigningProfileUnchanged": true,
+    "osLockReleased": true,
+    "staleSuccessInvalidated": true,
+    "successfulBuildRecordPublished": false,
+    "deviceExecuted": false,
+    "checkedAt": "2026-10-24T06:27:22.2385451Z"
+  },
+  "android": {
+    "compiled": false,
+    "positiveHandlerAssertions": "UNRUN",
+    "restoredOnlineNegativeControl": "UNRUN",
+    "failure": "Genuine FlutterActivity LifecycleOwner supertype missing from checker classpath; no production handler failure established"
+  },
+  "phases": [
+    {
+      "name": "resolve-offline",
+      "status": "PASS",
+      "root": {
+        "pid": 89048,
+        "threadId": 86512,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372968237732808",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true
+    },
+    {
+      "name": "format-owned",
+      "status": "PASS",
+      "root": {
+        "pid": 84464,
+        "threadId": 85432,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372968263462685",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true
+    },
+    {
+      "name": "analyze",
+      "status": "PASS",
+      "root": {
+        "pid": 22960,
+        "threadId": 75564,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372968272659235",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true
+    },
+    {
+      "name": "content",
+      "status": "PASS",
+      "root": {
+        "pid": 75604,
+        "threadId": 69380,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372968321038719",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true
+    },
+    {
+      "name": "android",
+      "status": "FAIL_OR_INCONCLUSIVE",
+      "root": {
+        "pid": 19784,
+        "threadId": 45572,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372968334388704",
+        "jobActiveProcesses": 0,
+        "exitCode": 1
+      },
+      "terminalConfirmed": true
+    },
+    {
+      "name": "python",
+      "status": "PASS",
+      "root": {
+        "pid": 73940,
+        "threadId": 25800,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372968380556361",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true
+    },
+    {
+      "name": "build-failure-injection",
+      "status": "PASS",
+      "root": {
+        "pid": 83088,
+        "threadId": 68488,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372968405753120",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true
+    }
+  ],
+  "publication": {
+    "process": {
+      "pid": 72624,
+      "threadId": 68344,
+      "createdSuspended": true,
+      "assignedBeforeResume": true,
+      "terminal": true,
+      "creationFiletime100ns": "134372968426177851",
+      "jobActiveProcesses": 0,
+      "exitCode": 0
+    },
+    "terminal": true,
+    "delivered": true
+  },
+  "terminalConfirmed": true,
+  "sourceDrift": [],
+  "errors": [],
+  "formattedPaths": [],
+  "finalPublicMetadataRecovery": [],
+  "readOnlyProfileAccessRestored": true,
+  "artifacts": {
+    "build/note-audit/repair-20261024T062703Z-0c423bda/process-handle-report.json": {
+      "bytes": 239242,
+      "sha256": "655378c16161537573da4305c8c665ff25c3bae4ad3675bc1c5850b1f56009d5"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/metadata-checks/failure-injection-bb7998a2cb5341f68e46a1ff855e2c52/result.json": {
+      "bytes": 442,
+      "sha256": "c1438a6f846e78202aad3833f01b79e4ca6d30640b62343f3e4a20034e1ec68c"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/android-compile.log": {
+      "bytes": 18717,
+      "sha256": "257c4e31f4195ccbf89a67a5b090e51280516c63f7bc25ce62f411640cddf7fc"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/resolve-offline.stdout.log": {
+      "bytes": 365,
+      "sha256": "a66b81b3624b06ebbc5cbfa763da2219b05c4a10ae24659abfbc5e7b5ec414d0"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/resolve-offline.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/format-owned.stdout.log": {
+      "bytes": 47,
+      "sha256": "57d4d6266a0faaaa50bf937c9d406e7bdc8d948f54f242662f0d237644a9e33e"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/format-owned.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/analyze.stdout.log": {
+      "bytes": 96,
+      "sha256": "aeb77b7deb5d7169583c8c9faade384fdce48daeac3767663a53043a8ead1692"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/analyze.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/content.stdout.log": {
+      "bytes": 967,
+      "sha256": "b8ed1b74754e7989f30626416d274a4f1180e06372f403d70b510ee00286e26d"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/content.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/android.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/android.stderr.log": {
+      "bytes": 326,
+      "sha256": "2230d595f7a3e7044e66e5b0474635f1223e8cfcedc34b0967f894054993622e"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/python.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/python.stderr.log": {
+      "bytes": 137,
+      "sha256": "ff54aaf8cf1d616da410722942751db4d3ffc0ab832515c64abbe1176dff9a0f"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/build-failure-injection.stdout.log": {
+      "bytes": 226,
+      "sha256": "eddd26cd6d0f5d187b831ec1317ff3349488cbe6fdf323896fde3d319c916590"
+    },
+    "build/note-audit/repair-20261024T062703Z-0c423bda/build-failure-injection.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "openGates": [
+    "Corrected Android compiled handler and restored-online negative control",
+    "Fresh actual audit HAP and SDK inspection/signature",
+    "Actual OHOS all244 baseline-first renderer",
+    "Production native IO/grants, physical ARM64 and all-product acceptance"
+  ]
+}

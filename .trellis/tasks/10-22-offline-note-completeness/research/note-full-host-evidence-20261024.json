@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "evidenceScope": "Note host suite and content; not OHOS target acceptance",
+  "accepted": false,
+  "deviceExecuted": false,
+  "grant": "Lua495-Note491",
+  "acceptSeq": 499,
+  "releaseSeq": 501,
+  "coreHead": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+  "namedWorkspaceTests": {
+    "passed": 1,
+    "failed": 0
+  },
+  "fullSuite": {
+    "passed": 285,
+    "failed": 0
+  },
+  "contentVerified": true,
+  "overall": "FAIL_OR_INCOMPLETE",
+  "analyzeIssues": [
+    "Four curly_braces_in_flow_control_structures infos"
+  ],
+  "androidFailure": "Compiler launch split classpath; behavior assertions not executed",
+  "terminalConfirmed": true,
+  "sourceDrift": [],
+  "elapsedSeconds": 74.072916,
+  "publication": {
+    "process": {
+      "pid": 72044,
+      "threadId": 39676,
+      "createdSuspended": true,
+      "assignedBeforeResume": true,
+      "terminal": true,
+      "creationFiletime100ns": "134372850987211111",
+      "jobActiveProcesses": 0,
+      "exitCode": 0
+    },
+    "terminal": true,
+    "delivered": true
+  },
+  "phases": [
+    {
+      "name": "resolve-offline",
+      "status": "PASS",
+      "root": {
+        "pid": 71684,
+        "threadId": 82140,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372850255884697",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "format-owned",
+      "status": "PASS",
+      "root": {
+        "pid": 78172,
+        "threadId": 83624,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372850281027965",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "named-workspace",
+      "status": "PASS",
+      "root": {
+        "pid": 62084,
+        "threadId": 74260,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372850289082525",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "full-tests",
+      "status": "PASS",
+      "root": {
+        "pid": 80436,
+        "threadId": 81644,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372850377591140",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "analyze",
+      "status": "FAIL_OR_INCONCLUSIVE",
+      "root": {
+        "pid": 78276,
+        "threadId": 84396,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372850868317439",
+        "jobActiveProcesses": 0,
+        "exitCode": 1
+      }
+    },
+    {
+      "name": "content",
+      "status": "PASS",
+      "root": {
+        "pid": 20020,
+        "threadId": 81952,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372850932734128",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "android",
+      "status": "FAIL_OR_INCONCLUSIVE",
+      "root": {
+        "pid": 58964,
+        "threadId": 53480,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372850945817593",
+        "jobActiveProcesses": 0,
+        "exitCode": 1
+      }
+    }
+  ],
+  "artifacts": {
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\process-handle-report.json": {
+      "bytes": 231122,
+      "sha256": "e5850a7f882d39cb237be55e78f27efccd6c01e093db43d10fdc66b54d5e2956"
+    },
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\named-workspace.stdout.log": {
+      "bytes": 252,
+      "sha256": "19514fc7d31b44624a0113c836d98dd3355ab8b309ca986844f33a4def90dc22"
+    },
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\full-tests.stdout.log": {
+      "bytes": 42266,
+      "sha256": "227191fb9a25e877318be7b941516de7e40cc08e9cfa798b39d7b32602238485"
+    },
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\analyze.stdout.log": {
+      "bytes": 658,
+      "sha256": "6e2b9caa7ba439ea6733c51b39bd5e266ee6033057c98b27e216e90748fd1822"
+    },
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\content.stdout.log": {
+      "bytes": 967,
+      "sha256": "b8ed1b74754e7989f30626416d274a4f1180e06372f403d70b510ee00286e26d"
+    },
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\android.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\android.stderr.log": {
+      "bytes": 326,
+      "sha256": "7afcec7e330dbeb40e5462455b48caf1312688ce2b64cef2d9cac74d2d9d72ac"
+    },
+    "build\\note-audit\\final-20261024T031025Z-5ac8ad2d\\host-report.json": {
+      "bytes": 1729996,
+      "sha256": "d52c3f0075702c8486287aa9c2e564db26c0ed3d8f9fb0d4c6daec8f167d176c"
+    }
+  },
+  "openGates": [
+    "Current analysis after braces repair",
+    "Actual Android compiled handler positive and restored-online negative control",
+    "Current build preflight/restoration failure injection",
+    "Fresh audit HAP/signature/inspection",
+    "Actual OHOS all244 baseline-first runner",
+    "Production native IO/grants, physical ARM64 and all-product acceptance"
+  ],
+  "coreInputScope": "Published core HEAD plus frozen dirty working inputs; exact file hashes retained in process report; not a clean-core publication claim"
+}

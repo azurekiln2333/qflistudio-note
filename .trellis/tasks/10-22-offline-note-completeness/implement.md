@@ -16,7 +16,76 @@ User explicitly requested Trellis first, then autonomous implementation, convent
 
 Latest host verification: 264 tests pass, `dart analyze lib test tool` clean; dual-ABI unsigned PackageHap succeeds. Exact artifacts/results and open signing/device gates are in `research/final-handoff.md`. Do not archive or close this task from host-only results.
 
+Continuation 2026-10-23: OHOS native offline closure committed `82092c1`, SDK
+actual-source harness passes. Four new Note consumer tests passed. Full244 audit
+driver and source-bound collection/build/sign tooling are authored; 20 Python
+regressions and real-metadata failure injection pass. The newly integrated full
+host-report export, current full suite/analysis, Android current Kotlin compile,
+fresh audit HAP/signature and all device gates remain pending. See
+`research/note-audit-continuation-20261023.md` for exact coverage and queue state.
+
+Continuation 2026-10-24 local: independent collector review fixed strict JSON
+structure types, Dart-equivalent placeholder rejection, literal block-count
+denominator and SDK-observed signing-profile/device/ABI scope binding; 24 Python
+tests pass. Android checker now compiles frozen input snapshots in unique class
+directories and rejects drift; current Kotlin execution remains pending. Real
+Note named-workspace consumer coverage is being added because legacy multi-root
+tests did not prove the offline Home save/reopen entry. C/JSON own the shared
+capability integration. Fresh composed-tree Flutter checks and target evidence
+remain required before any full quality/completion claim.
+
+Verified later on 2026-10-24 local: bounded audit16 gate passed16/16; actual full
+runner passed244/244 and exported every terminal record. Independent collector
+parity found zero item errors and correctly rejected the truthful host result
+for seven platform/identity acceptance reasons. Source-bound core HEAD is now
+43d145d1, no run drift. Exact logs/report hashes are recorded in the continuation
+research file. Full suite, new actual Note named-workspace test, analysis/content
+CLI, Android compile and all target gates are still pending.
+
+Note440 final window ran the full285-test inventory:284PASS/1 new named-workspace
+fixtureFAIL; dependency resolution/owned formatter passed, subsequent analysis/
+content/Android were UNRUN. It released all jobs at441 without drift. The test's
+actual toolbar hit-target wait is repaired source-only; focused-first then full
+verification is pending a new named window. Do not summarize this as a green
+full suite. Build review also found unbound actual package_config/Flutter SDK
+resolution and preflight access-time restoration; scoped repairs are in flight.
+
+Continuation 2026-10-24 03:10 UTC: Note499 consumed fresh Lua495 and
+automatically released501 to Web after74.072916s, no drift/all Jobs empty.
+Focused real Note named workflow1/1, full285/285 and content checks PASS.
+Analysis retained4braces infos; Android failed compiler-launch classpath parsing,
+so overall FAIL_OR_INCOMPLETE. Source repairs are ready; new request511 awaits
+named peers for analyze/Android/build-failure injection. Environment-binding
+Python regressions33/33 pass independently, including stale inspection output;
+actual metadata failure injection,
+fresh audit HAP and device gates remain open. Core checkpoint is published
+`2f9039a3ba95449679b17257b0313c1ee3644a2c`.
+
 ## Verification
+
+Continuation 2026-10-24 06:27 UTC: Note550 accepted fresh Web549 once and
+automatically released551 to ready C546 after19.566987s. Offline resolution,
+eight-owned-file format, full lib/test/tool analysis (No issues), content,
+Python33/33 and all three real-metadata failure injections PASS. Exact public
+bytes/times/attributes and signing were preserved, stale success invalidated
+and OS locks released. All seven Jobs/publisher terminal/empty; no drift/errors.
+Overall remains FAIL_OR_INCOMPLETE: genuine Flutter embedding compilation
+exposed missing AndroidX LifecycleOwner in the checker classpath; handler and
+negative control remain UNRUN. The source-only repair resolves the actual
+lifecycle-common JAR from the selected embedding POM and binds both hashes.
+New Android-only request560 follows current named peers, with no reservation.
+See `research/note-repair-host-evidence-20261024.json` for exact artifact hashes.
+Fresh actual audit HAP/inspection/signature, native IO and all target gates
+remain open. No device action or shared/sibling source write occurred.
+
+Reviewed source commits now include `980448c` for the four braces-only lint
+repairs and `08a9a97` for the renderer audit runtime, exact-source collector,
+environment binding and stale-PASS-resistant inspector with their tests/specs.
+The eight code/test files in the latter equal the verified550 source hashes.
+Android and OHOS build/sign scripts remain a separate pending reviewed batch.
+After final review narrowed the test's signing-profile capture to digest/stat,
+request560 was refreshed at564/566 to native-repair (Android plus current
+metadata injection only). Current revised injection execution remains pending.
 
 - `dart analyze lib test` and `flutter test` using `<flutter-ohos-sdk>`.
 - Per-item source/expected HTML assertions plus real widgets, local resource negative/positive cases, selection/IME and navigation from Problems.

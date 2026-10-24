@@ -29,4 +29,4 @@ Make all standalone products useful, complete offline development tools and prov
 
 ## Constraints
 
-No network scenarios, no concurrent unclaimed shared-core writes, no fake runtime/debug support, no reduced scope based on easy checks. Existing Markdown task remains separate prior WIP and is preserved. Note currently has no Git remote and no connected OHOS target.
+No network scenarios, no concurrent unclaimed shared-core writes, no fake runtime/debug support, no reduced scope based on easy checks. Existing Markdown task remains separate prior WIP and is preserved. Note has no Git remote or production signing material. Device availability and exclusive ownership must be checked at each explicit queue handoff; the earlier local target is currently reported unavailable. A separate public-SDK audit identity never substitutes for production signing or target execution.

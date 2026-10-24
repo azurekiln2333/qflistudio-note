@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "evidenceScope": "Actual full Windows-host renderer audit and independent per-item collection parity; not OHOS acceptance",
+  "accepted": false,
+  "deviceExecuted": false,
+  "hostTests": {
+    "passed": 16,
+    "failed": 0
+  },
+  "caseCounts": {
+    "expected": 244,
+    "reported": 244,
+    "checkpointRecords": 244,
+    "passed": 244,
+    "failed": 0,
+    "independentKindCounts": {
+      "baseline": 2,
+      "example": 220,
+      "lesson": 22
+    },
+    "caseEvidenceErrorCount": 0,
+    "caseEvidenceErrorCases": 0
+  },
+  "coreHeadAtRun": "43d145d1ae649cfa2c8db576cf7a42729cfdcde8",
+  "platform": {
+    "operatingSystem": "windows",
+    "targetPlatform": "android",
+    "dartVersion": "3.11.1 (stable) (Tue Feb 24 00:03:07 2026 -0800) on \"windows_x64\""
+  },
+  "process": {
+    "root": {
+      "pid": 80124,
+      "threadId": 55416,
+      "createdSuspended": true,
+      "assignedBeforeResume": true,
+      "terminal": true,
+      "creationFiletime100ns": "134372708634887590",
+      "jobActiveProcesses": 0,
+      "exitCode": 0
+    },
+    "terminalConfirmed": true,
+    "sourceDrift": [],
+    "errors": [],
+    "publication": {
+      "process": {
+        "pid": 80608,
+        "threadId": 76412,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134372708733929190",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminal": true,
+      "delivered": true
+    },
+    "elapsedSeconds": 10.781203,
+    "within110SecondPlan": true
+  },
+  "independentParity": {
+    "sourceErrors": [],
+    "checkpointErrors": [],
+    "caseEvidenceErrors": {},
+    "globalValidationErrors": [
+      "Report accepted is not true",
+      "Runtime is not actual OHOS",
+      "Runtime/build identity mismatch: buildRevision",
+      "Runtime/build identity mismatch: coreRevision",
+      "Runtime/build identity mismatch: flutterVersion",
+      "Runtime/build identity mismatch: engineRevision",
+      "Runtime/build identity mismatch: manifestSha256"
+    ],
+    "unexpectedGlobalErrors": [],
+    "allExpectedHostRejectionsPresent": true,
+    "parityPassed": true
+  },
+  "artifacts": {
+    "build/note-audit/host-20261023T231423Z-afb72e6b/process-handle-report.json": {
+      "sha256": "c601a379bd9c010201eb6582e60be4f3589c93632a7ac434f49f59e815dcb7a6",
+      "bytes": 81296
+    },
+    "build/note-audit/host-20261023T231423Z-afb72e6b/stdout.log": {
+      "sha256": "49562a61fc50b98a31009449e690611bdbb9afdef4099fa6937b62e42b25c980",
+      "bytes": 1419
+    },
+    "build/note-audit/host-20261023T231423Z-afb72e6b/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "build/note-audit/host-20261023T231423Z-afb72e6b/host-report.json": {
+      "sha256": "e436bdacb2ea71af87476b210e92110ea4e5b9bcc821932678b036f7ce21e696",
+      "bytes": 1730009
+    },
+    "build/note-audit/host-20261023T231423Z-afb72e6b/host-parity.json": {
+      "sha256": "d4bd631b4d356790a69bccb1ab187d6a81a18aaa53ee9784524b3fc0356b00f8",
+      "bytes": 118179
+    },
+    "build/note-audit/host-20261023T231423Z-afb72e6b/host-parity-manifest.json": {
+      "sha256": "ee046dc60bf791c994e72558e35168c732256d57fdb7f4e8a6058a4dc2c6bb3c",
+      "bytes": 200324
+    }
+  },
+  "openGates": [
+    "Current full Note suite and analysis",
+    "Real noteProfile named workspace test",
+    "Current Android compiled-handler positive and restored-online negative control",
+    "Fresh audit HAP, SDK signature and inspector",
+    "Actual current OHOS all244 baseline-first content run",
+    "Normal production native document IO and persisted grants",
+    "Physical ARM64 and all-product requirement acceptance"
+  ]
+}

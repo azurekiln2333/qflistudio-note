@@ -15,12 +15,12 @@
   "branch": "main",
   "base_branch": "main",
   "worktree_path": null,
-  "commit": "a7509155e6c68d5a7e372506536a4dc2888858df",
+  "commit": "08a9a97",
   "pr_url": null,
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "Reviewed Note work committed. 264 host tests pass; analysis and dual-ABI unsigned OHOS package pass. Matching Note signing material and actual target acceptance remain open; unified goal remains in_progress. See research/final-handoff.md.",
+  "notes": "Note host full285 and focused real-profile named workflow PASS; latest550 analysis clean, content/Python33/three prior metadata failure scenarios PASS. Audit runtime/collector/inspector committed08a9a97; braces lint980448c. Corrected Android and current hash/stat-only metadata test await request560 refreshed564/566, no reservation. Fresh audit HAP/signature/OHOS target/native IO/physical ARM64 and all-product acceptance remain open. Task stays in_progress; no remote.",
   "meta": {}
 }

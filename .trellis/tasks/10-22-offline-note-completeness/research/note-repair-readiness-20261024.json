@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-24T07:06:22.803749+00:00",
+  "task": ".trellis/tasks/10-22-offline-note-completeness",
+  "status": "in_progress",
+  "sourceReady": true,
+  "reservedHost": false,
+  "deviceGrant": false,
+  "lastHostRelease": 551,
+  "newHostRequest": 560,
+  "testCommit": "1d1b39e7cb7a88c777bbf006d0664832db768d4e",
+  "tests": {
+    "full285": true,
+    "focusedNamed1": true,
+    "isolatedMetadataRecovery6": true,
+    "python33": true,
+    "analyzeClean": true,
+    "contentVerified": true,
+    "realMetadataFailureInjection3": true
+  },
+  "pending": [
+    "Corrected Android compile/positive23/restored-online-negative checks",
+    "Current three-scenario metadata injection after signing-profile hash/stat-only test correction",
+    "Fresh actual audit HAP and target gates"
+  ],
+  "wrapperCommand": "python build/note-audit/run_host_window.py --grant <NEW-exact-named-terminal-grant> --suite native-repair --next-owner <NEW-agreed-successor>",
+  "frozenFiles": {
+    "build/note-audit/run_host_window.py": "d02978ce3b83d8d718cfd3739036f8f34d828354cb2fa1c427163ece3301c5f3",
+    "build/note-audit/test_parent_metadata_recovery.py": "88fda6a08d0ca0aa476a8552164609b779d8653b64a59f3824d8c924758b1434",
+    "tool/ohos/build_note_audit.ps1": "b5c59f6507494f17b42342d091a282e6e48669adfdfaa7e6b5a4f7c25a82411e",
+    "tool/ohos/test_build_note_audit.ps1": "8d68288f7940b3ef74455ec9e1aa8491e551b8c482c39047ac0786bd82664e08",
+    "tool/ohos/collect_note_device_audit.py": "08c621b010ad99e4450c0354075cb90d19814642108938d00de20b5cbee296d1",
+    "tool/ohos/inspect_note_audit.py": "3b49cb5fc37b130b4625edc19ef8dcc760ce44ea40949a1789a0211d0e1fbffa",
+    "tool/verify_android_offline_bridge.ps1": "fc2784b1a54baab57bacfcdf6a0ff46aa29ff3a75c86e84f6b40a3fed4debf50",
+    "lib/workspace/markdown_workspace.dart": "f7c8b6c96df001da9417cf778e27f9337fa6b6671bdc1ac84031bea812b63305",
+    "lib/workspace/workspace_layout.dart": "189d5b49b0f0b57aebfe2ddd8bf6ae7dbac914a062f513b7695a1c4bd84f72ef"
+  },
+  "queueObservation": "Java563 explicitly DEFERRED Rust558 to c-coordinator; Note560 refreshed at564, source-ready without reservation",
+  "deviceObservation": "SQL527: no reachable assigned OHOS target",
+  "latestRepairEvidence": "note-repair-host-evidence-20261024.json",
+  "scopeRefreshSeq": 564,
+  "sourceReview": {
+    "status": "PASS",
+    "scope": "All owned audit Dart/Python/PowerShell and workspace braces; Android checker independently reviewed",
+    "syntax": "Four PowerShell and five Python ASTs pass",
+    "isolatedMetadataFixtures": 4,
+    "newActualMetadataRun": "PENDING"
+  },
+  "ownedCommits": {
+    "workspaceLint": "980448c",
+    "auditRuntimeCollectorInspector": "08a9a97"
+  }
+}
