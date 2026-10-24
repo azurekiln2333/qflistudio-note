@@ -48,6 +48,8 @@
   },
   "ownedCommits": {
     "workspaceLint": "980448c",
-    "auditRuntimeCollectorInspector": "08a9a97"
-  }
+    "auditRuntimeCollectorInspector": "08a9a97",
+    "ohosBuildSignTools": "fce69a8"
+  },
+  "laterActualBuildReadiness": "note-actual-build-readiness-20261024.json"
 }

@@ -74,6 +74,20 @@ also retain only signing-profile SHA256/stat; exact-byte buffers are reserved
 for the public app/module files. Reject changed content before restoring
 read-induced access metadata.
 
+An outer bounded coordinator can fail after a child has already published a
+build/inspection success. After every payload Job is confirmed terminal/empty,
+quarantine active `build.json` and `unsigned-inspection.json` on any incomplete
+outer gate, including timeout and late source/tool drift. Retain diagnostic
+copies, continue processing the other record after one quarantine failure,
+and report failure. If a Job remains uncertain, preserve records and HOLD;
+never mutate outputs still owned by a live child. A unique output directory
+alone does not prevent same-attempt stale success.
+
+The publisher's in-flight notice is UNRELEASED and grants no successor slot.
+After the runner and publisher are both terminal/empty, main relays the final
+exact RELEASE/HOLD checkpoint. A source-ready coordinator or unsigned static
+inspection does not authorize a target action.
+
 The SDK public test identity is limited to the distinct audit bundle and one
 device. Record only the hashed UDID in durable results. SDK signature validation
 does not prove device trust or execution. Collection requires the exact signed

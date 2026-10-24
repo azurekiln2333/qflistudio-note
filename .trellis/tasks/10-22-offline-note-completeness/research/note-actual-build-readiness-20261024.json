@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "preparedAt": "2026-10-24T07:53:54.776266+00:00",
+  "status": "SOURCE_READY",
+  "accepted": false,
+  "deviceExecuted": false,
+  "reservedHost": false,
+  "actualBuild": "UNRUN",
+  "unsignedInspection": "UNRUN",
+  "evidenceScope": "Source review and synthetic temporary fixtures only; no SDK/compiler/real metadata/device execution",
+  "architecture": "ohos-x64, explicit packaging choice; no reachable target inferred",
+  "expectedCases": 244,
+  "sourceReview": "Independent review passed after fixing active success records surviving same-attempt interruption",
+  "checks": {
+    "pythonSyntaxFiles": 2,
+    "syntheticControlsPassed": 13,
+    "independentQuarantineFailureAndUncertainJobChecksPassed": 2
+  },
+  "futureCommand": "python build/note-audit/run_actual_build_window.py --grant <NEW-exact-named-host-and-public-metadata-grant> --next-owner <NEW-agreed-ready-successor> --architecture ohos-x64 --budget-seconds 110",
+  "budgetScope": "Bounded attempt, not a promise build succeeds within110s;96s execution plus cleanup/publication/report reserves",
+  "handoff": "Publisher announces UNRELEASED/no successor grant; main relays exact final checkpoint after runner and publisher terminal/empty",
+  "nativeRepairRequest": "Separate request560/564/566 is still ready and ungranted; source hashes unchanged",
+  "artifacts": {
+    "build/note-audit/run_actual_build_window.py": {
+      "bytes": 23606,
+      "sha256": "142dd2c3c9d9711e75e7f31455e370c551a14193955298e146e8b3337d75c65f"
+    },
+    "build/note-audit/test_actual_build_window.py": {
+      "bytes": 16903,
+      "sha256": "6f236c26904389eb043e9cf89da74a582b47013dd7fdc4505cda5a84247117b4"
+    },
+    "build/note-audit/actual-build-readiness.md": {
+      "bytes": 17041,
+      "sha256": "83aafb34ef812dceb5243987d3270d4beda932db3372a8f9fb7e93e8b3efaf08"
+    },
+    "build/note-audit/run_host_window.py": {
+      "bytes": 34053,
+      "sha256": "d02978ce3b83d8d718cfd3739036f8f34d828354cb2fa1c427163ece3301c5f3"
+    }
+  }
+}

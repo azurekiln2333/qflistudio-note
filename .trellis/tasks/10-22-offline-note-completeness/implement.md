@@ -82,10 +82,21 @@ Reviewed source commits now include `980448c` for the four braces-only lint
 repairs and `08a9a97` for the renderer audit runtime, exact-source collector,
 environment binding and stale-PASS-resistant inspector with their tests/specs.
 The eight code/test files in the latter equal the verified550 source hashes.
-Android and OHOS build/sign scripts remain a separate pending reviewed batch.
+OHOS build/sign scripts and the narrowed profile-capture fixture are now
+committed as `fce69a8`; actual HAP/signature and the revised injection remain
+pending. Android is a separate pending verification/commit batch.
 After final review narrowed the test's signing-profile capture to digest/stat,
 request560 was refreshed at564/566 to native-repair (Android plus current
 metadata injection only). Current revised injection execution remains pending.
+
+The separate ignored actual-HAP coordinator is now source-ready and
+independently reviewed with13 synthetic controls plus two independent
+quarantine/uncertain-Job checks PASS. It uses dynamic environment/manifest/five
+identities, actual-output metadata recovery, terminal-only active-success
+quarantine and UNRELEASED publisher notices followed by main's final relay.
+No actual build/inspection ran. Exact source hashes and future invocation are
+in `research/note-actual-build-readiness-20261024.json`. It needs a separate
+later named host+metadata gate; it is not included in request560.
 
 - `dart analyze lib test` and `flutter test` using `<flutter-ohos-sdk>`.
 - Per-item source/expected HTML assertions plus real widgets, local resource negative/positive cases, selection/IME and navigation from Problems.
