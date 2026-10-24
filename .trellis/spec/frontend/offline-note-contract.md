@@ -59,6 +59,16 @@ Good: local PNG successfully decodes; unsaved broken anchor navigates from Probl
 
 Run the full inventory validator, actual per-example/lesson widgets, complete code-fence visibility, real PNG frame decode, negative resource cases, source/IME offsets and real FunctionsTab interactions. File IO in widget tests starts outside fake async; alternate `runAsync` and `pump` while observing real load/persist completion before deleting fixtures. Do not await a fake-zone IO chain from teardown.
 
+Real `noteProfile` named-workspace tests must save through Home/FileExplorer,
+destroy the app/store and reopen the named Home card. Pin both root owners,
+source bytes, cursor, expanded paths and dirty-buffer isolation from the
+standalone editor. Start sidebar animation with a zero-duration `pump` before
+advancing time, then wait for the scoped button to be hit-testable. Before
+recording standalone history bytes, advance the actual 1500ms save debounce,
+drain queued writes and independently verify its primary document/owner/cursor.
+Queue drains do not execute future timers. Keep the final byte-equality check
+after disposal; unmount and drain all persistence before deleting fixtures.
+
 ### 7. Wrong vs Correct
 
 Wrong: intercept Markdown source with a second regex sanitizer in Tools, or export without the original directory. Correct: pass exact source to shared preview/export and use their centralized resource policy with `baseDirectory`. Wrong: assert `Image` exists. Correct: resolve its image stream and verify a decoded frame.
