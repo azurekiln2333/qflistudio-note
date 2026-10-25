@@ -162,3 +162,37 @@ Actual unsigned OHOS audit PackageHap and static inspection passed. Strict110s c
 
 - Do not replay grant663. Bounded external observation and uncertain-handle retention need a reviewed design before new readiness.
 - Signed target identity/ABI/trust,244 actual OHOS renderer cases and native provider IO remain open. No Git remote is configured.
+
+
+## Session 4: Apple document readiness and release checkpoint
+<!-- trellis-session: v=2 fp=ed1498a2cc64c6a4 -->
+
+**Date**: 2026-10-26
+**Task**: Apple document readiness and release checkpoint
+**Branch**: `main`
+
+### Summary
+
+Task remains in_progress. Reaffirmed consumed grant663 RELEASE at global712 with FAILED_BUDGET timing. Committed Apple document readiness, supported teardown, Markdown declarations and macOS test-host metadata. Chinese lint and static metadata review passed. Swift/native/device gates remain unverified. Push failed because no remote is configured.
+
+### Main Changes
+
+- Four existing w2A Pi completed disjoint Apple source and declaration reviews; no failed model request observed.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `d49f48c` | fix(note): wait for Dart readiness in Apple document bridges |
+
+### Testing
+
+- [OK] Chinese7file lint0, six Python metadata checks and independent source/static review PASS; no SDK/native/device action.
+
+### Status
+
+Checkpoint recorded. Overall task remains **in_progress**.
+
+### Next Steps
+
+- Keep target/provider and all-product acceptance gates open; do not replay grant663.

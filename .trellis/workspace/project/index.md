@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 3
+- **Total Sessions**: 4
 - **Last Active**: 2026-10-26
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~164 | Active |
+| `journal-1.md` | ~198 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 4 | 2026-10-26 | Apple document readiness and release checkpoint | `d49f48c` | `main` |
 | 3 | 2026-10-26 | Note audit payload and strict budget correction | `ddb984c`, `45b3475`, `dd9cff8` | `main` |
 | 2 | 2026-10-24 | Note renderer audit and bounded repair checkpoint | `980448c`, `08a9a97`, `c7ad17e` | `main` |
 | 1 | 2026-10-22 | Note offline tools and content verification checkpoint | `a750915` | `main` |
