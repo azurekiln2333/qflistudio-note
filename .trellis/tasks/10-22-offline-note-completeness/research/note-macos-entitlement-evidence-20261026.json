@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "scope": "Property-list configuration only; no macOS build or native IO execution",
+  "deviceExecuted": false,
+  "files": {
+    "macos/Runner/DebugProfile.entitlements": {
+      "sha256": "53e9fdcd81678a049aef2d1a114002cbdd8eaa56bd57a675a3087fbd11b7c593",
+      "userSelectedReadWrite": true,
+      "outgoingNetworkClient": false,
+      "baselineCapabilitiesPreserved": true
+    },
+    "macos/Runner/Release.entitlements": {
+      "sha256": "f2e96d699140991e813f28f42f418789a730336e0a4c569806e3c0ffafca91fd",
+      "userSelectedReadWrite": true,
+      "outgoingNetworkClient": false,
+      "baselineCapabilitiesPreserved": true
+    }
+  },
+  "source": "https://docs.flutter.dev/platform-integration/macos/building"
+}

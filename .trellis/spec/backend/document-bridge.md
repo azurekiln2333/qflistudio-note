@@ -23,6 +23,12 @@ the same code without constructing Account Kit objects. Remove OHOS INTERNET;
 retain FILE_ACCESS_PERSIST and local paste access. Preserve local share/picker/
 URI IO and document readiness independently of this refusal.
 
+macOS DebugProfile and Release grant `files.user-selected.read-write` for local
+Open/Save selections without adding `network.client`. Preserve the original
+DebugProfile incoming-connection and JIT exceptions used by Flutter tooling.
+Property-list validation does not establish a macOS build or document-provider
+acceptance. Those require a macOS host and actual local IO verification.
+
 ## 4. Validation & Error Matrix
 
 | Condition | Required behavior |
