@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 /**
  * 平台能力：
  * - `qfli_note/documents`：其它 App「打开方式 / 分享」过来的 Markdown（冷启动暂存，Dart 用 takePending 取走）。
- * - `qflistudio/platform`：与鸿蒙端同名同参的文件选择、URI 读写、打开网址和分享，内核的 PickerService 直接可用。
+ * - `qflistudio/platform`：与鸿蒙端同名同参的本地文件选择、URI 读写和系统分享。
  */
 class MainActivity : FlutterActivity() {
     private val pending = mutableListOf<Map<String, Any?>>()
@@ -128,15 +128,9 @@ class MainActivity : FlutterActivity() {
 
     private fun onPlatformCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "openUrl" -> {
-                val url = call.argument<String>("url")
-                if (url.isNullOrEmpty()) return result.error("INVALID_URL", "地址为空", null)
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    result.success(null)
-                } catch (e: Exception) {
-                    result.error("OPEN_FAILED", e.message, null)
-                }
+            "openUrl", "openAgreement" -> {
+                // 在参数解析或系统跳转之前拒绝共享内核保留的在线入口。
+                result.error("OFFLINE_ONLY", "QFLINote 是离线应用，不打开在线协议或系统浏览器。", null)
             }
             "shareText" -> {
                 val send = Intent(Intent.ACTION_SEND).apply {

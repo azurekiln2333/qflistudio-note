@@ -49,6 +49,30 @@ EntryAbility handler: malformed/local/remote URL refusals, no argument reads,
 zero online calls, and retained local share/picker/read/write/lifecycle behavior.
 Do not treat SDK transpilation/mocks as an actual OHOS install or URI provider.
 
+`tool/verify_android_offline_bridge.ps1 -CheckNegativeControl` compiles a
+byte-identical capture of the production Kotlin handler against the installed
+Android/Flutter jars. Freeze source/checker/shim hashes before compilation and
+reject input drift afterwards. Use unique class directories so stale product
+classes cannot precede the freshly compiled jar. The host-only FlutterActivity
+shim skips Android View construction; it must not replace the actual handler.
+The negative copy restores online behavior and must fail at the refusal
+assertion after successful compilation. A JVM crash or failed negative compile
+does not prove that regression. Keep `accepted:false` and `deviceExecuted:false`
+even when all host assertions pass.
+
+On Windows invoke the installed Kotlin preloader/compiler through the native
+`java.exe` argument array with explicit Kotlin home and stdlib classpath. Batch
+forwarding can split the semicolon classpath and report dependency JARs as
+Kotlin source files. Hash compiler/preloader inputs along with the actual
+handler/helper/shim; a launch failure is not a handler behavior failure.
+
+Compile against the genuine dependencies of the selected Flutter embedding.
+Resolve `androidx.lifecycle:lifecycle-common` from its cached POM and include
+the actual cached JAR in compilation and both runtime classpaths; hash the POM
+and JAR before/after the check. Missing `LifecycleOwner` is a checker dependency
+failure, not evidence about handler behavior. Do not replace that supertype with
+a stub to obtain a successful compile.
+
 ## 7. Wrong vs Correct
 
 Wrong: persist `READ | WRITE` unconditionally. Correct: mask provider-returned flags and persist each granted mode. Wrong: send whenever channel is non-null. Correct: require the Dart-ready handshake and reset it on detach.
