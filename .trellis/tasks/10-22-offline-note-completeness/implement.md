@@ -63,6 +63,45 @@ fresh audit HAP and device gates remain open. Core checkpoint is published
 
 ## Verification
 
+### README addition (2026-10-26)
+
+The user added a three-language README rewrite to this existing task. Main first
+dispatched writers and a factual reviewer to four Pi panes in the same-project
+`w2J` workspace. They produced the drafts and initial factual report. After a
+Herdr restart, matching the live Codex session ID to this thread proved that the
+actual caller workspace is `w2A`, rather than `w2J` or inherited `w24`. Main
+acknowledged the dispatch mistake and assigned the caller's four existing right
+Pi panes to final review: `w2A:p2` Simplified Chinese, `w2A:p5` Traditional Chinese,
+`w2A:p3` English, and `w2A:p4` factual/command parity. Each owns only its named
+`research/readme-*-final-20261026.md` report. Main owns README integration and Git.
+Workers preserve unrelated WIP and avoid compilers, SDKs, devices and core writes.
+
+The change replaces the minimal dependency-only README with source-backed product
+and contributor guidance. Check Chinese prose first with the user-specified
+linter, then review actions, sentence limits, stable terminology, uncertainty and
+Traditional Chinese word forms. Check Markdown links, command parity and factual
+claims across all three files. Main explicitly reviewed the pre-existing
+`scripts/ste-lint-zh.py` and its 20 passing self-checks and announced its inclusion
+so the documented check works from a fresh checkout. Its source remains unchanged.
+Other pre-existing WIP stays outside the commit. A missing remote blocks only
+push, not document completion or a reviewed local Conventional Commit.
+
+Herdr disconnected after all three drafts reached disk. Main integrated the
+drafts and corrected sentence actions, Dart version bounds, platform claims and
+command parity. The first bounded watcher retried settled request failures and
+terminated after its 20-minute window. A new watcher for the verified `w2A` panes
+also checks the expected Pi session identity before retrying a settled failure;
+it stops once all four reports exist or after ten minutes. No replacement agent,
+layout mutation, server restart or SDK/device action was performed by main.
+
+Final review reports from all four actual caller Pi panes are present. Main
+resolved raw-character sentence limits missed by the mechanical token counter,
+lesson terminology, Traditional Chinese wording, URI permission versus license,
+English pronoun clarity, explicit diagnostic navigation and the 22-lesson total.
+Named Home workspaces and the Markdown workbench remain distinct concepts.
+The integration report records final checks and dispositions. The broader task
+remains in_progress; Android execution, fresh audit HAP and device gates stay open.
+
 Continuation 2026-10-24 06:27 UTC: Note550 accepted fresh Web549 once and
 automatically released551 to ready C546 after19.566987s. Offline resolution,
 eight-owned-file format, full lib/test/tool analysis (No issues), content,
