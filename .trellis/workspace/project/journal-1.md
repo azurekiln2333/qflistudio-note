@@ -123,3 +123,42 @@ Task remains in_progress. Committed reviewed renderer audit/collector/inspector 
 
 - Consume only a fresh named terminal native-repair grant; keep automatic cleanup/release and explicit successor.
 - Prepare then separately gate actual unsigned audit HAP/inspection; signature and target acceptance remain open.
+
+
+## Session 3: Note audit payload and strict budget correction
+<!-- trellis-session: v=2 fp=c8f608b7a6df235f -->
+
+**Date**: 2026-10-26
+**Task**: Note audit payload and strict budget correction
+**Branch**: `main`
+
+### Summary
+
+Actual unsigned OHOS audit PackageHap and static inspection passed. Strict110s coordination failed; late terminal release672 recorded and active success records quarantined. Task remains in_progress.
+
+### Main Changes
+
+- Grant663 consumed once; all payload and pending publisher Jobs terminal active0, metadata and profile access restored, lock released.
+- Four existing Herdr Pi completed evidence, relay, README and native-scope review; no terminal model request failure observed.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ddb984c` | fix(note): grant macOS access to user-selected documents |
+| `45b3475` | docs(note): state exact audit toolchain binding limits |
+| `dd9cff8` | docs(note): record audit packaging and failed coordination budget |
+
+### Testing
+
+- [OK] Seven synthetic publisher controls and AST syntax checks passed; two reviewed macOS plists preserve original capabilities.
+- [OK] Simplified and Traditional README controlled-language lint:0; independent translation review passed.
+
+### Status
+
+[OK] **Progress recorded. Task remains in_progress.**
+
+### Next Steps
+
+- Do not replay grant663. Bounded external observation and uncertain-handle retention need a reviewed design before new readiness.
+- Signed target identity/ABI/trust,244 actual OHOS renderer cases and native provider IO remain open. No Git remote is configured.
