@@ -20,6 +20,7 @@ This repository depends on the shared `qfli_studio_core` package. The core provi
 - Output: a log of preview actions with a limit of 100 entries.
 - HTML export: standalone HTML with inline styles and an option to copy HTML to the clipboard.
 - File association: registration in the system's "Open with" options on Windows and Linux.
+- Apple file types: Markdown declarations for iOS and macOS. System "Open with" acceptance remains unverified.
 - Content library: 220 examples and 4 tutorials with 22 lessons in total.
 
 ## Platforms and limitations

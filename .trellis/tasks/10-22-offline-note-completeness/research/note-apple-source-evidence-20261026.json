@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "result": "STATIC_METADATA_PASS",
+  "checks": [
+    "Both Info.plists parse and preserve every pre-existing HEAD key/value",
+    "Markdown UTI/extension/MIME/document role parity",
+    "iOS in-place/document-browser flags",
+    "Scheme XML with four app and one test-bundle references",
+    "Three test-host paths match configured app product",
+    "Project/scheme differ only by intended product/executable path replacements"
+  ],
+  "accepted": false,
+  "deviceExecuted": false,
+  "swiftCompiled": false,
+  "nativeTestsExecuted": false,
+  "files": [
+    {
+      "path": "ios/Runner/AppDelegate.swift",
+      "sha256": "0ddfa12c4ec19234149be0c16e90130acd754cb4f6b5decab6d9aaa49a40bf6b"
+    },
+    {
+      "path": "ios/Runner/Info.plist",
+      "sha256": "c700e51820331158a33f49099e8bd3fdf47db09551789dc7554146b832003281"
+    },
+    {
+      "path": "macos/Runner/AppDelegate.swift",
+      "sha256": "5b4dc38e5e714f5553247d99fe84649b0bde52e2baa75736f3a61d34d7e723e5"
+    },
+    {
+      "path": "macos/Runner/MainFlutterWindow.swift",
+      "sha256": "793721ddb1d462aa379033d9c1ec3a21770a1c5da287b73f445e585cc03bda26"
+    },
+    {
+      "path": "macos/Runner/Info.plist",
+      "sha256": "063329dd6ba6d1c3f5c1bf91d0ad9a1fb85e69e65e2c88348b253c72dc957572"
+    },
+    {
+      "path": "macos/Runner.xcodeproj/project.pbxproj",
+      "sha256": "453e93712882131a1165d643bc23b85a22e759923dede131fa5ea28a76c844d1"
+    },
+    {
+      "path": "macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme",
+      "sha256": "24d466b5a038c3e92fb607bdfacaca339cb8e42dea66e1295b4c33b2a5982c52"
+    },
+    {
+      "path": "README.md",
+      "sha256": "8fa1fe4ab5e9a88026921c4b684d9414c637e1dcd0a49678ff3a253b103e8e94"
+    },
+    {
+      "path": "README.zh-TW.md",
+      "sha256": "20ac13c0c2aa53e34655aae721471aff2e4a7b1334dd04769f54cf128715c4f4"
+    },
+    {
+      "path": "README.en.md",
+      "sha256": "00a20e67d397a4367a7a7e9415aa4dd2b9041bbaa087723b15c7ada5ab7744d7"
+    }
+  ]
+}

@@ -20,6 +20,7 @@ QFLINote 是离线 Markdown 编辑器。Flutter 提供界面。纯 Dart 解析�
 - 输出：Output 面板记录预览动作。面板最多保留 100 条记录。
 - HTML 导出：导出包含内联样式的 HTML。把 HTML 复制到剪贴板。
 - 系统关联：Windows 与 Linux 提供「打开方式」登记。
+- Apple 文件类型：iOS 与 macOS 声明 Markdown 文件类型。「打开方式」尚未验收。
 - 内容库：提供 220 个示例。提供 4 篇教程。教程共含 22 节课。
 
 ## 平台与限制

@@ -2,7 +2,9 @@
 
 ## 1. Scope / Trigger
 
-OHOS/Android system open-with and document picker integration. Dart owns the UI queue; native bridges own grants and delivery readiness. Apple persistence/ready behavior is separately audited and must not inherit target acceptance from OHOS.
+OHOS/Android and Apple system open-with integration. Dart owns the UI queue;
+native bridges own access and delivery readiness. Each platform needs its own
+build and provider evidence. Apple must not inherit target acceptance from OHOS.
 
 ## 2. Signatures
 
@@ -10,9 +12,38 @@ Channel `qfli_note/documents`: Dart invokes `takePending`; native returns a list
 
 OHOS exports `attachDocumentChannel`, `detachDocumentChannel`, `queueDocument` and `deliverDocument`. Picker URI read/write uses the existing `qflistudio/platform` channel.
 
+Apple sends `{path: String, name: String}` through the same channel. iOS uses
+`DocumentsPlugin.register(with:)`, `handle(_:result:)` and
+`detachFromEngine(for:)`. macOS uses `DocumentsBridge.shared.attach(controller:)`,
+`deliver(_:)` and `reset()` from the app-owned window lifecycle.
+
 ## 3. Contracts
 
-Channel construction does not imply Dart readiness. Queue cold opens and any new Want/Intent until `takePending` atomically drains the older queue and sets ready. Reset readiness on engine detach. Dart holds live events arriving during handshake response and delivers them after older queued native events, exactly once in order.
+Channel construction does not imply Dart readiness. Queue cold opens and any new Want/Intent until `takePending` atomically drains the older queue and sets ready. Reset readiness at the platform's supported teardown boundary. Dart holds live events arriving during handshake response and delivers them after older queued native events, exactly once in order.
+
+iOS publishes the plugin with `registrar.publish(instance)` so Flutter invokes
+`@objc(detachFromEngineForRegistrar:)` through Swift
+`detachFromEngine(for:)` when the engine deallocates. Remove the channel handler,
+clear readiness/pending and release each successful security-scope start once.
+Scope cleanup also runs on deinit and clears its array to avoid double stops.
+This callback does not establish hot-restart cleanup or persisted bookmarks.
+
+macOS attaches the document channel in `MainFlutterWindow.awakeFromNib()` before
+assigning the controller to the window. The installed SDK starts Dart from
+`viewWillAppear`, while Dart attempts its startup handshake only once. A later
+Finder-open attachment cannot repair a missed startup handshake. `close()`
+resets the bridge before calling `super.close()`: remove the old handler before
+dropping the channel and clearing readiness/pending. macOS has no public plugin
+detach callback in this SDK. This window-close boundary does not cover arbitrary
+engine replacement/shutdown or hot restart. Do not add unsupported superclass
+launch/termination calls; this SDK delivers plugin app lifecycle via notifications.
+
+Both Info.plists import `net.daringfireball.markdown`, with Editor/Alternate
+document handling, extensions `md`, `markdown`, `mdown`, `mkd`, `mkdn` and MIME
+types `text/markdown`, `text/x-markdown`. Keep macOS legacy extensions equal to
+the imported UTI list. iOS supports in-place opening without a document browser.
+These declarations do not prove system association or IO. Do not register all
+text files just because the Dart parser accepts them.
 
 Mask returned grants to actual READ/WRITE flags. Persist only granted modes, independently; capability-check OHOS FolderAuthorization. Activate persisted access before IO. Unsupported persistence must preserve currently valid temporary access; actual IO failure gives actionable reselect/Save As guidance. Do not assume a read-only provider grants writing.
 
@@ -35,6 +66,10 @@ acceptance. Those require a macOS host and actual local IO verification.
 |---|---|
 | A cold open, B before handshake, C during response | A then B then C, no lost/double delivery |
 | Engine detached | Stop direct dispatch and clear readiness |
+| iOS engine deallocated | Published plugin detach clears handler/queue/readiness and releases successful scopes once |
+| macOS window closes | Reset bridge before `super.close()` without asserting controller destruction |
+| macOS initial view appears | Handler already registered before the one-time Dart handshake |
+| Apple hot restart/arbitrary engine replacement | Unverified; do not infer coverage from detach/window-close source |
 | READ only | Never request/persist invented WRITE grant |
 | Persistence unavailable | Keep temporary access; do not fail valid IO solely for this |
 | Expired/revoked URI | Actual IO reports failure and reselect guidance |
@@ -49,6 +84,17 @@ Good: read-only document opens and offers Save As when in-place write fails. Bas
 ## 6. Tests Required
 
 `test/external_open_test.dart` covers Dart ordering and argv parsing. Compile the actual Android Kotlin and OHOS ArkTS sources; test native queue, detach and permission combinations with an SDK-backed harness. Actual target picker/open/save, process-restart permission persistence and signed install remain separate gates. An unsigned HAP proves packaging only.
+
+Apple tests must invoke the actual handlers through a recording messenger or
+registrar. Assert cold A/B queue drain, live C after the handshake, rejected
+non-file URLs, repeated teardown, balanced successful scope starts/stops and
+fresh-channel readiness. Do not duplicate a queue model or use source regexes
+as runtime evidence. Native tests and Swift compilation require an Apple host.
+Verify Files/Finder cold/warm delivery, scoped read/write, Save As and embedded
+entitlements separately. Metadata parsing and Dart mock tests leave these gates
+open. The macOS scheme's four app references and all three RunnerTests TEST_HOST
+paths must match `Runner/Configs/AppInfo.xcconfig` product `QFLINote`; test bundle
+and target/bundle/signing identities stay unchanged.
 
 `node tool/verify_native_document_bridges.cjs` also runs the actual SDK-transpiled
 EntryAbility handler: malformed/local/remote URL refusals, no argument reads,

@@ -14,6 +14,27 @@ User explicitly requested Trellis first, then autonomous implementation, convent
 10. [ ] Run independent quality review; update executable specs; commit only owned reviewed changes; push if configured.
 11. [ ] Audit all R1-R10 before marking the unified goal complete.
 
+Current source boundary, 2026-10-26 continuation: adopt the existing Apple
+document-bridge additions for an explicit Dart-ready handshake and supported
+teardown cleanup. Pi2 owns `ios/Runner/AppDelegate.swift`. Pi3 owns
+`macos/Runner/AppDelegate.swift` and, only for actual window wiring,
+`macos/Runner/MainFlutterWindow.swift`. Pi4 reviews both Info.plist declarations
+without editing. Pi5 researches meaningful native test gates without creating
+source-shape checks. Root owns spec/evidence updates and integration. Preserve
+security-scoped IO and native document order. Do not touch OHOS signing/router
+drafts, Windows metadata, generated registrants, shared core or devices. No
+Apple compiler/runtime is claimed on this Windows host.
+
+The four actual caller Pi panes `w2A:p2/p3/p4/p5` completed this source batch.
+Pi5 additionally corrected the stale macOS app product/test-host names in the
+project and scheme to match `PRODUCT_NAME = QFLINote`; target IDs, bundle IDs,
+signing and test bundle names are preserved. Root removed the redundant late
+macOS attachment callback, corrected action/length/lifecycle comments and
+documented the supported platform boundaries. Independent API/source review and
+Python metadata checks passed. Swift compilation, actual native handler tests,
+Finder/Files IO and hot restart remain unverified. This batch uses no host slot.
+See `research/note-apple-source-closeout-20261026.md` and the final review report.
+
 Continuation 2026-10-26: fresh grant663 consumed request656 exactly once.
 Actual unsigned audit PackageHap and static inspection passed in29.522031s.
 Strict ACK-through-final-publication coordination FAILED_BUDGET. Final late

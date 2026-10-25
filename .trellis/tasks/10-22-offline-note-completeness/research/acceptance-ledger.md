@@ -193,3 +193,25 @@ C's owner reports645 and653 independently advance the umbrella's original200
 host-native and200 host-WASI baselines. They do not prove current packaged OHOS,
 device behavior, binary/current-source correspondence or the160 additions.
 They are owner-reported checkpoints, not Note's execution evidence.
+
+## Apple source continuation, 2026-10-26
+
+All four actual caller Pi panes completed the adopted Apple bridge review and
+source repair. Explicit Dart-ready delivery, iOS published-plugin teardown,
+macOS early window attachment/close reset and Markdown document declarations
+are implemented. The stale macOS app product/test-host references now match
+QFLINote. Independent API/source review, six Python metadata checks and Chinese
+lint passed. Exact source evidence and limits are in
+`note-apple-source-closeout-20261026.md`, `note-apple-source-evidence-20261026.json`
+and `note-apple-final-check-20261026.md`.
+
+Swift compilation/native tests, Files/Finder delivery, scoped IO/Save As,
+entitlement embedding, hot restart and arbitrary engine lifecycle coverage
+remain unverified. This source checkpoint closes no device or product gate.
+No host slot, SDK, compiler, native build, device or shared-core action ran.
+
+Global712 reaffirmed terminal RELEASE672 after the caller still saw669.
+The110s coordination verdict stays FAILED_BUDGET: ACK-to-delivered late release
+593.474s, payload29.522031s. The actual outer and all payload/pending-publisher
+Jobs are terminal/active0 and restoration is verified. Grant663 remains consumed.
+C owns queue reconciliation; Note holds no host reservation.
