@@ -14,6 +14,17 @@ User explicitly requested Trellis first, then autonomous implementation, convent
 10. [ ] Run independent quality review; update executable specs; commit only owned reviewed changes; push if configured.
 11. [ ] Audit all R1-R10 before marking the unified goal complete.
 
+Continuation 2026-10-26: fresh grant663 consumed request656 exactly once.
+Actual unsigned audit PackageHap and static inspection passed in29.522031s.
+Strict ACK-through-final-publication coordination FAILED_BUDGET. Final late
+terminal RELEASE672 reached C593.474s after ACK667. All payload/pending-publisher
+Jobs are terminal/active0, public metadata/profile access restored and lock
+released. Active build/inspection success records were quarantined after terminal
+proof. Readiness is retired. See `research/note-actual-hap-closeout-20261026.md`
+and its evidence JSON. Signing, device execution and all-product acceptance stay
+open. macOS user-selected-file entitlements are committed in `ddb984c`, with
+property-list and source-review evidence only.
+
 Latest host verification: 264 tests pass, `dart analyze lib test tool` clean; dual-ABI unsigned PackageHap succeeds. Exact artifacts/results and open signing/device gates are in `research/final-handoff.md`. Do not archive or close this task from host-only results.
 
 Continuation 2026-10-23: OHOS native offline closure committed `82092c1`, SDK

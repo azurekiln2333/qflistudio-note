@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "grant": "Note-audit-hap-20261026-01",
+  "grantSequence": 663,
+  "ackSequence": 667,
+  "status": "PAYLOAD_PASS_COORDINATION_FAILED_BUDGET",
+  "accepted": false,
+  "deviceExecuted": false,
+  "signed": false,
+  "runner": {
+    "report": {
+      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\process-handle-report.json",
+      "sha256": "fdcd5f53de09db5df92d269a9eccb1962dc2e0841fc2af2a071a32525c59acc0",
+      "bytes": 16121
+    },
+    "elapsedSeconds": 29.522031,
+    "startedAt": "2026-10-25T20:21:56.178336+00:00",
+    "completedAt": "2026-10-25T20:22:25.699876+00:00",
+    "outerSession": 70745,
+    "outerExitCode": 0,
+    "phases": [
+      {
+        "name": "environment-before",
+        "status": "PASS",
+        "root": {
+          "pid": 69008,
+          "threadId": 68536,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333161840968",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      },
+      {
+        "name": "manifest-before",
+        "status": "PASS",
+        "root": {
+          "pid": 60292,
+          "threadId": 31996,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333163422319",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      },
+      {
+        "name": "note-head-before",
+        "status": "PASS",
+        "root": {
+          "pid": 70580,
+          "threadId": 14892,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333166511307",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      },
+      {
+        "name": "build",
+        "status": "PASS",
+        "root": {
+          "pid": 67328,
+          "threadId": 58972,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333167113994",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      },
+      {
+        "name": "unsigned-inspection",
+        "status": "PASS",
+        "root": {
+          "pid": 69192,
+          "threadId": 65432,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333437328840",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      },
+      {
+        "name": "environment-final",
+        "status": "PASS",
+        "root": {
+          "pid": 67560,
+          "threadId": 61368,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333445519155",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      },
+      {
+        "name": "manifest-final",
+        "status": "PASS",
+        "root": {
+          "pid": 73640,
+          "threadId": 57864,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333447106148",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      },
+      {
+        "name": "note-head-final",
+        "status": "PASS",
+        "root": {
+          "pid": 69820,
+          "threadId": 73036,
+          "createdSuspended": true,
+          "assignedBeforeResume": true,
+          "terminal": true,
+          "creationFiletime100ns": "134374333450202254",
+          "jobActiveProcesses": 0,
+          "exitCode": 0
+        },
+        "terminalConfirmed": true
+      }
+    ],
+    "pendingPublisher": {
+      "pid": 64736,
+      "threadId": 6432,
+      "createdSuspended": true,
+      "assignedBeforeResume": true,
+      "terminal": true,
+      "creationFiletime100ns": "134374333451179719",
+      "jobActiveProcesses": 0,
+      "exitCode": 0
+    },
+    "terminalConfirmed": true,
+    "metadataRestored": true,
+    "profileAccessRestored": true,
+    "lockReleased": true,
+    "sourceDrift": false,
+    "toolDrift": false
+  },
+  "frozenReadiness": {
+    "sha256": "1cb0e76b33d4c78c763ee1696bd3bc589294a45fecc58aa4f3415efd72bb9ea4",
+    "inputCount": 301,
+    "noteInputs": 81,
+    "coreInputs": 214,
+    "toolInputs": 6
+  },
+  "artifact": {
+    "hap": {
+      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\note-audit-unsigned.hap",
+      "sha256": "bc507e59b75fa1074395b5cc4bf793a1bbf0e22c8928770c1cb1c8bb7d06bb66",
+      "bytes": 109750160
+    },
+    "buildRecord": {
+      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\build-68955072.json",
+      "sha256": "a673b520042402a798f6546f908ecbf6be2b16f18396cbd066cce147b3600cbf",
+      "bytes": 52947,
+      "diagnosticOnly": true
+    },
+    "inspectionRecord": {
+      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\unsigned-inspection-4d563f47.json",
+      "sha256": "563cfaa26af41122bcec862f27042d761ce7461e0c56cbf7d990dea2ec41dfcd",
+      "bytes": 4683,
+      "diagnosticOnly": true
+    },
+    "bundleName": "com.azurekiln.qfli.note.audit",
+    "target": "tool/note_device_audit_main.dart",
+    "identity": {
+      "buildRevision": "58198d86b9269c22aa21c523a2cc5b03a50ecae2-audit-20261025T202156Z",
+      "coreRevision": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+      "manifestSha256": "d6188b7055d6ae0d7942fe7d7ab30a97c5aa66bbfdce31de7d487676453fd4c7",
+      "flutterVersion": "3.27.5-ohos-1.0.1",
+      "engineRevision": "42d3d75a56efe1a2e9902f52dc8006099c45d937"
+    },
+    "sourceSnapshotSha256": "e8358a729ff20ab61335cf78b4b2a92d24c025a7ac996fe4e5556db2a9ce7daa",
+    "dependencySnapshotSha256": "a2897dbdea9c6549ae75e123cb28e24d754445eb80aafb6623f07ac6da43defc",
+    "architecture": "ohos-x64",
+    "observedFlutterEngineAbis": [
+      "x86_64"
+    ],
+    "contentAssets": [
+      {
+        "path": "assets/content/note_examples_blocks.json",
+        "sha256": "3221f85a20cc9746100cd229dce561c85ecd93255211f39cc93de1f8344643a9",
+        "bytes": 35464,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_examples_documents.json",
+        "sha256": "a9948d520b77a2e432b2bfc36efa1e1e91bfec457cc906b40fa2029268ccdd16",
+        "bytes": 30198,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_examples_gfm.json",
+        "sha256": "c0b4b2469b646ef257499f1139b5a633c42361d3aff1865ee13e587ca3b52e36",
+        "bytes": 17377,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_examples_inline.json",
+        "sha256": "3ec5e8c89856d9c3cfeffcd97c5948f41e72ccdc407efeac8a85df13541fa9da",
+        "bytes": 21479,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_examples_languages.json",
+        "sha256": "51d11a881d4d14f68e7c4189f65373e3aa87eafde632c52c62c9384c7a51fcb6",
+        "bytes": 19640,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_examples_links.json",
+        "sha256": "9fe3e0e4151e4e78c18a8df0bf2bd8351fb3de8954c121f423c7439cc6aba832",
+        "bytes": 22380,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_examples_math.json",
+        "sha256": "10f0f6bd3ceb523114913ab408c695f4bd25dbf44e724e36b9a8a9bdd5c71569",
+        "bytes": 13360,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_examples_tables.json",
+        "sha256": "823c7dec136e4912ebb5229b9050997c104567324f40b536cadc350f0cc29fe1",
+        "bytes": 14525,
+        "matchesSource": true
+      },
+      {
+        "path": "assets/content/note_tutorials.json",
+        "sha256": "ca03090b4d8c8b1e9d67763c71c5ca3303c9272ca9907872ff8cbd9207a856e2",
+        "bytes": 37332,
+        "matchesSource": true
+      }
+    ],
+    "kernel": {
+      "sha256": "63b18e5d3a430024a2efebe74cb16e23f3e34212330f73b53d532cd83785df1a",
+      "bytes": 45098784,
+      "auditSources": [
+        "lib/audit/note_device_audit_app.dart",
+        "lib/audit/note_device_audit.dart",
+        "tool/note_device_audit_main.dart"
+      ],
+      "exactCurrentAuditSourcesEmbedded": true,
+      "buildIdentityEmbedded": true,
+      "entryExecutionVerified": false
+    },
+    "environmentBindingLimitations": "L1-L6 in note-actual-hap-environment-review-20261026.md; not a complete Node/JDK/OHPM/SDK/plugin graph freeze",
+    "coreAttribution": "HEAD plus frozen dirty working inputs; not clean published-core proof",
+    "coreWorktreeDirty": true
+  },
+  "coordinationBudgetAudit": {
+    "limitSeconds": 110,
+    "initialRelayElapsedSeconds": 279.124243,
+    "initialRelayDelivered": false,
+    "initialRelayStatus": "HOLD/UNRELEASED",
+    "lateTerminalRelease": {
+      "publicationStartedAt": "2026-10-25T20:31:48.914005+00:00",
+      "ackAt": "2026-10-25T20:21:56.016Z",
+      "coordinationResult": "FAILED_BUDGET",
+      "allPayloadAndPendingPublisherTerminalActive0": true,
+      "retainedOuterSession": 70745,
+      "outerExitCode": 0,
+      "publicationSeq": 672,
+      "publicationDeliveredAt": "2026-10-25T20:31:49.490Z",
+      "publisherOuterExitCode": 0,
+      "publisherOuterTerminal": true,
+      "publisherTerminalObservedAt": "2026-10-25T20:34:02.375372+00:00",
+      "ackToTerminalObservedSeconds": 726.359372,
+      "within110Seconds": false,
+      "status": "RELEASE",
+      "accepted": false,
+      "deviceExecuted": false,
+      "terminalTimestampScope": "Durable observation recorded after sender returned; exact process-exit UTC was not captured."
+    },
+    "result": "FAILED_BUDGET",
+    "observationSchedulingCause": "Unproven; source-only publisher classification repair does not establish bounded external observation",
+    "ackToDeliveredLateReleaseSeconds": 593.474,
+    "latePublisherOuterWallSeconds": 0.7867792,
+    "authoritativeTerminalRecord": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\main-terminal-release-result.json"
+  },
+  "openGates": [
+    "No signed install or device grant",
+    "Target identity, ABI and trust unverified",
+    "244-case actual OHOS renderer execution unverified",
+    "Native document-provider IO unverified",
+    "All-product acceptance remains open"
+  ],
+  "recordLifecycle": {
+    "status": "QUARANTINED_AFTER_TERMINAL",
+    "result": {
+      "status": "PASS",
+      "moved": [
+        {
+          "activePath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\build.json",
+          "diagnosticPath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\build-68955072.json"
+        },
+        {
+          "activePath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\unsigned-inspection.json",
+          "diagnosticPath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\unsigned-inspection-4d563f47.json"
+        }
+      ],
+      "issues": []
+    },
+    "reason": "Strict110s outer coordination failed despite payload PASS",
+    "activeSuccessRecordsPresent": false
+  },
+  "resolvedReviewFindings": [
+    "Active success records quarantined after terminal proof",
+    "Prior HOLD retained as historical attempt; late terminal release is authoritative",
+    "Explicit coreWorktreeDirty:true with frozen dirty inputs attribution"
+  ],
+  "localPublisherRepair": {
+    "scope": "Ignored local coordinator only; not a new product/SDK gate",
+    "helperSha256": "36dd621f3347a9350cc2ef89d734056ca61298b6331461c0474d9a52038a28ba",
+    "testSha256": "4a0e53fd0bc63ec108fac0911bfaa7385b6082d828a1129005d881b1eeae8278",
+    "syntheticControlsPassed": 7,
+    "independentCheck": "PASS after test-only active-descendant fixture correction",
+    "astSyntax": "PASS",
+    "nativeProcessLaunched": false,
+    "readyForNewGrant": false,
+    "limitations": [
+      "External observation latency cause is unproven",
+      "Helper currently closes uncertain handles, preventing later exact-handle observation",
+      "Old frozen readiness is retired"
+    ]
+  }
+}

@@ -88,6 +88,19 @@ After the runner and publisher are both terminal/empty, main relays the final
 exact RELEASE/HOLD checkpoint. A source-ready coordinator or unsigned static
 inspection does not authorize a target action.
 
+Measure a granted total window from ACK through actual outer termination and
+final publication. A fast runner does not establish this deadline. Record a
+late terminal RELEASE separately from `FAILED_BUDGET`. Keep the original
+failed relay and its timing. Do not replay the consumed grant. After terminal
+proof, quarantine active build/inspection success records for a failed outer
+gate even when the unsigned payload itself passed.
+
+A final publisher rejected before launch must explicitly report
+`launchAttempted:false`, `terminal:true`, and `delivered:false`. This permits
+safe output quarantine without inventing a live publisher. Set the attempt
+flag before starting a process. A started or uncertain publisher still needs
+positive terminal/active0 proof. Test both branches with synthetic controls.
+
 The SDK public test identity is limited to the distinct audit bundle and one
 device. Record only the hashed UDID in durable results. SDK signature validation
 does not prove device trust or execution. Collection requires the exact signed

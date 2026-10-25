@@ -184,5 +184,14 @@
     "retriesNeeded": 0,
     "allFourSettledDone": true,
     "priorWatchSession56080": "terminal exit0 WATCH_FINISHED"
+  },
+  "coordinationBudgetAudit": {
+    "acceptAt": "2026-10-25T17:59:05.109000+00:00",
+    "automaticReleaseAt": "2026-10-25T17:59:19.769+00:00",
+    "finalOuterConfirmationAt": "2026-10-25T18:02:30.557000+00:00",
+    "ackToFinalPublicationSeconds": 205.448,
+    "within110Seconds": false,
+    "status": "FAILED_BUDGET",
+    "reason": "Automatic602 preceded its publisher/runner exit. Exact post-outer confirmation603 was delayed by main. Runner-only timing does not prove total coordination timing."
   }
 }

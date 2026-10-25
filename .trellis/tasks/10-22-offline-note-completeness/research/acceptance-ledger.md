@@ -5,15 +5,16 @@ Original source: `[private user attachment; original preserved outside Git]`. Al
 | ID | Required outcome | Owner/evidence needed | Current state |
 |---|---|---|---|
 | R1 | Follow Trellis; coordinate up to four workers without common-core conflicts | Task artifacts, explicit file claims, check logs | Planning recorded; Note owns only its repository |
-| R2 | Audit every existing example in every language against current OHOS runtime before expansion | Complete per-product inventories and actual target results | Note host baseline 66/66; device-first requirement remains unmet. Target now live, Note matching signing absent; all-product gate open |
+| R2 | Audit every existing example in every language against current OHOS runtime before expansion | Complete per-product inventories and actual target results | Historical Note host baseline 66/66 and complete 244-case host renderer pass. Actual target verification remains open. No current reachable target or device grant is established here |
 | R3 | Add substantially more than 100 useful examples and test every one | Inventory-bound validators, distinct sources, target evidence | Note authored 220 new examples +22 lessons, all host-tested with independent ID manifest; target acceptance pending |
 | R4 | Language chips filter tutorials/examples; circular language badges near titles | Shared-core list/detail UI tests incl. C/C++ | C reports delivered shared core ef345913; Note repository integration passes; target UI pending |
 | R5 | Useful language-specific offline tools directly on tools page | Per-product responsive UI and functional tests | Note direct tools pass actual FunctionsTab interaction at 360/1200px, including 1.8x text and real terminal callback |
 | R6 | Source diagnostics with wavy markers and navigable Problems; useful Output/logs/terminal/debug facilities when runtime supports them | Buffer diagnostics, state/panel tests, actual backend proof | Note unsaved diagnostics/waves/Problems/real bounded Output integrated and host-tested; Markdown is preview, no simulated debugger |
-| R7 | Explorer expansion survives sidebar reopen; multi-project workspace | Shared-core restoration/multi-root integration tests | C reports delivered daddce27 with 27 workspace regressions and 712 core passes/2 skips; Note consumes it without core writes |
+| R7 | Explorer expansion survives sidebar reopen; multi-project workspace | Shared-core restoration/multi-root integration tests | Note499 real Home named save/reopen/owner/cursor/tree/dirty isolation1/1 and full285/285 passed against its exact frozen live inputs. Target UI remains open |
 | R8 | Complete highlighting; C/C++ user headers resolve and execute | Language grammar coverage plus actual compiler/runtime tests | Note 16 product language/alias token-color checks and full fence inventory pass; C header/runtime and other target gates product-owned |
 | R9 | Python missing modules and offline package/pip feasibility addressed; no app networking | Module inventory/install/import tests, no network behavior | Note offline policy/export/navigation and escaped-source regressions pass; Python module work remains Python-owned |
-| R10 | Appropriate tests, normalized commits, push when possible | Fresh analysis/tests/build/device evidence; reviewed commits/remotes | Note 264 tests pass, analyze clean, current dual-ABI unsigned HAP packages; commits recorded in final handoff. No remote, no push |
+| R10 | Appropriate tests, normalized commits, push when possible | Fresh analysis/tests/build/device evidence; reviewed commits/remotes | Note499 full285/285, Note550 clean analysis and Python33, C599 Android23+negative and3 metadata scenarios pass. Actual grant663 audit HAP/inspection payload PASS29.522s. Both C599 and grant663 strict110s coordination gates FAILED_BUDGET. Late terminal release672 verified. No remote, push failed128 |
+| R11 | Three source-backed README languages and controlled Chinese | Four actual caller Herdr Pi reviews, Chinese lint/manual checks, commits and push result | Simplified/Traditional/English complete in640c8f1. Chinese lint0 and linter20 self-checks passed. No remote blocks push |
 
 ## Initial findings
 
@@ -130,3 +131,65 @@ Android-only request560 after current peers. Overall remains FAIL_OR_INCOMPLETE.
 Durable sanitized artifact hashes: `note-repair-host-evidence-20261024.json`.
 Note551 released to C; C555 then SQL556 explicitly deferred to Rust557/558,
 which released to Java535. No Note reservation or device grant is inferred.
+
+## Native and actual-HAP readiness — 2026-10-26
+
+C599 accepted at601 and ran the actual Android Kotlin handler against genuine
+cached inputs. All23 assertions passed. The restored-online copy compiled and
+then failed the expected refusal assertion on a null URL with `INVALID_URL`.
+That negative execution did not reach `startActivity`. All three current
+metadata failure boundaries passed. Only the Hvigor-exit case exercised real
+temporary metadata replacement and restoration. The other two proved no write
+occurred. Exact bytes/times/attributes, signing preservation and lock release
+passed. Both phase Jobs and the pending publication process ended active0.
+
+The runner took14.567401s. Its automatic602 notice preceded publisher/runner
+exit. The strict post-outer confirmation603 arrived205.448s after ACCEPT601.
+This exceeds the110s total coordination limit. Validation evidence stays valid;
+the total coordination gate is FAILED_BUDGET, corrected to C at651.
+See `note-native-repair-evidence-20261026.json`. Android source/checker/spec is
+committed in `efe92fd`; the preceding review/evidence batch is `58198d8`.
+
+The separate actual-HAP coordinator now reserves two seconds after publisher
+drain. It records an unlaunched publisher explicitly and retains HOLD for a
+started unconfirmed Job. All15 isolated controls and all33 audit Python tests
+pass. Four caller Pi reviews cover execution, final readiness, environment and
+static inspection. Environment L1-L6 are recorded limits. This does not claim
+full Node/JDK/plugin binding. Those synthetic controls did not invoke the SDK
+or a real-metadata build. The later grant663 below did run actual PackageHap.
+
+Fresh request656 bound301 inputs:81 Note,214 shared-core and6 tool files.
+Grant663 consumed that readiness exactly once. Its102s child completed all eight
+phases in29.522031s. Actual unsigned PackageHap and static inspection passed.
+The x86_64 HAP contains the nine exact content assets and bound audit sources.
+Core attribution is HEAD plus frozen dirty inputs, not clean published core.
+
+The external final relay failed:279.124243s after the pre-ACK start, publication
+had not launched because its budget was exhausted. Late terminal RELEASE672
+reached C593.474s after ACK667. The sender returned exit0. Its terminal proof
+was durably recorded726.359372s after ACK. This latter timestamp is the later
+recording time, not an inferred exact process-exit time. The strict110s total
+coordination result is FAILED_BUDGET. Runner timing does not establish compliance.
+
+All payload/pending-publisher Jobs are terminal/active0. Public metadata,
+profile access and locks were restored. The late authoritative checkpoint is
+`main-terminal-release-result.json`. The original HOLD relay remains historical.
+After terminal proof, both active success records were quarantined as diagnostic
+copies. The unsigned HAP is retained. See `note-actual-hap-evidence-20261026.json`
+for exact hashes, timing and record locations. No consumed grant will be replayed.
+
+The readiness is retired. The never-launched publisher classification has a
+source-only repair and seven synthetic controls. It does not prove bounded
+external observation or fix its unproven latency cause. No new host reservation
+or readiness is claimed. Signing, target identity/ABI/trust, actual244-case
+device rendering and native provider IO remain open.
+
+macOS local-file entitlements and their source review are committed in `ddb984c`.
+Both property lists grant user-selected read/write and preserve original HEAD
+capabilities. Neither adds outbound network-client access. No macOS build or
+native document-provider execution is established.
+
+C's owner reports645 and653 independently advance the umbrella's original200
+host-native and200 host-WASI baselines. They do not prove current packaged OHOS,
+device behavior, binary/current-source correspondence or the160 additions.
+They are owner-reported checkpoints, not Note's execution evidence.
