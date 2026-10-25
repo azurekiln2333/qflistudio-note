@@ -98,7 +98,10 @@ python tool/verify_note_package.py <hap> --abi arm64-v8a --report <report.json>
 用 `--abi x86_64` 檢查 x64 套件。套件檢查只證明資源與引擎 ABI。
 
 [OHOS 稽核工具](tool/ohos/)提供建置、簽章與證據收集腳本。
-建置腳本要求原始碼清單和工具鏈身分。簽章腳本要求有效簽章材料。
+建置腳本要求原始碼清單。腳本綁定 Flutter SDK 路徑。
+腳本還綁定 Flutter 版本和引擎修訂號。
+腳本尚未完整綁定 Node、JDK 和 OHPM。
+簽章腳本要求有效簽章材料。
 裝置驗收還要求已連接的目標裝置。稽核套件不取代正式應用程式驗收。
 
 ## 目錄

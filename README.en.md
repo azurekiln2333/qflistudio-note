@@ -89,7 +89,7 @@ python tool/verify_note_package.py <hap> --abi arm64-v8a --report <report.json>
 
 Use `--abi x86_64` for an x64 package. The package check proves resource contents and engine ABI only.
 
-The [OHOS audit tools](tool/ohos/) cover builds, signing and evidence collection. The build script requires a source manifest and toolchain identities. Signing requires valid signing material. Device acceptance also requires a connected target. The audit package does not replace verification of the normal app.
+The [OHOS audit tools](tool/ohos/) cover builds, signing and evidence collection. The build script requires a source manifest. It binds the Flutter SDK path, Flutter version and engine revision. It does not fully bind Node, JDK or OHPM. Signing requires valid signing material. Device acceptance also requires a connected target. The audit package does not replace verification of the normal app.
 
 ## Layout
 

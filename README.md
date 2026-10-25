@@ -98,7 +98,10 @@ python tool/verify_note_package.py <hap> --abi arm64-v8a --report <report.json>
 用 `--abi x86_64` 检查 x64 包。包检查只证明资源与引擎 ABI。
 
 [OHOS 审计工具](tool/ohos/)提供构建、签名与证据收集脚本。
-构建脚本要求源码清单和工具链身份。签名脚本要求有效签名材料。
+构建脚本要求源码清单。脚本绑定 Flutter SDK 路径。
+脚本还绑定 Flutter 版本和引擎修订号。
+脚本尚未完整绑定 Node、JDK 和 OHPM。
+签名脚本要求有效签名材料。
 设备验收还要求已连接的目标设备。审计包不代替正式应用验收。
 
 ## 目录
