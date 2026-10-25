@@ -137,6 +137,36 @@ No actual build/inspection ran. Exact source hashes and future invocation are
 in `research/note-actual-build-readiness-20261024.json`. It needs a separate
 later named host+metadata gate; it is not included in request560.
 
+Continuation 2026-10-26: fresh grant `C599-Note110-20261026` was explicitly
+accepted at global601 after frozen runner/checker/injection hashes matched.
+The native-repair window completed in14.567401s. The actual Android Kotlin
+handler compiled against genuine cached Flutter/Android/lifecycle inputs.
+All23 assertions passed. The successfully compiled restored-online negative
+copy failed at the expected refusal assertion. All three public-metadata
+failure scenarios passed: Hvigor exit17, SDK-preflight mismatch and manifest
+digest mismatch. Public bytes, timestamps and attributes were restored.
+The production signing profile stayed unchanged. Stale success was invalidated
+and the OS lock was released. No full Flutter/WSL/HAP/device run occurred.
+
+The two phase roots and channel publisher exited0 with owned Jobs active0.
+The automatic RELEASE reached `c-coordinator` at global602 for ready Web595.
+The outer tool session74718 also terminated with exit0; global603 records it.
+Global607 clarifies that `accepted:false` means target acceptance stays false,
+independently of the host-slot ACCEPT601. Exact hashes, process identities,
+artifact paths and limits are recorded in
+`research/note-native-repair-evidence-20261026.json`.
+
+The caller's four existing Herdr Pi panes completed independent reviews of the
+tested Android source, checker, metadata evidence and terminal/release evidence.
+All four settled done with no terminal request failure or retry in this round.
+Android source, checker and matching spec are committed as `efe92fd`.
+Earlier source-only reports remain historical findings.
+The checker records annotation1.9.1 from cache, while the embedding POM declares
+1.8.1; this host run does not claim an app-resolved dependency graph or APK.
+Actual audit HAP/inspection/signature, native IO and device gates remain open.
+The overall task stays in_progress. README commit640c8f1 is complete; its push
+attempt failed because the repository has no configured remote.
+
 - `dart analyze lib test` and `flutter test` using `<flutter-ohos-sdk>`.
 - Per-item source/expected HTML assertions plus real widgets, local resource negative/positive cases, selection/IME and navigation from Problems.
 - `flutter build hap --debug` (or authoritative supported command discovered with `flutter build hap --help`); inspect ArkTS/build failures rather than weakening gates.

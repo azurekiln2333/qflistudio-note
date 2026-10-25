@@ -21,6 +21,6 @@
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "Reviewed audit runtime/collector/inspector08a9a97 and OHOS audit build/sign tools fce69a8 committed; lint980448c. Full285/focused named workflow PASS;550 analysis clean, content/Python33/three prior metadata scenarios PASS. Corrected Android/current hash-stat-only injection await fresh request560/564/566, no reservation. Separate actual-HAP coordinator source-ready with13 synthetic plus2 independent controls, actual build/inspection UNRUN. Signature/OHOS target/native IO/ARM64/all-product gates remain open. No remote; task in_progress.",
+  "notes": "README three-language rewrite640c8f1 and Android offline gate efe92fd committed; no remote blocks push. Native-repair C599 explicitly ACCEPT601, PASS14.567401s and automatic RELEASE602 to C; outer exit0 confirmed603. Real Android compile23 assertions and restored-online negative control PASS; all3 current metadata failure injections PASS. Both phase Jobs/publisher terminal active0, no source drift. Four actual caller Herdr Pi final reviews PASS/done, no request failure/retry in this round. Exact evidence research/note-native-repair-evidence-20261026.json; target accepted:false independent of host-slot acceptance (clarified607). Full285/focused named workflow PASS;550 analysis clean, content/Python33 PASS. Actual-HAP coordinator source-ready with13 synthetic plus2 independent controls, actual build/inspection UNRUN. Signature/OHOS target/native IO/ARM64/all-product gates remain open. Task in_progress.",
   "meta": {}
 }

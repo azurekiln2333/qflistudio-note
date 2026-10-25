@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "evidenceScope": "Compiled Android offline channel handler and real public-metadata failure injection on host; no device acceptance",
+  "grant": "C599-Note110-20261026",
+  "hostGrantAccepted": true,
+  "acceptSeq": 601,
+  "releaseSeq": 602,
+  "outerTerminalConfirmationSeq": 603,
+  "acceptanceMeaningClarificationSeq": 607,
+  "accepted": false,
+  "deviceExecuted": false,
+  "startedAt": "2026-10-25T17:59:05.220209+00:00",
+  "completedAt": "2026-10-25T17:59:19.786459+00:00",
+  "elapsedSeconds": 14.567401,
+  "within110SecondPlan": true,
+  "scopeResult": "PASS",
+  "overallTaskStatus": "IN_PROGRESS",
+  "outerToolSession": 74718,
+  "outerExitCode": 0,
+  "coreHead": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+  "coreInputScope": "Published HEAD with exact dirty working inputs captured in process report; no clean-publication claim",
+  "phases": [
+    {
+      "name": "android",
+      "status": "PASS",
+      "root": {
+        "pid": 8056,
+        "threadId": 66356,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134374247456620805",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true,
+      "startedAt": "2026-10-25T17:59:05.652376+00:00",
+      "completedAt": "2026-10-25T17:59:17.339186+00:00",
+      "sourceDrift": []
+    },
+    {
+      "name": "build-failure-injection",
+      "status": "PASS",
+      "root": {
+        "pid": 71124,
+        "threadId": 64040,
+        "createdSuspended": true,
+        "assignedBeforeResume": true,
+        "terminal": true,
+        "creationFiletime100ns": "134374247574283144",
+        "jobActiveProcesses": 0,
+        "exitCode": 0
+      },
+      "terminalConfirmed": true,
+      "startedAt": "2026-10-25T17:59:17.426424+00:00",
+      "completedAt": "2026-10-25T17:59:19.044193+00:00",
+      "sourceDrift": []
+    }
+  ],
+  "publication": {
+    "process": {
+      "pid": 71228,
+      "threadId": 61056,
+      "createdSuspended": true,
+      "assignedBeforeResume": true,
+      "terminal": true,
+      "creationFiletime100ns": "134374247592548386",
+      "jobActiveProcesses": 0,
+      "exitCode": 0
+    },
+    "terminal": true,
+    "delivered": true
+  },
+  "terminalConfirmed": true,
+  "nextOwner": "c-coordinator",
+  "sourceDrift": [],
+  "errors": [],
+  "android": {
+    "assertionsPassed": 23,
+    "negativeControlRejected": true,
+    "inputHashes": {
+      "source": "bab13c4bc6c68ad04ea78dce1f35dfc3c5bca61e670cee0812c278bbc26e8e6a",
+      "checker": "b84a63e5a74ce3073c8208c96c4ae45843d9eeea5670ecb87f80332756942610",
+      "baseShim": "bfcf03cfdb3097756ff9c1a6e38d231eb47b4b797c24abfb405bba3a92d28058",
+      "flutterEmbedding": "3650b0a4a513cfbdcabcdcf1e0747daa952cc1f0004b071013264537a8005c12",
+      "androidSdk": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+      "annotations": "1e343917ebf27ba96fe4dc52b1cad7fd32b738fbc6355bb6cd5b3b305d7212d0",
+      "lifecycleCommon": "533ded8ee0645a18f6653da53fe1ec5a15430e7f36a737d45e410531f30f3318",
+      "kotlinStdlib": "8836ccffd3585fadda9901244b20d42901d2f3cd581058d8434e2ffabcf3a3e7",
+      "kotlinc": "7175554651313d78968edd4c3cb35ea467d0779d16232f4c204e42bff702ec1d",
+      "kotlinPreloader": "7d1b28178518486afc7c20541dc310840dbab4e70bc934ed762a5513091f1b2a",
+      "kotlinCompiler": "8546feb440ec2d59e00d475936523fcd3f528e21c7e8eb8a95e6de5044a6d496",
+      "flutterDependencyPom": "7f9ba0a133cc801fa6df43140d3da77f0a162b13ab0a44c8f724c6dccc8776b8"
+    },
+    "classpathInputs": [
+      "<local-machine-path>/Android/Sdk/platforms/android-36/android.jar",
+      "<gradle-user-home>\\caches\\modules-2\\files-2.1\\io.flutter\\flutter_embedding_debug\\1.0.0-42d3d75a56efe1a2e9902f52dc8006099c45d937\\51e6c54c39ae33165b78770f6f317ece4bc935cd\\flutter_embedding_debug-1.0.0-42d3d75a56efe1a2e9902f52dc8006099c45d937.jar",
+      "<gradle-user-home>\\caches\\modules-2\\files-2.1\\androidx.annotation\\annotation-jvm\\1.9.1\\b17951747e38bf3986a24431b9ba0d039958aa5f\\annotation-jvm-1.9.1.jar",
+      "<gradle-user-home>\\caches\\modules-2\\files-2.1\\androidx.lifecycle\\lifecycle-common\\2.7.0\\85334205d65cca70ed0109c3acbd29e22a2d9cb1\\lifecycle-common-2.7.0.jar",
+      "<local-machine-path>/Android\\Android Studio\\plugins\\Kotlin\\kotlinc\\lib\\kotlin-stdlib.jar"
+    ],
+    "compiledJarSha256": "52b3dbbd507c46f3a1a450844aacfd19d34dc0cc70f74617fa22e1ea7fd8d7dc",
+    "negativeCompiledJarSha256": "2a2140abe602cf03885009b0ef34d99afd82faadcd86b4e8154a333f3ca9b825",
+    "negativeControlObservation": "Restored-online copy compiled successfully, then failed the expected refusal assertion on null URL with INVALID_URL. The negative execution did not reach startActivity."
+  },
+  "metadataFailureInjection": {
+    "status": "PASS",
+    "scenarios": [
+      "hvigor-exit17",
+      "preflight-sdk-mismatch",
+      "manifest-digest-mismatch"
+    ],
+    "exactBytesRestored": true,
+    "exactTimestampsAndAttributesRestored": true,
+    "productionSigningProfileUnchanged": true,
+    "osLockReleased": true,
+    "staleSuccessInvalidated": true,
+    "successfulBuildRecordPublished": false,
+    "deviceExecuted": false,
+    "checkedAt": "2026-10-25T17:59:18.9664679Z"
+  },
+  "readOnlyProfileAccessRestored": true,
+  "finalPublicMetadataRecovery": [],
+  "artifactSha256": {
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/process-handle-report.json": "8c9b93bda15a7ef4b82ed485a2d89fe2babfe5a4a28f328786b16f89c17316d3",
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/metadata-checks/failure-injection-68603851aa81401e94e503bd86c17643/result.json": "ca67875389734b941908b5bec146087a6bdccdfcf44f4485b32f3ba4c84d82c7",
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/android-evidence/check-compile.log": "164598dbba19ae98868d88d6647369132f85f6141c46f8bc65070ea5e20ed7b5",
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/android-evidence/check.log": "7448f96c34095726d65f3c97310dc7ecff301e40fe64b2d3bb194698e628eec5",
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/android-evidence/compile.log": "e76b6cc622ad621425dc3e88f6fa08ca6dd6fc31bbf2f261329d96dbcffa8f16",
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/android-evidence/negative-check.log": "7fe32ad37283cc881eb484b6b4868cdf76bcedcc9b145dd7f3341e9f411f2c34",
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/android-evidence/negative-compile.log": "e76b6cc622ad621425dc3e88f6fa08ca6dd6fc31bbf2f261329d96dbcffa8f16",
+    "build/note-audit/native-repair-20261025T175905Z-342c19a7/android-evidence/result.json": "36ce95711c91f40ea8df0ae0f3ef76df28bf5828294afc9538377369561a8400"
+  },
+  "limits": [
+    "Host handler check does not build an Android APK or verify local picker/provider IO.",
+    "Annotation1.9.1 is the selected genuine cached input, not a proven app dependency-resolution match.",
+    "Full Flutter tests and analysis were not rerun in C599.",
+    "Actual OHOS HAP/inspection/signature and device acceptance remain open."
+  ],
+  "frozenCommand": "python build/note-audit/run_host_window.py --grant C599-Note110-20261026 --suite native-repair --next-owner c-coordinator",
+  "frozenCommandHashes": {
+    "build/note-audit/run_host_window.py": "d02978ce3b83d8d718cfd3739036f8f34d828354cb2fa1c427163ece3301c5f3",
+    "tool/verify_android_offline_bridge.ps1": "fc2784b1a54baab57bacfcdf6a0ff46aa29ff3a75c86e84f6b40a3fed4debf50",
+    "tool/ohos/test_build_note_audit.ps1": "8d68288f7940b3ef74455ec9e1aa8491e551b8c482c39047ac0786bd82664e08"
+  },
+  "implementationCommit": "efe92fd",
+  "reviews": {
+    "note-native-final-source-20261026.md": {
+      "pane": "w2A:p2",
+      "status": "PASS",
+      "sha256": "4145e7a52f125e8b4cb06d0d0c22fc09aa5953b22cd8bfff0731c3632d7bbf2c"
+    },
+    "note-native-final-checker-20261026.md": {
+      "pane": "w2A:p5",
+      "status": "PASS",
+      "sha256": "f2085eefdab64887504fe72364eef99d9194ba0646ebcaac2c7f7aaf7465e05b"
+    },
+    "note-native-final-metadata-20261026.md": {
+      "pane": "w2A:p4",
+      "status": "PASS",
+      "sha256": "37fa2ee4a80518b48da5d2a57980a4c0c92e53be952a5ed170926eb2d7dcc768"
+    },
+    "note-native-final-release-20261026.md": {
+      "pane": "w2A:p3",
+      "status": "PASS",
+      "sha256": "4e2b6e0cbebe290b5743a60818cad31866133ab416777a20a5abef695a929afe"
+    }
+  },
+  "reviewDispositions": {
+    "source": "No blockers to the tested Android handler change; local-action source paths are unchanged, without device-IO proof.",
+    "checker": "Preserve exact executed inputs; annotation/app resolution parity and future Unsafe support remain limitations. Main corrected the negative-control wording to describe its actual INVALID_URL assertion.",
+    "metadata": "All3 failure boundaries passed. Only the Hvigor-exit scenario exercised temporary metadata writes and restoration; the two preflight scenarios proved no write occurred.",
+    "release": "Both phase Jobs and publisher terminal/active0. The absent hostReport path is an unused aggregate-output placeholder for the nonexecuted full Flutter host phase; native phase logs and process records exist. No aggregate host report is claimed. Main corrected budget arithmetic and subsecond event ordering in the review."
+  },
+  "piMonitoring": {
+    "workspace": "w2A",
+    "panes": [
+      "p2",
+      "p5",
+      "p3",
+      "p4"
+    ],
+    "terminalRequestFailuresObserved": 0,
+    "retriesNeeded": 0,
+    "allFourSettledDone": true,
+    "priorWatchSession56080": "terminal exit0 WATCH_FINISHED"
+  }
+}
