@@ -215,3 +215,55 @@ The110s coordination verdict stays FAILED_BUDGET: ACK-to-delivered late release
 593.474s, payload29.522031s. The actual outer and all payload/pending-publisher
 Jobs are terminal/active0 and restoration is verified. Grant663 remains consumed.
 C owns queue reconciliation; Note holds no host reservation.
+
+## Signing retry and current product source, 2026-10-26
+
+Commit `c0cd126` repairs stale signing claims left by an early failed retry.
+The signer acquires the output lock, independently revokes signed inspection
+and build signing fields, preserves unsigned provenance and aggregates errors
+before reading new attempt inputs. It rejects non-object JSON roots before
+mutation. Implementer and caller Pi5 independently passed13 methods/16 actual
+production-script invocations with absent SDK/JDK paths and an inspector trap.
+The independent run returned0 in6.906s. This closes the failure-preflight defect
+only. Successful signing, crypto, installation and device trust remain open.
+Exact hashes and limits are in `note-signing-retry-evidence-20261026.json`.
+Push failed because no Git remote is configured.
+
+R6/R8/R9 have new source candidates for legal link titles/nested HTML,29 fence
+grammars/indented blocks, document URI/recent-path guards and the built-in local
+PNG. Their new Dart tests remain UNRUN. The historical285-test pass and analysis
+checkpoint550 do not verify this candidate. The actual full-suite denominator
+must come from the new run. Independent review accepted the D1 container-origin
+source. Pi4 restored the reviewed28-case highlighting candidate and preserved
+the column-to-source-index crash repair. The speculative visual-padding helper
+was withdrawn because it disagreed with installed Markdown7.3.1. Final exact-byte
+review and ownership confirmations precede any prepared source manifest.
+
+Global744 reaffirmed the actual grant663 terminal RELEASE. It did not create
+a new grant or restore110s budget compliance. New observer source is being
+prepared because the old Note runner could close uncertain Job handles and
+publish before final-publisher termination. Source review alone cannot prove
+Windows ownership controls. Note has no READY, execution grant or reservation.
+The unified task and all target/provider/all-product gates remain open.
+
+Root verified Pi2's comment-only follow-up by reversing the exact fragments in
+memory. All four earlier reviewed whole-file hashes were reproduced. The current
+13-file source aggregate is `4fb0fa5f`, recorded in
+`note-product-current-source-20261026.json`. This does not execute the candidate.
+Merged-comment prose extraction passed mechanically. Runtime tests remain UNRUN.
+
+C published common-core checkpoint864 at
+`5b3c48c7d1c1822d0ee348b68eb6b33f3bba54d0` and froze shared lib/config again.
+Its9 focused supervisor tests cover blocked-input ordering only. They do not
+prove Note's current suite, retained Windows subtree identity or retry success.
+Future Note readiness must bind that actual core HEAD plus disclosed WIP.
+The old core snapshot cannot be reused for a new execution window.
+
+Root withdrew source-protocol request857 at global870. A later independent
+lifecycle audit found that the runner starts a relative clock after inventory
+setup and never receives the parent's fixed deadlines. Phase setup can also
+rebase stale remaining time onto a fresh timestamp. This can admit new work
+after expiry. The bridge's post-Job/log check cannot enforce an omitted parent
+bound. Pi3 and Pi4 own a fixed inherited-QPC repair. The runner also needs a
+proven owned-only dependency-graph refresh after formatting. Source acceptance
+is withheld until both repairs pass independent review. No runtime is implied.

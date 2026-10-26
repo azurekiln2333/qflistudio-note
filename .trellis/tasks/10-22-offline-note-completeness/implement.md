@@ -2,6 +2,10 @@
 
 User explicitly requested Trellis first, then autonomous implementation, conventional commits and pushes when possible. This overrides redundant process confirmation gates; original requirements are preserved.
 
+User update on2026-10-26: do not push to a remote for now. Continue source
+repairs, checks and reviewed local Conventional Commits. Do not request a remote
+URL again or attempt a push until the user changes this instruction.
+
 1. [x] Read the attachment, existing task/dirty state, sibling ownership and current toolchain/device state.
 2. [x] Persist complete PRD, design, execution plan and worker context; activate task.
 3. [x] Host baseline clean: analyze +66 tests. Existing parser/editor/native source audited; this does not satisfy the target-first gate.
@@ -46,7 +50,10 @@ and its evidence JSON. Signing, device execution and all-product acceptance stay
 open. macOS user-selected-file entitlements are committed in `ddb984c`, with
 property-list and source-review evidence only.
 
-Latest host verification: 264 tests pass, `dart analyze lib test tool` clean; dual-ABI unsigned PackageHap succeeds. Exact artifacts/results and open signing/device gates are in `research/final-handoff.md`. Do not archive or close this task from host-only results.
+Historical 2026-10-22 host checkpoint: 264 tests passed, analysis was clean and
+dual-ABI unsigned packaging succeeded. Later dated checkpoints below supersede
+that snapshot. None verifies the current 2026-10-26 Dart drafts. Exact historical
+artifacts are in `research/final-handoff.md`. Keep this task in progress.
 
 Continuation 2026-10-23: OHOS native offline closure committed `82092c1`, SDK
 actual-source harness passes. Four new Note consumer tests passed. Full244 audit
@@ -94,6 +101,103 @@ fresh audit HAP and device gates remain open. Core checkpoint is published
 `2f9039a3ba95449679b17257b0313c1ee3644a2c`.
 
 ## Verification
+
+### Signing retry state, 2026-10-26
+
+Source audit found that `sign_note_audit.ps1` reads the new UDID and performs
+fallible preflight before invalidating earlier signed-build/inspection state.
+A failed retry can therefore leave the previous active signing success in place.
+Repair the actual signer under its output lock: revoke active signed/verified
+claims before fallible attempt inputs, preserve unsigned build provenance, and
+publish signing success only after all SDK checks finish. Invalidate the previous
+signed inspection so a fresh independent inspection remains required. Keep raw
+UDID/profile bytes inside ignored output and preserve production signing.
+
+The implementer owns only `tool/ohos/sign_note_audit.ps1` and a meaningful
+`tool/ohos/test_sign_note_audit.py` regression file. Tests invoke the actual
+script against temporary ignored fixture outputs with deliberately absent SDK
+and JDK paths. Exercise missing/malformed UDID, invalid audit scope and changed
+unsigned bytes before any SDK/crypto call. They must prove stale signed state is
+rejected, unsigned provenance is retained, and the lock is released. No real
+signing, compilation, SDK build, device or shared-core action is authorized by
+these fixture tests. Root owns the spec, evidence and integration review.
+
+The failure-preflight repair is committed as `c0cd126`. The implementer and the
+existing caller Pi5 independently passed13 methods/16 actual signer invocations.
+The final exact-type guard rejects array/scalar/null JSON roots before mutation.
+Independent invalidation, read-only errors, unsigned provenance and lock
+contention are covered. The independent test run took6.906s and returned0.
+Real signing, cryptographic verification and target execution remain UNRUN.
+See `research/note-signing-retry-evidence-20261026.json`. Push failed because
+the repository has no configured remote.
+
+### Product findings from current Pi source review
+
+Adopt only verified current gaps. Pi2 owns a local-document boundary repair in
+`lib/document/external_open.dart`, `lib/document/note_document.dart` and their
+existing tests: reject remote-host file URIs/UNC before filesystem probes or IO,
+while preserving ordinary local paths and authorized mobile content/document
+providers. Reuse the centralized resource policy where applicable. Pi3 owns
+`lib/markdown/md_diagnostics.dart` and `test/markdown_diagnostics_test.dart`:
+remove false broken-anchor reports from legal link titles and false link/reference
+reports inside actual raw HTML blocks. Preserve UTF-16 source ranges and real
+Markdown diagnostics outside those blocks. Pi4 owns
+`lib/markdown/md_highlight_controller.dart`,
+`test/markdown_highlighting_test.dart` and a new isolated indented-code widget
+test: cover all29 registered fence grammars with real colored-token/source
+assertions, and repair top-level indented code being styled as a list. Do not
+blindly reclassify nested list continuation or quoted blocks.
+
+Root owns the built-in cheat-sheet image example and its offline widget check.
+Use an actually decodable offline image instead of a permanently blocked remote
+image. Pi5 completed the workspace audit and retracted the casing claim after
+tracing normalized lookup. Pi5 now independently reviews the image source/test
+batch in `research/note-offline-image-review-20261026.md`. C retains core ownership.
+Narrow read-only Problems behavior and
+selection styling reports require independent reproduction before any UI change.
+Current ownership supersedes the earlier source assignments above. Pi2 froze
+the document/recent follow-up and now independently reviews the highlighting
+follow-up. Pi5 independently reviews Pi2's frozen files and corrects the future
+host plan. Pi4 remains the sole highlighting writer. Native
+`note_nested_html_repair` owns only diagnostic source/tests. The independent
+`note_diagnostics_review_verify` reviews its final bytes. Pi3 writes only the
+diagnostic classification report and new ignored current-host supervisor
+sources under `build/note-audit/current-host-20261026/`. Root integrates evidence
+and the built-in image change.
+
+The document follow-up strips the permitted localhost host before file-path
+conversion and rejects nonlocal recent paths before filesystem probes. The
+reported NoteStore.writing compile issue was false: the test declares that
+field on its own tracking subclass. Both Pi2 and Pi5 retracted the claim.
+
+Highlighting review found new quote handling must use container-relative
+columns without treating visual tab columns as UTF-16 substring indices. Pi4
+repaired that regression with exact-source widget cases. The restored28-case
+candidate retains `_sourceAt` and `_quoteProbe`. The speculative visual-padding
+helper and its three tests were withdrawn after installed-parser review. List
+dedent arithmetic must match Markdown7.3.1 rather than a pure column formula.
+The accepted pre-prose source hash is `5db8c85f5b94d6a48abd342e4b1dc359760bce646b0ca9d259e4d720640389cc`.
+Pi2 later split comment sentences. Root reversed only those comment fragments
+and reproduced each earlier whole-file hash. The current13-file checkpoint is
+`research/note-product-current-source-20261026.json`, aggregate `4fb0fa5f`.
+No declaration, executable byte, string or test name changed in that follow-up.
+Diagnostic HTML review
+preserves quoted raw tags and adds parser-native quote/list/alert/footnote
+origin adapters. Independent review accepted the final D1 source, including
+the comment-only follow-up. Historical D2-D7 findings remain separate baseline
+defects. The D6 reproduction must use uppercase sharp-S, not lowercase sharp-S.
+
+All current Dart edits/tests are source-only until a fresh reviewed current-core
+host window. Old Note host runners close unproved Jobs and are not reusable as
+ready supervisors. Independent reviewers accepted the input/preparation helpers
+at their exact hashes. A later lifecycle audit found missing inherited deadlines
+and stale-duration rebasing in the observer and runner. Root withdrew the earlier
+protocol request857 at global870 before approval or execution. The runner also
+needs a constrained dependency-graph refresh after permitted owned formatting.
+Pi3 owns observer/invoker repairs. Pi4 owns runner repairs. Pi5 reviews graph
+boundaries without editing the accepted helpers. New exact hashes and independent
+source review precede preparation, protocol approval and a fresh named grant.
+Real controls and every current Dart gate remain UNRUN. Note holds no slot.
 
 ### README addition (2026-10-26)
 

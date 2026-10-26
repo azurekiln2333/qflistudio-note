@@ -40,6 +40,31 @@ Workspace diagnostics and highlight spans receive the same findings; text change
 
 Content IDs and shard membership are pinned independently in `note_content_manifest.dart`. JSON `count` alone cannot bind inventory. Expected visible text and HTML are authored oracles, not regenerated from renderer output. Code fences display source and never promise execution of their indicated language.
 
+Document locality checks precede filesystem construction/probes and native URI
+calls, including persisted recent-file entries. Reject UNC, remote-host file
+URIs and network schemes. Convert permitted localhost file URIs after removing
+the host, so Windows does not turn them into UNC paths. Preserve ordinary local
+IO and the platform's authorized content/document-provider routes separately.
+
+Derive diagnostic HTML masks from actual parser-consumed blocks. Preserve
+source-line origins through quote, list, alert and footnote containers. Keep
+the installed parser's syntax order and concrete container types. Reject
+ambiguous origin mapping instead of borrowing a later identical tag. These
+adapters depend on Markdown7.3.1 behavior and need review after parser upgrades.
+HTML outside actual blocks must leave genuine Markdown diagnostics visible.
+
+Measure leading indentation in visual columns with four-column tab stops.
+Keep list-marker padding compatible with the installed Markdown7.3.1 parser:
+its dedent amount uses whitespace character counts and `tabRemaining`, rather
+than a pure visual-column formula. Do not replace that arithmetic based only on
+tab-stop intuition. Convert container columns to UTF-16 source indices before
+slicing or emitting highlight ranges. A tab can straddle a container boundary.
+Preserve its residual columns for classification while emitting the original
+source text unchanged.
+Indented code cannot interrupt an open paragraph. Quote eligibility is relative
+to the containing list item, while top-level four-column quotes remain code or
+paragraph continuation according to their block context.
+
 ### 4. Validation & Error Matrix
 
 | Input/condition | Required outcome |
@@ -68,6 +93,17 @@ recording standalone history bytes, advance the actual 1500ms save debounce,
 drain queued writes and independently verify its primary document/owner/cursor.
 Queue drains do not execute future timers. Keep the final byte-equality check
 after disposal; unmount and drain all persistence before deleting fixtures.
+
+Document regressions need live IOOverrides controls, zero network-location
+probes/channel calls and real local-file positives. Mount NoteHubPage against a
+real seeded NoteStore to cover recent-file routing. HTML regressions need both
+suppressed block content and reported Markdown before/after the same container,
+including repeated tag text and CRLF/emoji ranges. Highlighting regressions need
+actual token styles and exact joined source for tab continuations, partial-tab
+container boundaries, short lines and paragraph/code reverse controls.
+Trace disputed marker-padding cases through actual ListSyntax child lines and
+block state before changing expectations. First-item tab-code highlighting
+remains a separate baseline limitation until its complete parser state is modeled.
 
 ### 7. Wrong vs Correct
 

@@ -1,0 +1,77 @@
+{
+  "date": "2026-10-26",
+  "status": "source-only",
+  "runtimeTests": "UNRUN",
+  "formatter": "UNRUN",
+  "analyzer": "UNRUN",
+  "ready": false,
+  "commentOnlyReverseProofPassed": true,
+  "aggregateSha256": "4fb0fa5faf487d6c291930ac8ee310d4f4ef0c210d6ffeab5d150c00c065ff1a",
+  "files": [
+    {
+      "path": "lib/document/external_open.dart",
+      "bytes": 3365,
+      "sha256": "dc30ee7df1f9fcbf0b74fb0d97498b7d926b36ce4d5c788b7b2bfc5c3807a9bf"
+    },
+    {
+      "path": "lib/document/note_document.dart",
+      "bytes": 14226,
+      "sha256": "9e402c7f1a5c7709b937410876774cd619793ffd3936845dbec9c192bff6cd25"
+    },
+    {
+      "path": "lib/markdown/md_diagnostics.dart",
+      "bytes": 32267,
+      "sha256": "d26bad114f1ce72999342736f44ca84f40e53d9c919a594d60fd2a59ae4adc1b"
+    },
+    {
+      "path": "lib/markdown/md_highlight_controller.dart",
+      "bytes": 22687,
+      "sha256": "a295d9fcc2cf28a1b6a5cd92c8b64494fb20be64737d70142f54965f415fb2da"
+    },
+    {
+      "path": "lib/workspace/cheat_sheet.dart",
+      "bytes": 2377,
+      "sha256": "7fcbefafea785ad85fcdf43263b8ac7b6f25b80efceb791fbb7e908981e4ff1a"
+    },
+    {
+      "path": "lib/workspace/note_hub_page.dart",
+      "bytes": 10536,
+      "sha256": "d4e34a08018339bcd8ee123507b02245def8e0887efa3945a64818521893c78b"
+    },
+    {
+      "path": "test/external_open_test.dart",
+      "bytes": 6651,
+      "sha256": "daf729a9b6369641cdeecf2d48dbb297b670e49b2c013d30fea1e4ee87c055a5"
+    },
+    {
+      "path": "test/markdown_diagnostics_test.dart",
+      "bytes": 38801,
+      "sha256": "59679ff01d27c510c68f901649029afacd5e0dbc663f0622eba7906703fee730"
+    },
+    {
+      "path": "test/markdown_highlighting_test.dart",
+      "bytes": 6686,
+      "sha256": "cbb6371fd95f2fe8c8e0f5ab346bcc59fd162980ed2eb4e7324e0b744252880f"
+    },
+    {
+      "path": "test/markdown_indented_highlighting_test.dart",
+      "bytes": 13557,
+      "sha256": "b1b200f3cdf34c9632b59ea7d9dee15c94b99c90ce78f95adb3dbd4d5730991b"
+    },
+    {
+      "path": "test/markdown_offline_test.dart",
+      "bytes": 33193,
+      "sha256": "95558d00c5213c7806e62b814bcddf8c1a1a7a6bda280bb70be8c5b4bfad90f8"
+    },
+    {
+      "path": "test/note_document_offline_test.dart",
+      "bytes": 13524,
+      "sha256": "d840668b044330e46b69833a77dfce7822a37a848e8cb3d44dbd31d7717786ac"
+    },
+    {
+      "path": "test/note_recent_offline_test.dart",
+      "bytes": 7267,
+      "sha256": "c205c892a1f5a5f266f75a96cdb3884795f3918e47932709b126bd7d2400aace"
+    }
+  ]
+}
