@@ -181,3 +181,86 @@ The derived refresh can then accept an unreviewed field. The product's scopes
 must match and their content must be covered before adopting any live digest.
 Pi4 owns this repair. Pi5 provides read-only scope advice. These intermediate
 sources remain rejected. No new protocol request or grant consumption occurred.
+
+## Final scoped repairs and preparation failure
+
+The independent lifecycle reviewer accepted observer `d19930c8` with runner
+`a61d8945`. Both use the same fixed effective outer deadline. The runner
+initializes its cleanup reserve before reading it. Intermediate timing retains
+a provisional verdict. No child record claims complete coordination compliance.
+
+The payload reviewer accepted the runner's constrained formatter graph refresh.
+The immutable prepared graph remains available. Only the exact thirteen owned
+paths can change through formatting. Six library paths can affect the product
+graph. Seven test paths do not enter that graph. Configuration, external roots,
+package counts and every package's `boundScopes` remain bound. A new empty
+product resource directory cannot bypass scope equality.
+
+Root then attempted source preparation with `-OwnersFrozen`,
+`-ApprovedAfterEvent 870`, `-TotalSeconds 330` and `-MaxWorkSeconds 240`.
+Tool chunk `0a9698` returned terminal exit1 after3.341s. The resolved Note root
+had a trailing separator, while the expected root did not. The exact string
+comparison rejected the same directory. No readiness manifest was produced.
+No grant was consumed and no SDK command ran. These proposed budgets remain
+unapproved.
+
+Pi5 repaired only canonical directory comparison. Helper `12bf9c92` removes
+one trailing separator from each comparison operand while preserving roots.
+Stored resolved roots, graph records and union keys keep their original form.
+Exact equality still rejects sibling paths. Reversing only this patch restores
+the prior whole-file SHA256 `10a3455c0cc0b989d2da7468311f22197570cd05243d59fe370923b5b7aeb566`.
+The independent payload reviewer accepted this narrow source change.
+
+The reviewed fixture logs contain31 passing checks under pwsh7 and30 under
+Windows PowerShell5.1. One unavailable API comparison was omitted in5.1.
+Those reviewed logs contain no UNC fixture. They do not prove UNC coverage.
+Culture-sensitive graph sorting also produces different digests across the two
+runtimes. The canonical repair does not fix that separate finding.
+
+Exact accepted source hashes at this checkpoint:
+
+| File | SHA256 |
+| --- | --- |
+| `run_note_host_observer.ps1` | `d19930c814e78581c899b2be8e3c38252bf885b081d5674ed9d4aadb88ebba8b` |
+| `run_note_host_window.ps1` | `a61d8945c64cae698415991b59616164d1d6eaa23153f11eeef55868e80978a4` |
+| `invoke_note_host_grant.ps1` | `8f822f97c85d0bcd42f82ee0f3690c7407af938a294e905123bb2976f8b1c5b3` |
+| `note_job_bridge.py` | `f31c5bb545b9ec87d5fc800265a80033cec0d32c62e1148346b3f8ab4248db6a` |
+| `note_owned_job.py` | `cc4db02b6fed54006148e43e5bdccb5c36f26e1984fb13a653458e63104294b6` |
+| `prepare_note_host_source.ps1` | `6bd93455ee730a9b24f2dc83782d255d9b4e768a11568063833bf30484242add` |
+| `note_host_inputs.ps1` | `12bf9c92b4cf8ff17d01796b639edbdb6c9f7adb6bcf2fd5ce88bda88c68c89a` |
+
+Root's final terminal verifier and relay orchestration still need implementation
+and independent review. They must await the original tool's actual terminal,
+verify retained resource evidence, publish the final checkpoint, and await the
+relay tool's actual terminal. An observer's final clock sample cannot establish
+its own termination. A late proven resource release remains RELEASE with
+`FAILED_BUDGET` recorded separately. Product validation has a separate result.
+
+The four original Herdr Pi panes received disjoint source assignments for the
+specification, verifier, orchestration and canonical/runtime evidence. No current
+SDK, control or device action is authorized. Root has sent no new protocol
+request after withdrawal870. Grant663 remains consumed. The user paused remote
+pushes. Local reviewed Conventional Commits remain authorized.
+
+## Later source follow-up
+
+The current input helper is `5995c4a470684e64d500eae128eaefcd347928b23563e05f7d113fd7ca7dc2b2`.
+Root inspected its exact diff against the retained `12bf9c92` baseline. The diff
+contains four explicit ordinal sorting changes and one corrected UNC comment.
+The source-only fixture records cover both PowerShell runtimes. These records
+do not establish SDK execution or readiness.
+
+Preparation source `39154bb82b87bf9b215c0e8387c44f14703e65095165f4ab410e4754bdfabaf4`
+adds the external verifier, root observer and final publisher to the bound tool
+list. Its syntax passes. No complete preparation has run against these bytes.
+
+The external verifier `5c8f4ba5` remains blocked after independent JSON mutations.
+Its 69 baseline tests do not cover the reproduced false releases for conflicting
+process identities, stale ACK bindings, mismatched run content and incomplete
+product evidence. It also mishandles failed-but-released validation and malformed
+field types. Root observer and publisher drafts remain unaccepted. Do not use
+these drafts to authorize the production delivery.
+
+The new production HAP request has a separate reviewed build wrapper, frozen
+product inputs and a separate HDC file-transfer scope. Its current status is in
+`note-product-delivery-20261026.md`. The old audit readiness remains retired.

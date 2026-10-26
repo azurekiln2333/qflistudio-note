@@ -31,4 +31,12 @@ Make all standalone products useful, complete offline development tools and prov
 
 ## Constraints
 
-No network scenarios, no concurrent unclaimed shared-core writes, no fake runtime/debug support, no reduced scope based on easy checks. Existing Markdown task remains separate prior WIP and is preserved. Note has no Git remote or production signing material. Device availability and exclusive ownership must be checked at each explicit queue handoff; the earlier local target is currently reported unavailable. A separate public-SDK audit identity never substitutes for production signing or target execution.
+No network scenarios, no concurrent unclaimed shared-core writes, no fake runtime/debug support, no reduced scope based on easy checks.
+Existing Markdown task remains separate prior WIP and is preserved.
+The user paused remote pushes on 2026-10-26.
+The current product debug signing profile matches the exact HDC target for the new production-package delivery.
+Device availability and exclusive ownership must be checked at each explicit queue handoff.
+Use HDC for OHOS.
+The current delivery authorizes file transfer to `192.168.68.207:46551`.
+Installation and launch remain separate.
+A separate public-SDK audit identity never substitutes for production signing or target execution.
