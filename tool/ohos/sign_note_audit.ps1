@@ -10,19 +10,53 @@ if ([string]::IsNullOrEmpty($BuildDirectory)) { $BuildDirectory = Join-Path $rep
 $output = (Resolve-Path -LiteralPath $BuildDirectory).Path
 $buildRoot = (Join-Path $repo 'build') + [IO.Path]::DirectorySeparatorChar
 if (-not $output.StartsWith($buildRoot, [StringComparison]::OrdinalIgnoreCase)) { throw 'Expected ignored Note build output.' }
-$udidPath = (Resolve-Path -LiteralPath $DeviceUdidFile).Path
-if (-not $udidPath.StartsWith($buildRoot, [StringComparison]::OrdinalIgnoreCase)) {
-    throw 'Keep the device identity file inside ignored Note build output.'
-}
-$deviceUdid = [IO.File]::ReadAllText($udidPath).Trim()
-if ($deviceUdid -notmatch '^[A-Fa-f0-9]{32,128}$') { throw 'Device identity file must contain a single hexadecimal UDID.' }
 $bundle = 'com.azurekiln.qfli.note.audit'
 $lock = [IO.File]::Open((Join-Path $repo 'build/.note-audit.lock'), [IO.FileMode]::OpenOrCreate,
     [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
 try {
+    # A failed retry must not retain an older signed inspection or signing scope.
+    # Keep the unsigned build provenance so the caller can retry without rebuilding.
+    $inspection = [PSCustomObject]@{
+        status = 'FAIL'; checkedAt = [DateTimeOffset]::UtcNow.ToString('o')
+        scope = 'static isolated Note audit HAP'; deviceExecuted = $false; installationAccepted = $false
+        error = 'Signing attempt has not completed; fresh signed inspection is required.'
+    }
+    $invalidationErrors = [Collections.Generic.List[string]]::new()
+    try {
+        [IO.File]::WriteAllText((Join-Path $output 'inspection.json'),
+            ($inspection | ConvertTo-Json -Depth 8), [Text.UTF8Encoding]::new($false))
+    } catch {
+        $invalidationErrors.Add("inspection.json: $($_.Exception.Message)")
+    }
     $unsigned = Join-Path $output 'note-audit-unsigned.hap'
     $recordPath = Join-Path $output 'build.json'
-    $build = Get-Content -Raw -LiteralPath $recordPath | ConvertFrom-Json
+    try {
+        $build = Get-Content -Raw -LiteralPath $recordPath | ConvertFrom-Json -NoEnumerate
+        # JSON scalars also satisfy -is [PSCustomObject]; require the exact object type.
+        if ($null -eq $build -or $build -is [Array] -or
+            $build.GetType().FullName -ne 'System.Management.Automation.PSCustomObject') {
+            throw 'Expected an audit build record object.'
+        }
+        foreach ($flag in @('signed', 'signatureVerified', 'deviceTrustVerified', 'deviceExecuted',
+                'installationAccepted', 'accepted')) {
+            $build | Add-Member -NotePropertyName $flag -NotePropertyValue $false -Force
+        }
+        foreach ($field in @('signedSha256', 'signedArtifact', 'signingIdentity', 'signingDeviceCount', 'deviceUdidSha256')) {
+            $build.PSObject.Properties.Remove($field)
+        }
+        [IO.File]::WriteAllText($recordPath, ($build | ConvertTo-Json -Depth 8), [Text.UTF8Encoding]::new($false))
+    } catch {
+        $invalidationErrors.Add("build.json: $($_.Exception.Message)")
+    }
+    if ($invalidationErrors.Count -ne 0) {
+        throw "Unable to revoke prior signing state: $($invalidationErrors -join ' | ')"
+    }
+    $udidPath = (Resolve-Path -LiteralPath $DeviceUdidFile).Path
+    if (-not $udidPath.StartsWith($buildRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Keep the device identity file inside ignored Note build output.'
+    }
+    $deviceUdid = [IO.File]::ReadAllText($udidPath).Trim()
+    if ($deviceUdid -notmatch '^[A-Fa-f0-9]{32,128}$') { throw 'Device identity file must contain a single hexadecimal UDID.' }
     if ($build.bundleName -ne $bundle -or $build.target -ne 'tool/note_device_audit_main.dart') {
         throw 'Only the isolated Note audit entrypoint may use the public SDK test identity.'
     }

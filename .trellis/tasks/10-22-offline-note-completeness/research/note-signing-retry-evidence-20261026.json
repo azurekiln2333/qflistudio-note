@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "status": "FAILURE_PREFLIGHT_PASS",
+  "overallTaskComplete": false,
+  "sdkSigningExecuted": false,
+  "deviceExecuted": false,
+  "sources": {
+    "tool/ohos/sign_note_audit.ps1": "0e00fe84a5ea0f5cb89a10856b4f79635736b05213db9bea6a798f7c45ed5503",
+    "tool/ohos/test_sign_note_audit.py": "ccb52204ada16183692bc7a6919ab3eb976b239f8a3a9247d1cf55580ad44371"
+  },
+  "tests": {
+    "methods": 13,
+    "productionScriptInvocations": 16,
+    "implementerReportedSeconds": 7.483,
+    "independentReviewer": "Herdr w2A:p5, existing session 01a173f9-3425-7600-ba4e-4e75f73d3750",
+    "command": "python -B -X utf8 -m unittest discover -s tool/ohos -p test_sign_note_audit.py -v",
+    "result": "PASS",
+    "exitCode": 0,
+    "testSeconds": 6.906,
+    "wallSeconds": 7.035,
+    "log": "build/reports/sign_note_audit_final_20261026.log",
+    "logSha256": "ba2d022888534f023223be02cc7fee229f25b75374931b83116ffd081c216c72",
+    "capturedAt": "2026-10-26T10:22:48.6481479+08:00",
+    "sourceDrift": false,
+    "inspectorCalled": false,
+    "sdkAndJdkPathsDeliberatelyAbsent": true,
+    "processesReturned": true,
+    "outputLockFreeAfterSuite": true
+  },
+  "staticChecks": {
+    "powershellParse": "PASS",
+    "pythonAst": "PASS",
+    "scopedDiffCheck": "PASS"
+  },
+  "review": "note-signing-retry-final-review-20261026.md",
+  "limits": [
+    "Failure-preflight behavior only",
+    "Successful signing and cryptographic verification not executed",
+    "No production signing profile access or mutation",
+    "No Flutter, native build, device or shared-core execution",
+    "No new host readiness or consumed-grant replay",
+    "Current product Dart repairs remain unverified by a fresh Flutter gate"
+  ]
+}

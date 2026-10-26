@@ -107,6 +107,21 @@ does not prove device trust or execution. Collection requires the exact signed
 HAP hash, successful SDK inspection, matching five-field identity and separately
 captured target/UDID hash/OS/ABI/install record.
 
+Before signing preflight reads the new UDID or unsigned artifact, acquire the
+output lock and revoke both previous signing claims and signed inspection.
+Preserve unsigned identity/provenance. Clear signed/verified/trust/execution/
+acceptance flags and old signed-artifact/device-scope fields. Attempt the two
+record invalidations independently. Aggregate metadata errors and stop before
+any inspector or SDK work if either invalidation fails. A read-only record may
+remain unchanged. Report that failure rather than claim complete revocation.
+Always release the acquired lock. Lock contention must preserve the other
+owner's records. Parse the build record with `ConvertFrom-Json -NoEnumerate`.
+Reject null, arrays and any root whose actual type is not
+`System.Management.Automation.PSCustomObject` before changing it. PowerShell's
+`-is [PSCustomObject]` also accepts PSObject-wrapped arrays and scalars. That
+predicate alone cannot establish an object root.
+Successful signing still requires a fresh independent signed inspection.
+
 Collector identity checks use the same trimmed placeholder rules as Dart.
 Widget observations retain exact JSON types: heading levels and table dimensions
 are integers, task states are booleans. Python's `True == 1` must never turn
@@ -160,6 +175,13 @@ fake-Hvigor exit17, SDK preflight mismatch before metadata replacement and early
 manifest-digest mismatch; assert exact bytes/times/attributes, signing-profile
 preservation, no stale active build record and released OS lock in every case.
 Never mutate device lifecycle without the explicit exclusive queue handoff.
+
+Signing retry fixtures invoke the actual PowerShell script with absent SDK/JDK
+paths and an inspector trap. Cover early input/scope/hash errors, singleton-array
+and scalar build JSON, each read-only metadata record, both read-only records and lock
+contention. Assert independent invalidation attempts, retained unsigned
+provenance, no inspector call and lock release in the same live caller. These
+fixtures establish failure handling only. They do not establish SDK signing.
 
 ## 7. Wrong vs Correct
 
