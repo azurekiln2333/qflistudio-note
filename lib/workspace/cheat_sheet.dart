@@ -60,7 +60,7 @@ void main() {
 
 双链：[[另一篇笔记]] 会打开同目录下的 `另一篇笔记.md`。
 
-![示例图片](https://commonmark.org/help/images/favicon.png)
+![示例图片](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=)
 
 ## 数学公式
 

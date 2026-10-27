@@ -51,6 +51,7 @@ Future<({String text, String url})?> showLinkDialog(BuildContext context, {Strin
 Future<({String alt, String src})?> showImageDialog(
   BuildContext context, {
   required String? documentDirectory,
+  bool Function()? canWrite,
 }) async {
   final alt = TextEditingController();
   final src = TextEditingController();
@@ -74,14 +75,15 @@ Future<({String alt, String src})?> showImageDialog(
                   icon: const Icon(Icons.photo_library_outlined),
                   onPressed: () async {
                     try {
-                      final picked = await _pickAndCopyImage(documentDirectory);
-                      if (picked == null) return;
+                      final picked = await _pickAndCopyImage(documentDirectory, canWrite: canWrite);
+                      if (picked == null || !context.mounted) return;
                       setState(() {
                         src.text = picked;
                         error = null;
                         if (alt.text.isEmpty) alt.text = p.basenameWithoutExtension(picked);
                       });
                     } catch (e) {
+                      if (!context.mounted) return;
                       setState(() => error = '$e');
                     }
                   },
@@ -111,8 +113,16 @@ Future<({String alt, String src})?> showImageDialog(
   return (alt: alt.text.trim(), src: src.text.trim());
 }
 
-Future<String?> _pickAndCopyImage(String? documentDirectory) async {
+Future<String?> _pickAndCopyImage(String? documentDirectory, {bool Function()? canWrite}) async {
+  void checkOwner() {
+    if (canWrite != null && !canWrite()) {
+      throw const FileSystemException('项目已不可用，无法导入图片');
+    }
+  }
+
+  checkOwner();
   final photos = await PickerService.pickPhotos();
+  checkOwner();
   if (photos.isEmpty) return null;
   final photo = photos.first;
   final name = photo.name ?? (photo.path != null ? p.basename(photo.path!) : 'image.png');
@@ -121,14 +131,19 @@ Future<String?> _pickAndCopyImage(String? documentDirectory) async {
     throw const FileSystemException('请先把文档保存到本地后再插入本地图片');
   }
   final bytes = photo.path != null ? await File(photo.path!).readAsBytes() : await PickerService.readUri(photo.uri!);
+  checkOwner();
   final dir = Directory(p.join(documentDirectory, 'assets'));
+  checkOwner();
   await dir.create(recursive: true);
+  checkOwner();
   var target = p.join(dir.path, _safeName(name));
   var n = 1;
   while (await File(target).exists()) {
+    checkOwner();
     target = p.join(dir.path, '${p.basenameWithoutExtension(name)}-$n${p.extension(name)}');
     n++;
   }
+  checkOwner();
   await File(target).writeAsBytes(bytes, flush: true);
   return p.posix.join('assets', p.basename(target));
 }

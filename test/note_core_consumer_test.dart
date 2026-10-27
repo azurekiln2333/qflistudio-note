@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:qfli_note/content/note_content_manifest.dart';
+import 'package:qfli_note/document/note_store.dart';
 import 'package:qfli_note/main.dart' show noteProfile;
 import 'package:qfli_studio_core/editor/editor_analysis_controller.dart';
 import 'package:qfli_studio_core/editor/editor_controller.dart';
@@ -28,6 +30,26 @@ import 'package:qfli_studio_core/widgets/language_badge.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   StudioProfile? previousProfile;
+  late Directory noteStorage;
+  late PathProviderPlatform previousPaths;
+
+  setUpAll(() async {
+    noteStorage = await Directory.systemTemp.createTemp('note-consumer-prefs-');
+    previousPaths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _TemporaryNotePaths(noteStorage.path);
+    await File(p.join(noteStorage.path, 'qfli_note.json')).writeAsString(
+      jsonEncode({
+        'preferences': {'autoSave': false},
+      }),
+    );
+    await NoteStore.instance.load();
+    expect(NoteStore.instance.preferences.autoSave, isFalse);
+  });
+
+  tearDownAll(() async {
+    PathProviderPlatform.instance = previousPaths;
+    await noteStorage.delete(recursive: true);
+  });
 
   setUp(() {
     previousProfile = StudioProfile.current;
@@ -336,6 +358,21 @@ void main() {
       await fixture.dispose(tester);
     },
   );
+}
+
+class _TemporaryNotePaths extends PathProviderPlatform {
+  _TemporaryNotePaths(this.root);
+
+  final String root;
+
+  @override
+  Future<String?> getApplicationSupportPath() async => root;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async => root;
+
+  @override
+  Future<String?> getTemporaryPath() async => p.join(root, 'tmp');
 }
 
 Widget _app(Widget home) => MaterialApp(

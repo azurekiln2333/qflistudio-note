@@ -1,7 +1,9 @@
 # Note product delivery, 2026-10-26
 
-Status: the new signed product HAP passed build and package verification.
-Device file transfer is pending a separate named HDC window.
+Status: the signed product HAP passed build and package verification on 2026-10-26.
+The user requested editor and startup corrections on 2026-10-27.
+This package is now a historical source checkpoint.
+Do not transfer it as the corrected product.
 
 ## Authorized delivery
 

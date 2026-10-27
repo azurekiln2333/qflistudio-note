@@ -19,6 +19,8 @@ dependencies:
   markdown: 7.3.1
   # 代码块高亮；内核已依赖同一版本，这里显式声明直接依赖。
   re_highlight: 0.0.3
+  # 主编辑器复用共享内核的控制器。
+  re_editor: 0.10.0
   # 另存为 / 打开文件对话框（桌面端）；内核已依赖同一版本。
   file_selector: 1.0.3
 

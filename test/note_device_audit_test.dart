@@ -10,6 +10,71 @@ import 'package:qfli_note/audit/note_device_audit_app.dart';
 import 'package:qfli_note/content/note_content.dart';
 import 'package:qfli_note/content/note_content_repository.dart';
 
+// Keep the production driver while advancing both test time and engine work.
+// The driver's image retry can await a timer between its frame requests.
+class _PumpedAuditDriver {
+  _PumpedAuditDriver(
+    this.tester,
+    GlobalKey<NoteAuditPreviewSurfaceState> surface,
+  ) {
+    _driver = NoteAuditWidgetDriver(
+      surface: surface,
+      frame: () {
+        final frame = Completer<void>();
+        _frames.add(frame);
+        return frame.future;
+      },
+      decode: (bytes) {
+        final result = Completer<void>();
+        _decodes.add((bytes: bytes, result: result));
+        return result.future;
+      },
+    );
+  }
+
+  final WidgetTester tester;
+  late final NoteAuditWidgetDriver _driver;
+  final _frames = <Completer<void>>[];
+  final _decodes = <({List<int> bytes, Completer<void> result})>[];
+
+  Future<NoteAuditObservation> render(NoteAuditCase item) async {
+    var complete = false;
+    final pending = _driver.render(item);
+    pending.then<void>(
+      (_) {
+        complete = true;
+      },
+      onError: (Object error, StackTrace stack) {
+        complete = true;
+      },
+    );
+    while (!complete) {
+      // Complete a frame request only after the requested tree was laid out.
+      final frames = List<Completer<void>>.of(_frames);
+      _frames.clear();
+      await tester.pump(const Duration(milliseconds: 10));
+      for (final frame in frames) {
+        frame.complete();
+      }
+      await tester.pump();
+      while (_decodes.isNotEmpty) {
+        final decode = _decodes.removeAt(0);
+        try {
+          await tester.runAsync(() => noteAuditEngineDecode(decode.bytes));
+          decode.result.complete();
+        } catch (error, stack) {
+          decode.result.completeError(error, stack);
+        }
+      }
+      // Let the preview Image's own codec complete independently of the oracle.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1)),
+      );
+    }
+    return await pending;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late NoteContentInventory inventory;
@@ -428,10 +493,7 @@ void main() {
           home: Scaffold(body: NoteAuditPreviewSurface(key: surface)),
         ),
       );
-      final driver = NoteAuditWidgetDriver(
-        surface: surface,
-        frame: () => tester.pump(),
-      );
+      final driver = _PumpedAuditDriver(tester, surface);
       for (final item in noteAuditBaseline) {
         final observation = await driver.render(item);
         final failures = noteAuditChecks(
@@ -482,9 +544,9 @@ void main() {
         expectedText: ['first();'],
         expectedHtml: ['last();'],
       );
-      final observation = await NoteAuditWidgetDriver(
-        surface: surface,
-        frame: () => tester.pump(),
+      final observation = await _PumpedAuditDriver(
+        tester,
+        surface,
       ).render(item);
       expect(
         observation.text.any(
@@ -525,9 +587,9 @@ void main() {
         ),
       );
       final item = noteAuditBaseline.last;
-      final observation = await NoteAuditWidgetDriver(
-        surface: surface,
-        frame: () => tester.pump(),
+      final observation = await _PumpedAuditDriver(
+        tester,
+        surface,
       ).render(item);
       expect(observation.text, contains('未命名笔记'));
       expect(observation.visibleText, isEmpty);
@@ -550,12 +612,7 @@ void main() {
           home: Scaffold(body: NoteAuditPreviewSurface(key: surface)),
         ),
       );
-      final driver = NoteAuditWidgetDriver(
-        surface: surface,
-        frame: () => tester.pump(),
-        decode: (bytes) async =>
-            tester.runAsync(() => noteAuditEngineDecode(bytes)),
-      );
+      final driver = _PumpedAuditDriver(tester, surface);
       Map<String, Object?>? start;
       final records = <String, Map<String, Object?>>{};
       final report = await NoteDeviceAuditRunner(

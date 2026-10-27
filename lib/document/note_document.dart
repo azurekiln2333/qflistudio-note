@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:qfli_studio_core/services/app_paths.dart';
 import 'package:qfli_studio_core/services/file_encoding.dart';
 
+import '../markdown/md_resource_policy.dart';
+
 /// 文档来源：本地路径（桌面、项目内文件）或系统 URI（Android content://、鸿蒙 file://docs/...）。
 @immutable
 class DocumentLocation {
@@ -124,6 +126,31 @@ abstract final class NoteDocumentIO {
     var text = TextCodec.byName(encoding).decode(bytes);
     if (text.startsWith('﻿')) text = text.substring(1);
     return text;
+  }
+
+  /// 本机文件路径。URI 形式不算，远程主机与 UNC 不算。
+  ///
+  /// 判定复用中央资源策略。`file://docs` 与 `content://` 是提供方地址。
+  static bool isLocalFilePath(String path) {
+    final value = path.trim();
+    if (value.isEmpty) return false;
+    // 任何 URI 都不当路径，提供方地址只能走原生通道。
+    if (_hasUriScheme(value)) return false;
+    return MarkdownResourcePolicy.classify(value) == MarkdownResourceKind.localFile;
+  }
+
+  /// 解码一次。归一化后供前缀判定使用。
+  static String _probe(String value) =>
+      DocumentLocation._tryDecode(value).replaceAll(r'\', '/').toLowerCase();
+
+  /// 值是否带 URI scheme。Windows 盘符是单字母，不算。
+  static bool _hasUriScheme(String value) {
+    final probe = _probe(value);
+    if (!probe.contains(':')) return false;
+    final parsed = Uri.tryParse(probe);
+    if (parsed == null || !parsed.hasScheme) return false;
+    if (parsed.scheme.length == 1 && parsed.path.isNotEmpty) return false;
+    return true;
   }
 
   static Future<LoadedDocument> read(DocumentLocation location) async {

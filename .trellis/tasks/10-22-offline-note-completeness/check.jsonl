@@ -1,1 +1,2 @@
 {"file":".trellis/spec/frontend/offline-note-contract.md","reason":"Actual Note architecture, offline invariants, source diagnostics and full-inventory verification"}
+{"file":".trellis/spec/backend/document-bridge.md","reason":"Native progress validation and startup failure release without weakening document or offline behavior"}

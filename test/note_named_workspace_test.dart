@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 // Use the same temporary-path seam as the shared core's Home tests.
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:qfli_note/document/note_store.dart';
 import 'package:qfli_note/main.dart' show noteProfile;
 import 'package:qfli_studio_core/app.dart';
 import 'package:qfli_studio_core/editor/editor_controller.dart';
@@ -49,6 +50,14 @@ void main() {
     // Home uses WorkspaceStore.instance. Resolve its real AppPaths dependency
     // into this file's isolated temporary directory before mounting any UI.
     expect(await AppPaths.storageDirectory(), fixture.directory.path);
+    // This test measures dirty-buffer isolation without saving either draft.
+    await File(p.join(fixture.directory.path, 'qfli_note.json')).writeAsString(
+      jsonEncode({
+        'preferences': {'autoSave': false},
+      }),
+    );
+    await NoteStore.instance.load();
+    expect(NoteStore.instance.preferences.autoSave, isFalse);
     await WorkspaceStore.instance.load();
   });
 

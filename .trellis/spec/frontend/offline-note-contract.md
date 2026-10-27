@@ -2,7 +2,12 @@
 
 ## Existing architecture
 
-`lib/main.dart` installs `noteProfile` (`isOffline: true`, `runtimeKind: markdown-preview`) before bootstrap. `MarkdownWorkspace` supports standalone document locations and `DocumentToolRequest` from the common editor. Save paths and native content/file URIs go through `lib/document/note_document.dart`; preferences and recent files use `NoteStore`.
+`lib/main.dart` installs `noteProfile` before bootstrap.
+The profile stays offline and uses the Markdown preview runtime.
+`MainMarkdownEditor` contributes tools inside the existing project editor.
+`MarkdownWorkspace` retains standalone document locations.
+Save paths and native document URIs use `lib/document/note_document.dart`.
+Preferences and recent files use `NoteStore`.
 
 `MarkdownParser` is the common pure-Dart AST producer. `MarkdownPreview` and `MarkdownHtmlExporter` must share heading anchors, task behavior and supported extension semantics. `MarkdownHighlightController` owns source spans and must preserve editing selection and composing ranges.
 
@@ -36,7 +41,7 @@ Applies when editing the Note profile, preview/export, Tools tab, content reposi
 
 ### 3. Contracts
 
-Workspace diagnostics and highlight spans receive the same findings; text changes clear stale findings immediately, then refresh after the preview debounce. Problems selection sets the real editor selection and focus. Output records actual preview/actions, retains at most 100 entries and supports clearing.
+Workspace diagnostics and highlight spans receive the same findings; text changes clear stale findings immediately, then refresh after the preview debounce. Problems selection sets the real editor selection and focus. Standalone Output records actual preview/actions, retains at most 100 entries and supports clearing. Project Output uses the core buffer's 128 Ki UTF-16-unit limit and surrogate-safe truncation, with the existing clear action.
 
 Content IDs and shard membership are pinned independently in `note_content_manifest.dart`. JSON `count` alone cannot bind inventory. Expected visible text and HTML are authored oracles, not regenerated from renderer output. Code fences display source and never promise execution of their indicated language.
 
@@ -104,7 +109,71 @@ container boundaries, short lines and paragraph/code reverse controls.
 Trace disputed marker-padding cases through actual ListSyntax child lines and
 block state before changing expectations. First-item tab-code highlighting
 remains a separate baseline limitation until its complete parser state is modeled.
+For footnotes, trace `FootnoteDefSyntax` block termination before changing masks.
+The installed parser treats an unindented `[` line as a new block.
+Prefix a lazy continuation fixture with ordinary text when testing footnote HTML.
 
 ### 7. Wrong vs Correct
 
 Wrong: intercept Markdown source with a second regex sanitizer in Tools, or export without the original directory. Correct: pass exact source to shared preview/export and use their centralized resource policy with `baseDirectory`. Wrong: assert `Image` exists. Correct: resolve its image stream and verify a decoded frame.
+
+## Main editor contribution
+
+The Note profile supplies `inlineDocumentEditorFactory` for Markdown files.
+Core retains one contribution per `OpenFile`.
+The contribution wraps the supplied source widget.
+It borrows the same controller, focus, scroll and find resources.
+It must not dispose those resources.
+Project actions must not push a second `MarkdownWorkspace` for that file.
+
+Preview, outline and formatting commands read the live unsaved core buffer.
+Product menu actions join the main More menu.
+Problems and Output open the existing core panels.
+Core retains save queues, revisions, file ownership and tab history.
+New and imported documents open as project tabs.
+Provider imports create an explicitly named project copy.
+Accepted standalone aliases import as a `.md` project copy.
+Project creation keeps the existing `.md` and `.markdown` extension scope.
+Save As exports a copy without changing the current buffer's save owner.
+
+`MainDocumentAdapter` maps normalized LF offsets to physical source lines.
+Commands use minimal `replaceSelection` operations with the existing undo history.
+The controller's `edit(TextEditingValue)` handles line-local input.
+It must not receive a whole-document Markdown command result.
+Expand affected folded parents before multiline replacement.
+Otherwise the vendor replacement can discard their hidden children.
+Preserve reverse UTF-16 selections and the configured uniform line ending.
+Mixed line endings retain the core's existing single-format limitation.
+
+Shortcut overrides must enforce availability, read-only and composition guards.
+The vendor's default guards do not wrap these overrides.
+Valid collapsed composition also defers document transformations.
+Mobile input calls `applyNewLine` without the shortcut dispatcher.
+Core retains one forwarding controller per inline contribution.
+Its delegate is the original `OpenFile.controller`.
+Only its newline entry point invokes `onSourceNewLine`.
+Its disposal removes listeners without disposing the borrowed controller.
+Before preferences load, plain newline input remains available.
+Automatic saves wait for loaded preferences.
+Each file retains its own focus mode through tab switching.
+Toolbar focus must preserve the active source selection on mobile.
+Wrap formatting controls in `CodeEditorTapRegion` as well as `ExcludeFocus`.
+Otherwise the source's outside-tap handler blurs and folds the selection.
+Invalidate retained selections after find or outline navigation.
+Note typography and highlighting preferences affect the same source widget.
+Dispose contribution listeners and timers when the core closes its file.
+
+Run `main_document_adapter_test.dart` for command mapping and folding.
+Run `note_main_editor_integration_test.dart` against the real project editor.
+Cover unsaved preview, outline navigation, toolbar undo and tab isolation.
+Verify disk writes through the core save path.
+Test narrow widths, low heights and large text.
+Finish widget unmounting and timer cleanup before the test callback returns.
+Use `addTearDown` only as an idempotent fallback for that cleanup.
+Never return a cached fake-zone Future from a real-zone teardown.
+Register persistence completion in its original zone and alternate pumps with real IO.
+Settle source focus before measuring a document command's undo boundary.
+
+Project preview links follow the same alias-import policy as the Open action.
+Read-only help previews own their anchor keys.
+Help links must not navigate the active document's preview by accident.

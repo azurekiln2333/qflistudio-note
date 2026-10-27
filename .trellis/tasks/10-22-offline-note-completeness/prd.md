@@ -17,6 +17,15 @@ Make all standalone products useful, complete offline development tools and prov
 - R9: Keep every standalone product offline; pass on network-dependent functionality. Investigate/integrate Python modules and offline pip/package installation through the Python coordinator. In Note, block remote resource loads/navigation and remove export CDNs while retaining local functionality.
 - R10: Run appropriate checks, review actual behavior, use Conventional Commits, and push when a configured remote permits it. Preserve unrelated WIP and do not fabricate a remote.
 - R11 (user addition, 2026-10-26): Rewrite the README in Simplified Chinese (`README.md`), Traditional Chinese (`README.zh-TW.md`) and English (`README.en.md`). Delegate writing and independent review to the four existing Pi panes in the same Herdr workspace. Monitor terminal request failures and retry the affected pane. Chinese prose uses one action per sentence, active voice and consistent terms, with instructions at most 25 characters and explanations at most 40. Remove semicolon joins, nominalizations, filler, marketing and vague words while preserving modal confidence. Run `python scripts/ste-lint-zh.py <file>` first, then review semantics and Traditional Chinese manually. Review the resulting files, commit explicitly owned paths and push to the user-specified remote when available.
+- R12 (user correction, 2026-10-27): Show native OHOS startup progress while application stores load.
+  Report actual initialization progress to the native startup component.
+  Hand over to the ready Flutter page after its layout.
+  Release the first frame if initialization or progress reporting fails.
+- R13 (user correction, 2026-10-27): Integrate the project Markdown tools into the main editor.
+  Remove the book-button route to a second editor for the same file.
+  Keep one live source buffer with its existing selection, undo, dirty state and save path.
+  Place outline, edit/split/preview modes, every document-menu action and the Markdown shortcut bar in that editor.
+  Preserve local-resource rules, diagnostics and actual project ownership checks.
 
 ## Acceptance criteria
 
@@ -28,6 +37,15 @@ Make all standalone products useful, complete offline development tools and prov
 - The configured OHOS toolchain builds the app, and all content is verified through the target renderer on a connected device. An absent device leaves this gate open.
 - Analysis, full relevant tests, reviewed commits and any attempted push have recorded results. Existing unowned changes are not silently committed.
 - The three READMEs describe the same source-backed product capabilities, dependency layout, commands, platform limits and license scope. Chinese lint and manual review pass. A README-only change does not require a compiler, SDK, host reservation or device action.
+- Native OHOS progress receives actual bootstrap completion updates, including fast initialization.
+  Failed or unavailable progress transport cannot prevent first-frame release.
+  Cold-open document ordering remains intact.
+- An opened project Markdown file uses the existing main editor controller.
+  Preview and outline read unsaved text from that controller.
+  Toolbar actions update that controller and its undo history.
+  Save writes through the existing project owner guard.
+  No book-button action opens a second editing route for that file.
+  Tabs, read-only history, narrow layouts, keyboard-height layouts and IME composition retain their behavior.
 
 ## Constraints
 

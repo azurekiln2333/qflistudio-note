@@ -21,6 +21,7 @@ const OFFLINE_ONLY_MESSAGE = 'QFLINote 是离线应用，不提供在线协议�
 
 export default class EntryAbility extends FlutterAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    AppStorage.setOrCreate<number>('noteStartupProgress', 0);
     // 文件管理器「打开方式」冷启动：先暂存，Dart 就绪后经 takePending 取走。
     queueDocument(want);
     super.onCreate(want, launchParam);
@@ -53,6 +54,7 @@ export default class EntryAbility extends FlutterAbility {
   }
 
   configureFlutterEngine(flutterEngine: FlutterEngine) {
+    AppStorage.setOrCreate<number>('noteStartupProgress', 0);
     super.configureFlutterEngine(flutterEngine)
     GeneratedPluginRegistrant.registerWith(flutterEngine)
 
@@ -75,7 +77,19 @@ export default class EntryAbility extends FlutterAbility {
           result.error(OFFLINE_ONLY_CODE, OFFLINE_ONLY_MESSAGE, null);
           return;
         }
-        if (call.method === 'openUrl') {
+        if (call.method === 'startupProgress') {
+          const progress = call.argument('progress') as number;
+          if (typeof progress !== 'number' || !Number.isFinite(progress)) {
+            result.error('INVALID_PROGRESS', 'Startup progress must be a finite number', null);
+            return;
+          }
+          // 保存最新进度。
+          // 原生启动层挂载后读取该值。
+          AppStorage.setOrCreate<number>(
+            'noteStartupProgress', Math.max(0, Math.min(1, progress)),
+          );
+          result.success(null);
+        } else if (call.method === 'openUrl') {
           const url = call.argument('url') as string;
           const want: Want = {
             action: 'ohos.want.action.viewData',

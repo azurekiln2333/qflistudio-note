@@ -6,6 +6,29 @@ User update on2026-10-26: do not push to a remote for now. Continue source
 repairs, checks and reviewed local Conventional Commits. Do not request a remote
 URL again or attempt a push until the user changes this instruction.
 
+## Current correction, 2026-10-27
+
+Continue this in-progress task under R12 and R13.
+The user explicitly requested both corrections.
+Do not create or archive another task for this batch.
+
+1. [x] Trace the secondary editing route and native startup omission.
+2. [ ] Implement native progress transport and first-frame handover in Note.
+3. [ ] Apply the reviewed narrow shared-core inline seam under the user's correction.
+4. [ ] Integrate the existing main source controller with all Markdown tools.
+5. [ ] Add real controller, project-route and native-progress regression coverage.
+6. [ ] Obtain any required host execution window before compiler or Flutter gates.
+7. [ ] Review the composed changes and record actual validation limits.
+8. [ ] Commit only owned reviewed changes locally.
+
+Root owns planning, integration, specs and scoped commits.
+The native startup implementer owns Note startup files and startup regression fixtures.
+The core implementer prepares only candidate shared-core files for root review.
+Root applies the narrow seam after verifying original hashes and current ownership.
+The Markdown implementer owns the app-side inline contribution and command adapter.
+Preserve every baseline WIP hunk and record exact before-edit copies.
+Do not use the earlier signed package as evidence for the changed source.
+
 1. [x] Read the attachment, existing task/dirty state, sibling ownership and current toolchain/device state.
 2. [x] Persist complete PRD, design, execution plan and worker context; activate task.
 3. [x] Host baseline clean: analyze +66 tests. Existing parser/editor/native source audited; this does not satisfy the target-first gate.

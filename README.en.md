@@ -11,6 +11,8 @@ This repository depends on the shared `qfli_studio_core` package. The core provi
 ## Features
 
 - Documents: create notes, open local files, save edits and reopen recent files.
+- Project editing: preview, outline and formatting controls share the main editor and its buffer.
+- OHOS startup: a native progress bar follows local data loading before the ready page appears.
 - Editing and preview: Markdown source highlighting with a preview that updates from your edits.
 - Find and replace: plain-text and regular-expression searches with replacement.
 - Outline and table of contents: heading navigation and TOC insertion at the cursor.

@@ -42,6 +42,14 @@ async function verifyEntryAbilityOffline(documents, picker) {
   const shares = [];
   const lifecycle = [];
   const backgrounds = [];
+  const startupStorage = new Map([['noteStartupProgress', 0.75]]);
+  const startupWrites = [];
+  const appStorage = {
+    setOrCreate: (key, value) => {
+      startupStorage.set(key, value);
+      startupWrites.push([key, value]);
+    },
+  };
   const context = {
     config: { colorMode: 1 },
     startAbility: async want => { onlineActions.push(['startAbility', want]); },
@@ -90,7 +98,7 @@ async function verifyEntryAbilityOffline(documents, picker) {
     },
     './PickerBridge': picker,
     './DocumentBridge': documents,
-  }).default;
+  }, { AppStorage: appStorage }).default;
   let argumentReads = 0;
   const invoke = (channel, method, args = {}) => new Promise(resolve => {
     const handler = channels.get(channel)?.handler;
@@ -110,7 +118,9 @@ async function verifyEntryAbilityOffline(documents, picker) {
   const want = name => ({ uri: `file://docs/${name}.md`, flags: 1 });
   const engine = { dartExecutor: { getBinaryMessenger: () => ({}) } };
   ability.onCreate(want('entry-cold'), {});
+  assert.equal(startupStorage.get('noteStartupProgress'), 0, 'cold start resets old progress');
   ability.configureFlutterEngine(engine);
+  assert.equal(startupStorage.get('noteStartupProgress'), 0);
   ability.onNewWant(want('entry-before-ready'), {});
   assert.deepEqual(outbound, []);
   let result = await invoke('qfli_note/documents', 'takePending');
@@ -140,6 +150,21 @@ async function verifyEntryAbilityOffline(documents, picker) {
   assert.deepEqual(onlineActions, []);
   assert.deepEqual(accountActions, []);
 
+  // The actual handler retains progress before any ArkUI splash has mounted.
+  // StorageLink can therefore read the latest value without a timing gap.
+  for (const [input, expected] of [[0.25, 0.25], [-1, 0], [2, 1], [1, 1]]) {
+    result = await invoke('qflistudio/platform', 'startupProgress', { progress: input });
+    assert.equal(result.value, null);
+    assert.equal(startupStorage.get('noteStartupProgress'), expected);
+  }
+  const writesBeforeInvalidProgress = startupWrites.length;
+  for (const progress of [undefined, null, '0.5', {}, [], NaN, Infinity, -Infinity]) {
+    result = await invoke('qflistudio/platform', 'startupProgress', { progress });
+    assert.equal(result.code, 'INVALID_PROGRESS');
+    assert.equal(startupStorage.get('noteStartupProgress'), 1);
+  }
+  assert.equal(startupWrites.length, writesBeforeInvalidProgress, 'invalid progress must not write');
+
   result = await invoke('qflistudio/platform', 'shareText', { title: 'My note', text: '# Local draft' });
   assert.equal(result.value, null);
   assert.equal(shares.length, 1);
@@ -167,6 +192,7 @@ async function verifyEntryAbilityOffline(documents, picker) {
   ability.onNewWant(want('entry-detached'), {});
   assert.equal(outbound.length, 1);
   ability.configureFlutterEngine(engine);
+  assert.equal(startupStorage.get('noteStartupProgress'), 0, 'fresh engine resets completed progress');
   result = await invoke('qfli_note/documents', 'takePending');
   assert.deepEqual(Array.from(result.value, document => document.uri), ['file://docs/entry-detached.md']);
   assert.ok(lifecycle.includes('create') && lifecycle.includes('new-want') &&
@@ -180,6 +206,7 @@ async function verifyEntryAbilityOffline(documents, picker) {
   assert.ok(permissions.includes('ohos.permission.FILE_ACCESS_PERSIST'), 'Local document grants must remain persistable');
   assert.ok(permissions.includes('ohos.permission.READ_PASTEBOARD'), 'Local paste must remain available');
   console.log('PASS actual EntryAbility: OFFLINE_ONLY before URL/account actions; zero router/startAbility/auth calls; local share/picker/URI IO and document readiness/detach retained; no INTERNET permission.');
+  console.log('PASS actual startupProgress: latest value retained before splash mount, finite values clamped, invalid types/nonfinite values rejected without writes, fresh engine progress reset.');
 }
 
 async function main() {

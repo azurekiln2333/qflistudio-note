@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:qfli_studio_core/app.dart';
@@ -14,6 +15,8 @@ import 'document/external_open.dart';
 import 'analysis/note_code_analyzer.dart';
 import 'content/note_content_repository.dart';
 import 'document/note_document.dart';
+import 'ohos_startup.dart';
+import 'workspace/main_markdown_editor.dart';
 import 'workspace/markdown_workspace.dart';
 import 'workspace/note_hub_page.dart';
 
@@ -41,8 +44,8 @@ const StudioProfile noteProfile = StudioProfile(
   // 「功能」页换成 Markdown 工作台（新建 / 打开 / 最近文件 / 系统打开方式）。
   toolsPageBuilder: _notesHub,
   toolsTabBuilder: NoteHubPage.tab,
-  // 项目里的 .md 文件点「编辑与预览」进入同一个工作台，保存交回项目编辑器。
-  documentToolBuilder: MarkdownWorkspace.forRequest,
+  // 主编辑器直接提供 Markdown 工具。
+  inlineDocumentEditorFactory: MainMarkdownEditor.new,
   // 本版运行时是 Markdown 预览；围栏中的其它语言仅用于显示和高亮。
   // README.md 排在默认入口表前面，保证本版一定先命中它。
   entryFileNames: ['README.md', 'src/README.md'],
@@ -60,7 +63,11 @@ void _openExternal(DocumentLocation location) {
 }
 
 void main(List<String> args) async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  final ohosStartup = !kIsWeb && defaultTargetPlatform.name == 'ohos'
+      ? OhosStartup(binding: binding)
+      : null;
+  ohosStartup?.holdFirstFrame();
 
   // 在 runApp 之前定档。
   StudioProfile.current = noteProfile;
@@ -91,15 +98,16 @@ void main(List<String> args) async {
   }
 
   ready.addListener(attachWhenReady);
-  // 首帧提交后再做磁盘/插件初始化，避免与首帧构建争用主 isolate。
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(
-      AppBootstrap.run(
-        store: store,
-        auth: auth,
-        settings: settings,
-        ready: ready,
-      ),
+  // 首轮布局后加载本地数据。
+  // OHOS 原生启动层等待就绪页面。
+  binding.addPostFrameCallback((_) {
+    Future<void> load(ValueChanged<double>? onProgress) => AppBootstrap.run(
+      store: store,
+      auth: auth,
+      settings: settings,
+      ready: ready,
+      onProgress: onProgress,
     );
+    unawaited(ohosStartup == null ? load(null) : ohosStartup.complete(load));
   });
 }

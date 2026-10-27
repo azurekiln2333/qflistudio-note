@@ -12,6 +12,11 @@ Channel `qfli_note/documents`: Dart invokes `takePending`; native returns a list
 
 OHOS exports `attachDocumentChannel`, `detachDocumentChannel`, `queueDocument` and `deliverDocument`. Picker URI read/write uses the existing `qflistudio/platform` channel.
 
+OHOS startup uses `qflistudio/platform.startupProgress` with a finite numeric
+`progress` field. EntryAbility clamps it to0..1 and retains it in
+`AppStorage.noteStartupProgress`. The native `StartupSplash` reads that retained
+value through `StorageLink`, including updates sent before it mounts.
+
 Apple sends `{path: String, name: String}` through the same channel. iOS uses
 `DocumentsPlugin.register(with:)`, `handle(_:result:)` and
 `detachFromEngine(for:)`. macOS uses `DocumentsBridge.shared.attach(controller:)`,
@@ -20,6 +25,16 @@ Apple sends `{path: String, name: String}` through the same channel. iOS uses
 ## 3. Contracts
 
 Channel construction does not imply Dart readiness. Queue cold opens and any new Want/Intent until `takePending` atomically drains the older queue and sets ready. Reset readiness at the platform's supported teardown boundary. Dart holds live events arriving during handshake response and delivers them after older queued native events, exactly once in order.
+
+OHOS displays native startup UI through FlutterPage.splashScreenView.
+Defer its first Flutter frame before runApp.
+Initialize stores through the existing bootstrap progress callback.
+Wait for the ready page's framework layout before releasing the frame.
+Release in a finally block if initialization fails.
+Missing, failed or pending progress-channel replies must not hold startup.
+Do not add fixed delays to simulate progress or native subscription readiness.
+Reset retained progress for a new ability or engine.
+Keep the external-document readiness handshake independent of this transport.
 
 iOS publishes the plugin with `registrar.publish(instance)` so Flutter invokes
 `@objc(detachFromEngineForRegistrar:)` through Swift
