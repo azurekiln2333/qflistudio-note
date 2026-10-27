@@ -19,7 +19,7 @@ This repository depends on the shared `qfli_studio_core` package. The core provi
 - Document statistics: word, line and paragraph counts.
 - Table alignment: cell alignment based on the GFM delimiter row.
 - Diagnostics: checks on unsaved Markdown and source markers. Select a diagnostic in the Problems panel to jump to its location.
-- Output: a log of preview actions with a limit of 100 entries.
+- Output: a log of preview actions. Standalone documents retain up to 100 entries. Project output retains up to 128 Ki UTF-16 code units.
 - HTML export: standalone HTML with inline styles and an option to copy HTML to the clipboard.
 - File association: registration in the system's "Open with" options on Windows and Linux.
 - Apple file types: Markdown declarations for iOS and macOS. System "Open with" acceptance remains unverified.
@@ -29,7 +29,9 @@ This repository depends on the shared `qfli_studio_core` package. The core provi
 
 The app blocks remote images and remote link navigation. HTML export does not depend on remote scripts or styles.
 
-The app can load local images. It can open local Markdown links. The document path determines the base directory for relative resources. A content URI grant may not include the sibling directory, so relative images or links may fail to resolve.
+The app can load local images. It can open local Markdown links.
+The document path determines the base directory for relative resources.
+A content URI grant may not include the sibling directory, so relative images or links may fail to resolve.
 
 Fenced code is displayed and highlighted. The app provides no runtime for fenced languages. Math and Mermaid remain source text.
 
@@ -92,7 +94,13 @@ python tool/verify_note_package.py <hap> --abi arm64-v8a --report <report.json>
 
 Use `--abi x86_64` for an x64 package. The package check proves resource contents and engine ABI only.
 
-The [OHOS audit tools](tool/ohos/) cover builds, signing and evidence collection. The build script requires a source manifest. It binds the Flutter SDK path, Flutter version and engine revision. It does not fully bind Node, JDK or OHPM. Signing requires valid signing material. Device acceptance also requires a connected target. The audit package does not replace verification of the normal app.
+The [OHOS audit tools](tool/ohos/) cover builds, signing and evidence collection.
+The build script requires a source manifest.
+It binds the Flutter SDK path, Flutter version and engine revision.
+It does not fully bind Node, JDK or OHPM.
+Signing requires valid signing material.
+Device acceptance also requires a connected target.
+The audit package does not replace verification of the normal app.
 
 ## Layout
 
@@ -121,6 +129,10 @@ After editing Chinese prose, run the mechanical check first:
 python scripts/ste-lint-zh.py README.md README.zh-TW.md
 ```
 
-Then review each sentence for a single action, active voice and consistent terms. Chinese instruction sentences must stay within 25 characters. Explanations must stay within 40 characters. Preserve confidence expressed by modal terms such as “可能” and “也许”. The checker has limited coverage of Traditional Chinese word forms.
+Then review each sentence for a single action, active voice and consistent terms.
+Chinese instruction sentences must stay within 25 characters.
+Explanations must stay within 40 characters.
+Preserve confidence expressed by modal terms such as “可能” and “也许”.
+The checker has limited coverage of Traditional Chinese word forms.
 
 The repository provides no project-level `LICENSE` file. Content JSON records declare `CC-BY-4.0`. The content license does not establish a project license.
