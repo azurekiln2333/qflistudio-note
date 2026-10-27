@@ -196,3 +196,43 @@ Checkpoint recorded. Overall task remains **in_progress**.
 ### Next Steps
 
 - Keep target/provider and all-product acceptance gates open; do not replay grant663.
+
+
+## Session 5: Main Markdown editor and native OHOS startup
+<!-- trellis-session: v=2 fp=b1b409563d30853a -->
+
+**Date**: 2026-10-27
+**Task**: Main Markdown editor and native OHOS startup
+**Branch**: `main`
+
+### Summary
+
+Integrated Markdown tools into the shared main editor and connected real bootstrap progress to the native OHOS splash. Preserved unrelated workspace drafts and paused remote pushes.
+
+### Main Changes
+
+- Main editor shares one buffer, save path, focus and undo history. Preview, outline, More actions and formatting controls are integrated.
+- Shared-core commit 95033e1 contains the reviewed inline document API and main editor integration.
+- Three READMEs now distinguish standalone and project output limits.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `7d6b30d` | feat(note): integrate Markdown tools and native OHOS startup |
+| `6193fa9` | docs(note): clarify standalone and project output limits |
+
+### Testing
+
+- [OK] Note: dart analyze lib test tool clean; 433 Flutter tests passed in 1:09 (session 92200, terminal exit 0).
+- [OK] Content inventory: 220 examples, 22 lessons and 4 tutorials passed. Native bridge harness and six startup tests passed.
+- [OK] Core: initial suite 991 passed and 2 skipped; final IME/focus delta analysis and 21 targeted regressions passed.
+- [OK] Controlled-language lint: all three READMEs reported zero findings.
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- Keep the broader offline-note-completeness task in progress. OHOS ArkUI compilation and device acceptance remain unverified. No packaging, HDC, installation or device launch in this source change.
