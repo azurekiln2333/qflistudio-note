@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:qfli_note/markdown/md_export.dart';
 import 'package:qfli_note/markdown/md_preview.dart';
 import 'package:qfli_note/markdown/md_resource_policy.dart';
+import 'package:qfli_note/workspace/cheat_sheet.dart';
 
 /// 1x1 透明 PNG，用来做「本地图片真的能加载」的正向用例。
 final List<int> _pngBytes = base64Decode(
@@ -481,6 +482,33 @@ void main() {
       final providers = await _pumpPreview(tester, '![内联]($_pngDataUri)');
       expect(providers, hasLength(1));
       expect(providers.single, isA<MemoryImage>());
+    });
+
+    testWidgets('内置语法速查图片离线解码', (tester) async {
+      final providers = await _pumpPreview(tester, markdownCheatSheet);
+      expect(providers, hasLength(1));
+      final image = providers.single;
+      expect(image, isA<MemoryImage>());
+      expect(find.textContaining('已阻止远程资源'), findsNothing);
+
+      final info = await tester.runAsync(() async {
+        final decoded = Completer<ImageInfo>();
+        final stream = image.resolve(ImageConfiguration.empty);
+        final listener = ImageStreamListener(
+          (info, _) => decoded.complete(info),
+          onError: (Object error, StackTrace? trace) =>
+              decoded.completeError(error, trace),
+        );
+        stream.addListener(listener);
+        try {
+          return await decoded.future.timeout(const Duration(seconds: 5));
+        } finally {
+          stream.removeListener(listener);
+        }
+      });
+      expect(info!.image.width, 1);
+      expect(info.image.height, 1);
+      info.dispose();
     });
 
     testWidgets('远程/协议相对/自定义 scheme 图片不构造网络 provider', (tester) async {

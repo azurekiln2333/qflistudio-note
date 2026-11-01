@@ -35,6 +35,29 @@ void main() {
     expect(parsed.single.path, p.normalize(file.path));
   });
 
+  test('命令行参数：远程主机与 UNC 一律不收，不做探测', () {
+    final remote = <String>[
+      'file://server/share/a.md',
+      'file:////server/share/a.md',
+      'file://%5C%5Cserver/share/a.md',
+      '//server/share/a.md',
+      r'\\server\share\a.md',
+      'http://server/a.md',
+    ];
+    for (final arg in remote) {
+      expect(ExternalOpenService.parseArguments([arg]), isEmpty, reason: arg);
+    }
+  });
+
+  test('命令行参数：文档提供方 URI 不当成本机文件', () {
+    expect(
+      ExternalOpenService.parseArguments([
+        'file://docs/storage/Users/currentUser/Documents/a.md',
+      ]),
+      isEmpty,
+    );
+  });
+
   test('原生层上报的三种形态', () {
     final uri = DocumentLocation.fromPlatform({'uri': 'content://x/%E7%AC%94%E8%AE%B0.md'})!;
     expect(uri.isUri, isTrue);

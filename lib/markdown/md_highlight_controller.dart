@@ -85,7 +85,9 @@ class MarkdownHighlightController extends TextEditingController {
   static final RegExp _fence = RegExp(r'^(\s{0,3})(`{3,}|~{3,})(.*)$');
   static final RegExp _heading = RegExp(r'^(\s{0,3}#{1,6})(\s.*|$)');
   static final RegExp _rule = RegExp(r'^\s{0,3}([-*_])(\s*\1){2,}\s*$');
-  static final RegExp _quote = RegExp(r'^(\s*(?:>\s?)+)');
+  // 引用标记只允许 0 到 3 个前导空格（`blockquotePattern`）。
+  // 该上限相对列表项正文缩进计算。四列处的 `>` 是缩进代码。
+  static final RegExp _quote = RegExp(r'^((?: {0,3}>[ \t]?)+)');
   static final RegExp _list = RegExp(r'^(\s*(?:[-+*]|\d{1,9}[.)]))(\s+)(\[[ xX]\](?=\s))?');
   static final RegExp _inline = RegExp(
     r'(?<code>(`+)[^`\n]+?\2)'
@@ -109,12 +111,17 @@ class MarkdownHighlightController extends TextEditingController {
     String? fence;
     var inFrontMatter = text.startsWith('---\n') || text.startsWith('---\r\n');
     var lineNo = 0;
+    // 缩进代码不能打断段落。列表项按缩进分层保留。
+    final listStack = <int>[];
+    var inIndentedCode = false;
+    var paragraphOpen = false;
     for (final raw in text.split('\n')) {
       final line = raw;
       final start = offset;
       final end = offset + line.length;
       offset = end + 1;
       if (inFrontMatter) {
+        paragraphOpen = false;
         out.add(_Segment(start, end, MdToken.frontMatter));
         if (lineNo > 0 && (line.trim() == '---' || line.trim() == '...')) {
           inFrontMatter = false;
@@ -125,6 +132,7 @@ class MarkdownHighlightController extends TextEditingController {
       lineNo++;
       final fenceMatch = _fence.firstMatch(line);
       if (fence != null) {
+        paragraphOpen = false;
         if (fenceMatch != null &&
             fenceMatch.group(2)![0] == fence[0] &&
             fenceMatch.group(2)!.length >= fence.length &&
@@ -138,41 +146,170 @@ class MarkdownHighlightController extends TextEditingController {
       }
       if (fenceMatch != null) {
         fence = fenceMatch.group(2);
+        inIndentedCode = false;
+        paragraphOpen = false;
         out.add(_Segment(start, end, MdToken.fence));
         continue;
       }
-      _scanLine(line, start, out);
+      final leadIndent = _indentWidth(line);
+      if (inIndentedCode) {
+        if (line.trim().isEmpty ||
+            _continuesIndentedCode(leadIndent, listStack)) {
+          out.add(_Segment(start, end, MdToken.codeBlock));
+          continue;
+        }
+        inIndentedCode = false;
+      }
+      if (line.trim().isEmpty) {
+        paragraphOpen = false;
+        continue;
+      }
+      // 先收掉本行缩进已结束的列表项。
+      // 保留仍是外层的列表上下文。
+      while (listStack.isNotEmpty && leadIndent < listStack.last) {
+        listStack.removeLast();
+      }
+      // 引用标记相对列表项正文缩进判定。上限仍是 0 到 3 列。
+      final container = listStack.isEmpty ? 0 : listStack.last;
+      final quoteAt = _sourceAt(line, container);
+      if (_quote.firstMatch(_quoteProbe(line, quoteAt)) != null) {
+        paragraphOpen = _scanLine(line, start, out, quoteAt: quoteAt);
+        continue;
+      }
+      // 段落未结束时，缩进四列的行是续行：既不是代码，也不是列表项。
+      final continuation = paragraphOpen && leadIndent - container >= 4;
+      // 顶层缩进代码可能形如列表项，必须先于列表登记判定。
+      if (_startsIndentedCode(leadIndent, paragraphOpen, listStack)) {
+        inIndentedCode = true;
+        paragraphOpen = false;
+        out.add(_Segment(start, end, MdToken.codeBlock));
+        continue;
+      }
+      if (!continuation) {
+        final list = _list.firstMatch(line);
+        if (list != null) {
+          final content = _listContentIndent(list);
+          while (listStack.isNotEmpty && listStack.last >= content) {
+            listStack.removeLast();
+          }
+          listStack.add(content);
+        }
+      }
+      paragraphOpen = _scanLine(line, start, out, allowList: !continuation);
     }
     _cachedText = text;
     _cached = out;
     return out;
   }
 
-  void _scanLine(String line, int base, List<_Segment> out) {
-    if (line.isEmpty) return;
+  /// 当前行的缩进宽度，制表符推进到下一个四列制表位。
+  static int _indentWidth(String line) {
+    var width = 0;
+    for (final unit in line.codeUnits) {
+      if (unit == 0x20) {
+        width += 1;
+      } else if (unit == 0x09) {
+        width += 4 - (width % 4);
+      } else {
+        break;
+      }
+    }
+    return width;
+  }
+
+  /// 把视觉列换算到源串位置。
+  ///
+  /// 返回源串下标与补齐的空格数。一列不等于一格源串，制表符是四列宽。
+  /// 容器列落在制表符内时，制表符余下的列数补成空格。
+  static ({int index, int pad}) _sourceAt(String line, int column) {
+    var width = 0;
+    var index = 0;
+    final units = line.codeUnits;
+    while (index < units.length && width < column) {
+      final unit = units[index];
+      if (unit == 0x20) {
+        width += 1;
+      } else if (unit == 0x09) {
+        final next = width + 4 - (width % 4);
+        if (next > column) return (index: index + 1, pad: next - column);
+        width = next;
+      } else {
+        break;
+      }
+      index++;
+    }
+    return (index: index, pad: 0);
+  }
+
+  /// 引用标记的探测串。容器列之后补上虚拟空格。
+  static String _quoteProbe(String line, ({int index, int pad}) at) {
+    final tail = line.substring(at.index);
+    if (at.pad == 0) return tail;
+    return '${List.filled(at.pad, ' ').join()}$tail';
+  }
+
+  /// 列表标记后的正文缩进列。
+  ///
+  /// 标记后超过四个空格时，正文缩进只算标记与一个空格。
+  static int _listContentIndent(Match list) {
+    final marker = list.group(1)!.length;
+    final spaces = list.group(2)!.length;
+    return spaces - 1 >= 4 ? marker + 1 : marker + spaces;
+  }
+
+  /// 缩进行能否开始代码块：段落未结束就不能打断，且不落在列表项正文缩进内。
+  static bool _startsIndentedCode(
+    int indent,
+    bool paragraphOpen,
+    List<int> listStack,
+  ) {
+    if (indent < 4 || paragraphOpen) return false;
+    return _continuesIndentedCode(indent, listStack);
+  }
+
+  /// 缩进行能否留在代码块里：缩进足够深，且不落回列表项正文缩进。
+  static bool _continuesIndentedCode(int indent, List<int> listStack) {
+    if (indent < 4) return false;
+    if (listStack.isNotEmpty && indent < listStack.last + 4) return false;
+    return true;
+  }
+
+  /// 扫描一行行内语法。返回该行之后段落是否仍未结束。
+  ///
+  /// [allowList] 为 false 时不当列表项：段落续行里的缩进列表符号只是文字。
+  /// [quoteAt] 是引用标记的源串起点与补齐空格。
+  bool _scanLine(
+    String line,
+    int base,
+    List<_Segment> out, {
+    bool allowList = true,
+    ({int index, int pad}) quoteAt = (index: 0, pad: 0),
+  }) {
+    if (line.isEmpty) return false;
     final heading = _heading.firstMatch(line);
     if (heading != null) {
       out.add(_Segment(base, base + heading.group(1)!.length, MdToken.headingMarker));
       out.add(_Segment(base + heading.group(1)!.length, base + line.length, MdToken.heading));
-      return;
+      return false;
     }
     if (_rule.hasMatch(line)) {
       out.add(_Segment(base, base + line.length, MdToken.rule));
-      return;
+      return false;
     }
     var cursor = 0;
-    final quote = _quote.firstMatch(line);
+    final quote = _quote.firstMatch(_quoteProbe(line, quoteAt));
     if (quote != null) {
-      out.add(_Segment(base, base + quote.end, MdToken.quote));
-      cursor = quote.end;
+      final span = quote.end - quoteAt.pad;
+      cursor = quoteAt.index + span;
+      out.add(_Segment(base + quoteAt.index, base + cursor, MdToken.quote));
     }
     final rest = line.substring(cursor);
     final nestedHeading = quote != null ? _heading.firstMatch(rest) : null;
     if (nestedHeading != null) {
       out.add(_Segment(base + cursor, base + line.length, MdToken.heading));
-      return;
+      return false;
     }
-    final list = _list.firstMatch(rest);
+    final list = allowList ? _list.firstMatch(rest) : null;
     var done = false;
     if (list != null) {
       out.add(_Segment(base + cursor, base + cursor + list.group(1)!.length, MdToken.listMarker));
@@ -182,12 +319,10 @@ class MarkdownHighlightController extends TextEditingController {
         done = list.group(3)!.toLowerCase() == '[x]';
       }
       cursor += list.end;
-    } else if (quote == null && RegExp(r'^( {4}|\t)').hasMatch(line)) {
-      out.add(_Segment(base, base + line.length, MdToken.codeBlock));
-      return;
     }
     final isTable = line.contains('|') && RegExp(r'^\s*\|').hasMatch(line);
     _scanInline(line, cursor, base, out, done: done, table: isTable);
+    return true;
   }
 
   void _scanInline(

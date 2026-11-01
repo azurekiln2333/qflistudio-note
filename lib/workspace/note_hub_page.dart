@@ -94,10 +94,19 @@ class _NoteHubPageState extends State<NoteHubPage> {
 
   Future<void> _openRecent(RecentDocument recent) async {
     final location = recent.location;
-    if (location.isPath && !File(location.path!).existsSync()) {
-      _snack('文件已不存在，已从列表移除');
-      await store.remove(location);
-      return;
+    if (location.isPath) {
+      final path = location.path!;
+      // 探测网络共享会真的发起连接，所以先判本机路径。
+      if (!NoteDocumentIO.isLocalFilePath(path)) {
+        _snack('已移除网络位置的条目');
+        await store.remove(location);
+        return;
+      }
+      if (!File(path).existsSync()) {
+        _snack('文件已不存在，已从列表移除');
+        await store.remove(location);
+        return;
+      }
     }
     _open(MarkdownWorkspace(location: location, store: store));
   }

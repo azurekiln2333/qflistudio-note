@@ -88,9 +88,10 @@ class DocumentLocation {
     final uri = raw['uri'] as String?;
     // file:// 在桌面端直接转成路径，这样相对图片也能解析。
     if ((path == null || path.isEmpty) && uri != null && uri.startsWith('file://') && AppPaths.isDesktop) {
-      try {
-        return DocumentLocation.path(Uri.parse(uri).toFilePath(), name: raw['name'] as String?);
-      } catch (_) {}
+      // 远程主机的 file:// 不转成路径，避免后续变成 UNC 访问。
+      final local = NoteDocumentIO.fileUriToLocalPath(uri);
+      if (local == null) return null;
+      return DocumentLocation.path(local, name: raw['name'] as String?);
     }
     return fromJson(raw);
   }
@@ -139,9 +140,53 @@ abstract final class NoteDocumentIO {
     return MarkdownResourcePolicy.classify(value) == MarkdownResourceKind.localFile;
   }
 
+  /// URI 是否允许交给原生文档通道。
+  ///
+  /// 只放行本机 `file:` URI、Android `content://` 与鸿蒙 `file://docs/…`。
+  static bool isAllowedDocumentUri(String uri) {
+    final value = uri.trim();
+    if (value.isEmpty || !_hasUriScheme(value)) return false;
+    if (fileUriToLocalPath(value) != null) return true;
+    if (_startsWith(value, 'content://')) return true;
+    return _isDocumentProvider(value);
+  }
+
+  /// 把本机 `file:` URI 转成路径。远程主机、UNC 与提供方 URI 返回 null。
+  static String? fileUriToLocalPath(String uri) {
+    final value = uri.trim();
+    if (!_probe(value).startsWith('file:')) return null;
+    // 这里先判掉远程主机、UNC 与 `file:////host`。
+    if (MarkdownResourcePolicy.classify(value) != MarkdownResourceKind.localFile) {
+      return null;
+    }
+    try {
+      final parsed = Uri.parse(value);
+      if (parsed.scheme.toLowerCase() != 'file') return null;
+      // 提供方主机只能经原生通道读写，不能当桌面路径。
+      if (parsed.host.isNotEmpty && parsed.host.toLowerCase() != 'localhost') {
+        return null;
+      }
+      // Windows 会把回环主机拼进路径，得到 UNC 形式。
+      // 先按中央策略去掉 host。
+      // 再转路径。非回环主机已在上面拒绝。
+      final normalized = parsed.host.isEmpty ? parsed : parsed.replace(host: '');
+      return normalized.toFilePath();
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// 解码一次。归一化后供前缀判定使用。
   static String _probe(String value) =>
       DocumentLocation._tryDecode(value).replaceAll(r'\', '/').toLowerCase();
+
+  static bool _startsWith(String value, String prefix) => _probe(value).startsWith(prefix);
+
+  /// 鸿蒙「文件」给的是 `file://docs/…`。主机名是本机提供方。
+  static bool _isDocumentProvider(String value) {
+    final probe = _probe(value);
+    return probe == 'file://docs' || probe.startsWith('file://docs/');
+  }
 
   /// 值是否带 URI scheme。Windows 盘符是单字母，不算。
   static bool _hasUriScheme(String value) {
@@ -159,7 +204,12 @@ abstract final class NoteDocumentIO {
     }
     final Uint8List bytes;
     if (location.isPath) {
-      bytes = await File(location.path!).readAsBytes();
+      final path = location.path!;
+      // 远程主机、UNC 与 URI 形式在探测前就拒绝。
+      if (!isLocalFilePath(path)) {
+        throw FileSystemException('拒绝访问网络位置的文件', path);
+      }
+      bytes = await File(path).readAsBytes();
     } else {
       bytes = await _readUri(location.uri!);
     }
@@ -168,8 +218,19 @@ abstract final class NoteDocumentIO {
   }
 
   static Future<Uint8List> _readUri(String uri) async {
-    if (uri.startsWith('file://') && AppPaths.isDesktop) {
-      return File(Uri.parse(uri).toFilePath()).readAsBytes();
+    // 桌面端先试本机 file URI。
+    // 命中就走文件系统。不进通道。
+    if (AppPaths.isDesktop && _probe(uri).startsWith('file:')) {
+      final path = fileUriToLocalPath(uri);
+      // 转不出本机路径说明是远程主机或 UNC，在这里就拒绝。
+      if (path == null) {
+        throw FileSystemException('拒绝访问网络位置的文件', uri);
+      }
+      return File(path).readAsBytes();
+    }
+    // 非桌面同样先判定。远程主机、UNC 与其它网络 scheme 不进通道。
+    if (!isAllowedDocumentUri(uri)) {
+      throw FileSystemException('拒绝访问网络位置的文件', uri);
     }
     final raw = await _channel.invokeMethod<Object?>('readUri', {'uri': uri});
     if (raw is Uint8List) return raw;
@@ -182,7 +243,12 @@ abstract final class NoteDocumentIO {
     final codec = encoding == 'UTF-8' ? null : TextCodec.byName(encoding);
     final bytes = Uint8List.fromList(codec == null ? utf8.encode(text) : codec.encode(text));
     if (location.isPath) {
-      final file = File(location.path!);
+      final path = location.path!;
+      // 写入前判定，避免对 UNC 共享建目录或建文件。
+      if (!isLocalFilePath(path)) {
+        throw FileSystemException('拒绝写入网络位置的文件', path);
+      }
+      final file = File(path);
       await file.parent.create(recursive: true);
       // 先写临时文件再改名，写到一半断电也不会把原文件截断。
       final temp = File('${file.path}.qfli-tmp');
@@ -196,7 +262,12 @@ abstract final class NoteDocumentIO {
       return;
     }
     if (location.isUri) {
-      await _channel.invokeMethod<void>('writeUri', {'uri': location.uri, 'bytes': bytes});
+      final uri = location.uri!;
+      // 通道之前判定：远程主机与其它网络 scheme 不写。
+      if (!isAllowedDocumentUri(uri)) {
+        throw FileSystemException('拒绝写入网络位置的文件', uri);
+      }
+      await _channel.invokeMethod<void>('writeUri', {'uri': uri, 'bytes': bytes});
       return;
     }
     throw const FileSystemException('分享的文本没有对应文件，请先另存为');
@@ -267,9 +338,18 @@ abstract final class NoteDocumentIO {
     final target = await pickSave(suggestedName, initialDirectory: initialDirectory);
     if (target == null) return null;
     if (target.isPath) {
-      await File(target.path!).writeAsBytes(bytes, flush: true);
+      final path = target.path!;
+      if (!isLocalFilePath(path)) {
+        throw FileSystemException('拒绝写入网络位置的文件', path);
+      }
+      await File(path).writeAsBytes(bytes, flush: true);
     } else {
-      await _channel.invokeMethod<void>('writeUri', {'uri': target.uri, 'bytes': Uint8List.fromList(bytes)});
+      final uri = target.uri;
+      // 通道之前判定：远程主机与其它网络 scheme 不写。
+      if (uri == null || !isAllowedDocumentUri(uri)) {
+        throw FileSystemException('拒绝写入网络位置的文件', target.key);
+      }
+      await _channel.invokeMethod<void>('writeUri', {'uri': uri, 'bytes': Uint8List.fromList(bytes)});
     }
     return target;
   }

@@ -90,6 +90,73 @@ void main() {
       const source = '[a](#任意)\n';
       expect(byCode(source, MarkdownDiagnostic.brokenAnchorCode), hasLength(1));
     });
+
+    test('合法链接标题（双引号 / 单引号 / 圆括号）不再误报', () {
+      const source = '# X\n\n'
+          '[a](#x "标题") [b](#x \'标题\') [c](#x (标题))\n';
+      expect(byCode(source, MarkdownDiagnostic.brokenAnchorCode), isEmpty);
+    });
+
+    test('尖括号目标加标题同样合法，缺失时区间只覆盖锚点', () {
+      const ok = '# X\n\n[a](<#x> "标题")\n';
+      expect(byCode(ok, MarkdownDiagnostic.brokenAnchorCode), isEmpty);
+      const missing = '# X\n\n[a](<#缺失> "标题")\n';
+      final finding = byCode(missing, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(missing, finding), '#缺失');
+    });
+
+    test('缺失锚点：波浪线只落到目标上，不含标题与尖括号', () {
+      const source = '# X\n\n'
+          '[a](#缺失 "标题") [b](#也缺失 (标题)) [c](<#还缺失>)\n';
+      final findings = byCode(source, MarkdownDiagnostic.brokenAnchorCode);
+      expect(findings.map((f) => slice(source, f)), ['#缺失', '#也缺失', '#还缺失']);
+    });
+
+    test('标题必须跟在空白之后，否则这段括号不构成链接', () {
+      // 目标后面直接跟字符：按解析器规则不是链接，不报。
+      expect(byCode('# X\n\n[a](#x y)\n', MarkdownDiagnostic.brokenAnchorCode), isEmpty);
+      expect(byCode('# X\n\n[a](<#x>"t")\n', MarkdownDiagnostic.brokenAnchorCode), isEmpty);
+    });
+
+    test('标题必须完整闭合，否则整段不算链接', () {
+      // 标题没闭合、标题后还有多余内容，都不构成链接，不报。
+      expect(
+        byCode('# X\n\n[a](#missing "未闭合)\n', MarkdownDiagnostic.brokenAnchorCode),
+        isEmpty,
+      );
+      expect(
+        byCode('# X\n\n[a](#missing "标题" 多余)\n', MarkdownDiagnostic.brokenAnchorCode),
+        isEmpty,
+      );
+    });
+
+    test('标题完整时仍然报告，区间只到目标', () {
+      for (final source in [
+        '# X\n\n[a](#missing "标题")\n',
+        '# X\n\n[a](#missing (标题))\n',
+        '# X\n\n[a](#missing "a\\"b")\n',
+      ]) {
+        final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+        expect(slice(source, finding), '#missing');
+        expect(finding.line, 3);
+      }
+    });
+
+    test('引用式定义里的标题不参与比对，区间仍然精确', () {
+      const source = '# X\n\n[y][def]\n\n[def]: #缺失 "标题"\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(source, finding), '#缺失');
+      expect(byCode('# X\n\n[def]: <#x>\n', MarkdownDiagnostic.brokenAnchorCode), isEmpty);
+    });
+
+    test('CRLF 与 emoji 下，带标题链接的偏移与行列仍然精确', () {
+      const source = '😀 # X\r\n\r\n[a](#缺失 "标题") 尾\r\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(source, finding), '#缺失');
+      expect(source.substring(finding.start, finding.end).contains('\r'), isFalse);
+      expect(finding.line, 3);
+      expect(finding.column, 5);
+    });
   });
 
   group('引用未定义', () {
@@ -151,6 +218,167 @@ void main() {
       const source = '- 项目\n\n      [a](#不存在)\n';
       // 6 空格缩进在列表里可能是代码，这里选择少报而不是误报。
       expect(MarkdownDiagnostics.analyze(source), isEmpty);
+    });
+
+    test('真实 HTML 块（type 6 块级标签）里的链接与引用不检查', () {
+      const source = '<div>\n[a](#missing) [p][missing]\n</div>\n\n'
+          '<table>\n<tr><td>[b](#missing) [q][missing]</td></tr>\n</table>\n';
+      expect(MarkdownDiagnostics.analyze(source), isEmpty);
+    });
+
+    test('引用内的 HTML 只遮罩块内文本', () {
+      for (final tag in ['pre', 'code', 'script', 'style', 'textarea', 'div']) {
+        final source = '> [a](#before)\n>\n'
+            '> <$tag>\n> [b](#hidden) [p][hidden]\n> </$tag>\n>\n'
+            '> [c](#after) [q][after]\n';
+        final findings = MarkdownDiagnostics.analyze(source);
+        expect(
+          findings.map((f) => '${f.code}:${slice(source, f)}'),
+          ['broken-anchor:#before', 'broken-anchor:#after', 'undefined-reference:after'],
+          reason: tag,
+        );
+      }
+    });
+
+    test('列表内的 HTML 保留块前后的诊断', () {
+      for (final marker in ['-', '1.', '- [x]']) {
+        for (final tag in ['pre', 'div']) {
+          final indent = marker.startsWith('1') ? '   ' : '  ';
+          final source = '$marker [a](#before)\n\n'
+              '$indent<$tag>\n$indent[b](#hidden) [p][hidden]\n$indent</$tag>\n\n'
+              '$indent[c](#after) [q][after]\n';
+          final findings = MarkdownDiagnostics.analyze(source);
+          expect(
+            findings.map((f) => '${f.code}:${slice(source, f)}'),
+            ['broken-anchor:#before', 'broken-anchor:#after', 'undefined-reference:after'],
+            reason: '$marker $tag',
+          );
+        }
+      }
+    });
+
+    test('列表和引用嵌套时仍映射到原行', () {
+      const source = '1. > - [a](#before)\n   >\n'
+          '   >   <div>\n   >   [b](#hidden) [p][hidden]\n   >   </div>\n   >\n'
+          '   >   [c](#after)\n';
+      final findings = byCode(source, MarkdownDiagnostic.brokenAnchorCode);
+      expect(findings.map((f) => slice(source, f)), ['#before', '#after']);
+      expect(findings.map((f) => f.line), [1, 7]);
+      expect(byCode(source, MarkdownDiagnostic.undefinedReferenceCode), isEmpty);
+    });
+
+    test('空列表项和代码项不抢占后续 HTML 的来源', () {
+      const source = '-\n- [ ] \n-     <pre>\n\n'
+          '- <pre>\n  [a](#hidden) [p][hidden]\n  </pre>\n\n'
+          '  [b](#after)\n';
+      final findings = MarkdownDiagnostics.analyze(source);
+      expect(findings.map((f) => '${f.code}:${slice(source, f)}'), ['broken-anchor:#after']);
+      expect(findings.single.line, 9);
+    });
+
+    test('提示块内的 HTML 不遮罩后续列表项', () {
+      const source = '- > [!NOTE]\n  > [a](#before)\n  >\n'
+          '  > <pre> [a](#missing)\n  > </pre>\n  >\n  > [b](#after)\n\n'
+          '- 正文 <pre> [a](#missing)\n  </pre>\n';
+      final findings = byCode(source, MarkdownDiagnostic.brokenAnchorCode);
+      expect(findings.map((f) => slice(source, f)), ['#before', '#after', '#missing']);
+      expect(findings.map((f) => f.line), [2, 7, 9]);
+      expect(findings.last.start, source.lastIndexOf('#missing'));
+    });
+
+    test('脚注内的 HTML 保留块前后的诊断', () {
+      const source = '[^note]: [a](#before)\n    <pre> [b](#missing)\n'
+          '续行 [c](#missing)\n    </pre>\n[d](#after)\n\n'
+          '正文 <pre> [e](#missing)\n';
+      final findings = byCode(source, MarkdownDiagnostic.brokenAnchorCode);
+      expect(findings.map((f) => slice(source, f)), ['#before', '#after', '#missing']);
+      expect(findings.map((f) => f.line), [1, 5, 7]);
+      expect(findings.last.start, source.lastIndexOf('#missing'));
+    });
+
+    test('列表中的脚注只遮罩原行的 HTML', () {
+      const source = '- [^note]: <pre> [a](#missing)\n  续行 [b](#missing)\n      </pre>\n\n'
+          '- 正文 <pre> [c](#missing)\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(finding.start, source.lastIndexOf('#missing'));
+      expect(finding.line, 5);
+    });
+
+    test('未缩进的方括号行结束脚注块', () {
+      const source = '[^note]: <pre> [a](#hidden)\n'
+          '[b](#outside)\n    </pre>\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(source, finding), '#outside');
+      expect(finding.line, 2);
+    });
+
+    test('嵌套 HTML 后的 CRLF 和 emoji 区间保持原样', () {
+      const source = '> <pre>\r\n> [a](#hidden)\r\n> </pre>\r\n>\r\n'
+          '> 😀 [b](#missing "标题")\r\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(source, finding), '#missing');
+      expect(finding.start, source.indexOf('#missing'));
+      expect(finding.end, source.indexOf('#missing') + '#missing'.length);
+      expect(finding.line, 5);
+      expect(finding.column, 10);
+    });
+
+    test('HTML 注释、处理指令、CDATA、DOCTYPE 按真实结束条件收尾', () {
+      const source = '<!--\n[a](#missing)\n-->\n\n'
+          '<?php\n[b](#missing)\n?>\n\n'
+          '<![CDATA[\n[c](#missing)\n]]>\n';
+      expect(MarkdownDiagnostics.analyze(source), isEmpty);
+    });
+
+    test('单行 HTML 声明只遮罩自己那一行', () {
+      const source = '<!DOCTYPE html>\n[a](#missing)\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(source, finding), '#missing');
+      expect(finding.line, 2);
+    });
+
+    test('HTML 块结束后，块外的普通 Markdown 照常报告', () {
+      const source = '<pre>\n[c](#x)\n</pre>\n\n# A\n\n[b](#missing) [p][missing]\n';
+      final findings = MarkdownDiagnostics.analyze(source);
+      expect(
+        findings.map((f) => '${f.code}:${slice(source, f)}'),
+        ['broken-anchor:#missing', 'undefined-reference:missing'],
+      );
+    });
+
+    test('围栏代码里的 <pre> 不会遮蔽后面真正的链接', () {
+      const source = '```\n<pre>\n```\n[a](#missing)\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(source, finding), '#missing');
+    });
+
+    test('围栏代码里的 <div> 不会遮蔽后面真正的引用', () {
+      const source = '```\n<div>\n```\n[p][missing]\n';
+      final finding =
+          byCode(source, MarkdownDiagnostic.undefinedReferenceCode).single;
+      expect(slice(source, finding), 'missing');
+    });
+
+    test('引用代码中的同名标签不遮罩后续 Markdown', () {
+      const source = '> ```\n> <pre>\n> ```\n> [a](#before)\n>\n'
+          '> <pre>\n> [b](#hidden)\n> </pre>\n> [c](#after)\n';
+      final findings = byCode(source, MarkdownDiagnostic.brokenAnchorCode);
+      expect(findings.map((f) => slice(source, f)), ['#before', '#after']);
+    });
+
+    test('缩进代码中的标签不遮罩后续引用', () {
+      const source = '    <div>\n\n> [a](#missing) [p][missing]\n';
+      final findings = MarkdownDiagnostics.analyze(source);
+      expect(
+        findings.map((f) => '${f.code}:${slice(source, f)}'),
+        ['broken-anchor:#missing', 'undefined-reference:missing'],
+      );
+    });
+
+    test('行内 HTML 不算块，同一行里的链接照常检查', () {
+      const source = '# X\n\n文字 <span>标签</span> [a](#missing)\n';
+      final finding = byCode(source, MarkdownDiagnostic.brokenAnchorCode).single;
+      expect(slice(source, finding), '#missing');
     });
   });
 

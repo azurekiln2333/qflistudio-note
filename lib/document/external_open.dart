@@ -29,14 +29,9 @@ class ExternalOpenService {
     final result = <DocumentLocation>[];
     for (final arg in args) {
       if (arg.isEmpty || arg.startsWith('--')) continue;
-      var path = arg;
-      if (path.startsWith('file://')) {
-        try {
-          path = Uri.parse(path).toFilePath();
-        } catch (_) {
-          continue;
-        }
-      }
+      // 本机 file URI 转成路径。远程主机、UNC 与提供方地址都不当命令行文档。
+      final path = NoteDocumentIO.fileUriToLocalPath(arg) ?? arg;
+      if (!NoteDocumentIO.isLocalFilePath(path)) continue;
       try {
         if (File(path).existsSync()) result.add(DocumentLocation.path(p.normalize(p.absolute(path))));
       } catch (_) {}
