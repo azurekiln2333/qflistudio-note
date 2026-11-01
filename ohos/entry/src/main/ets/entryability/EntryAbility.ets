@@ -8,7 +8,7 @@ import {
 } from '@ohos/flutter_ohos';
 import { systemShare } from '@kit.ShareKit';
 import { AbilityConstant, common, Want, ConfigurationConstant } from '@kit.AbilityKit';
-import { window } from '@kit.ArkUI';
+import { window, router } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { GeneratedPluginRegistrant } from '../plugins/GeneratedPluginRegistrant';
 import { handlePickerCall, isPickerMethod } from './PickerBridge';
@@ -72,7 +72,8 @@ export default class EntryAbility extends FlutterAbility {
     );
     platformChannel.setMethodCallHandler({
       onMethodCall(call: MethodCall, result: MethodResult): void {
-        // 在读取参数或执行系统跳转前关闭共享内核保留的在线入口。
+        // 在读取参数或路由/系统跳转前关闭共享内核保留的在线入口。
+        // 后面的协议路由草稿保留，离线产品不会进入该分支。
         if (call.method === 'openAgreement' || call.method === 'openUrl') {
           result.error(OFFLINE_ONLY_CODE, OFFLINE_ONLY_MESSAGE, null);
           return;
@@ -89,6 +90,16 @@ export default class EntryAbility extends FlutterAbility {
             'noteStartupProgress', Math.max(0, Math.min(1, progress)),
           );
           result.success(null);
+        } else if (call.method === 'openAgreement') {
+          const url = call.argument('url') as string;
+          const title = call.argument('title') as string;
+          if (typeof url !== 'string' || !url.startsWith('https://')) {
+            result.error('INVALID_URL', '协议地址无效', null);
+            return;
+          }
+          router.pushUrl({ url: 'pages/AgreementReader', params: { url, title } })
+            .then(() => result.success(null))
+            .catch((err: BusinessError) => result.error('AGREEMENT_OPEN_FAILED', `${err.code}: ${err.message}`, null));
         } else if (call.method === 'openUrl') {
           const url = call.argument('url') as string;
           const want: Want = {
