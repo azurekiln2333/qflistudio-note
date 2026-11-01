@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "AzureKiln" "\0"
-            VALUE "FileDescription", "qfli_c" "\0"
+            VALUE "FileDescription", "QFLINote" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "qfli_c" "\0"
+            VALUE "InternalName", "qfli_note" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 AzureKiln. All rights reserved." "\0"
-            VALUE "OriginalFilename", "qfli_c.exe" "\0"
-            VALUE "ProductName", "qfli_c" "\0"
+            VALUE "OriginalFilename", "qfli_note.exe" "\0"
+            VALUE "ProductName", "QFLINote" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
