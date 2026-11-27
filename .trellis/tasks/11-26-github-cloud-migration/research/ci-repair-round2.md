@@ -15,7 +15,7 @@ phone-only observer and tree/minimize controls on the large-screen workspace.
 At 1100x850, automatic selection uses desktop, which omits EditorProblemsBar
 and those controls. The frozen fixture selects `AppFormFactor.phone` explicitly,
 preserving every assertion and interaction. No product restoration defect was
-proven. Badge geometry still awaits an explicit visual-contract ruling.
+proven. The 2026-11-28 07:25 ruling resolves badge geometry as described below.
 
 Installer `46062063735` produced the Linux unsigned AppImage candidate, SHA256
 `54c88eefbef3ceedbf20a8c61acfe3fff680791013fac8a5086a2b6dbfeae9b8`.
@@ -61,9 +61,19 @@ normalization. Passing hosted checks remain required on the new published SHA.
 | `tool/ci/ohos_pipeline.py` | `4df61ea09b6516b3b5fff61228faf0b52bb635f4d45cd6d9e86837667e3a4730` |
 | `test/note_named_workspace_test.dart` | `449f8a9f393e846f9c2f90485d92d02207a643607ce10aec4671988f969b5d89` |
 
-The circular badge assertions remain unchanged pending the visual-contract
-ruling. Core stays at the approved wave-two pin. No passing validation result or
-six-platform package acceptance is claimed for this source set.
+### Approved capsule assertion contract
+
+The 2026-11-28 07:25 ruling keeps Core's capsule at the approved wave-two pin.
+Note's old circle predicate predates Core's capsule contract. Rename its helper
+to `_expectCapsuleMarkdownBadge` and preserve every call site and assertion.
+The helper still requires exactly one LanguageBadge with language `markdown`
+and exactly one `MD` label. Its descendant predicate requires exactly one
+Container with BoxDecoration, `BoxShape.rectangle`, and a border radius equal
+to `BorderRadius.circular(badge.size / 2)`. No shape-agnostic or loose matcher
+is allowed. This matches Core's capsule test without changing Core or product UI.
+
+No passing validation result or six-platform package acceptance is claimed for
+this source set. The new published SHA must pass the existing hosted suite.
 
 ## Authority and checkpoint
 

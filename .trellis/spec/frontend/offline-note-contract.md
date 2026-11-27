@@ -99,6 +99,17 @@ drain queued writes and independently verify its primary document/owner/cursor.
 Queue drains do not execute future timers. Keep the final byte-equality check
 after disposal; unmount and drain all persistence before deleting fixtures.
 
+Fixtures that exercise phone-only Home/minimize controls must select
+`QfliApp(formFactor: AppFormFactor.phone)` explicitly. A large test surface
+otherwise selects desktop and omits those controls and their Problems observer.
+Keep the existing size, persistence assertions and interactions unchanged.
+
+Shared catalog/detail badges follow Core's capsule contract. Require exactly one
+`LanguageBadge`, language `markdown`, and exactly one `MD` label. Require exactly
+one descendant Container with BoxDecoration, `BoxShape.rectangle`, and
+`BorderRadius.circular(badge.size / 2)`. Do not substitute a loose count or a
+shape-agnostic predicate. A Note-specific circle design needs separate planning.
+
 Document regressions need live IOOverrides controls, zero network-location
 probes/channel calls and real local-file positives. Mount NoteHubPage against a
 real seeded NoteStore to cover recent-file routing. HTML regressions need both

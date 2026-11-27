@@ -76,7 +76,7 @@ void main() {
         () => find.text('220 examples').evaluate().isNotEmpty,
       );
       expect(find.text('220 examples'), findsOneWidget);
-      _expectCircularMarkdownBadge(
+      _expectCapsuleMarkdownBadge(
         tester,
         find.ancestor(of: find.text('一级标题'), matching: find.byType(ListTile)),
       );
@@ -100,7 +100,7 @@ void main() {
       await tester.tap(title);
       await tester.pumpAndSettle();
 
-      _expectCircularMarkdownBadge(tester, find.byType(AppBar));
+      _expectCapsuleMarkdownBadge(tester, find.byType(AppBar));
       final snippet = tester.widget<CodeSnippet>(find.byType(CodeSnippet));
       expect(snippet.example.id, 'heading-h1');
       expect(snippet.example.code, '# 一级标题\n');
@@ -138,7 +138,7 @@ void main() {
         () => find.text('22 lessons').evaluate().isNotEmpty,
       );
       expect(find.text('22 lessons'), findsOneWidget);
-      _expectCircularMarkdownBadge(
+      _expectCapsuleMarkdownBadge(
         tester,
         find.ancestor(
           of: find.text('强调：加粗与斜体'),
@@ -160,7 +160,7 @@ void main() {
       await tester.tap(find.text('书写错误的典型形状'));
       await tester.pumpAndSettle();
 
-      _expectCircularMarkdownBadge(tester, find.byType(AppBar));
+      _expectCapsuleMarkdownBadge(tester, find.byType(AppBar));
       expect(find.text('能识别几类会悄悄改变输出的 Markdown 书写错误。'), findsOneWidget);
       // The shared detail list is lazy. Scroll to the actual code surface.
       await tester.scrollUntilVisible(
@@ -387,23 +387,26 @@ void _useLargeSurface(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-void _expectCircularMarkdownBadge(WidgetTester tester, Finder titleOwner) {
+void _expectCapsuleMarkdownBadge(WidgetTester tester, Finder titleOwner) {
   final badgeFinder = find.descendant(
     of: titleOwner,
     matching: find.byType(LanguageBadge),
   );
   expect(badgeFinder, findsOneWidget);
-  expect(tester.widget<LanguageBadge>(badgeFinder).language, 'markdown');
-  final circle = find.descendant(
+  final badge = tester.widget<LanguageBadge>(badgeFinder);
+  expect(badge.language, 'markdown');
+  final capsule = find.descendant(
     of: badgeFinder,
     matching: find.byWidgetPredicate(
       (widget) =>
           widget is Container &&
           widget.decoration is BoxDecoration &&
-          (widget.decoration! as BoxDecoration).shape == BoxShape.circle,
+          (widget.decoration! as BoxDecoration).shape == BoxShape.rectangle &&
+          (widget.decoration! as BoxDecoration).borderRadius ==
+              BorderRadius.circular(badge.size / 2),
     ),
   );
-  expect(circle, findsOneWidget);
+  expect(capsule, findsOneWidget);
   expect(
     find.descendant(of: badgeFinder, matching: find.text('MD')),
     findsOneWidget,
