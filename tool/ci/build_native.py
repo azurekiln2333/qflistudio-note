@@ -88,17 +88,25 @@ def archive(path: Path, members: list[Path], base: Path) -> None:
 
 def capture_native_outputs(platform: str, destination: Path) -> list[Path]:
     """Archive a bounded selection of real compiler/linker outputs only."""
-    roots = {
-        "android": [ROOT / "build/app/intermediates", ROOT / "build/app/tmp/kotlin-classes"],
-        "linux": [ROOT / "build/linux/x64"],
-        "windows": [ROOT / "build/windows/x64"],
-        "macos": [ROOT / "build/macos/Build/Intermediates.noindex"],
-        "ios": [ROOT / "build/ios/Build/Intermediates.noindex"],
-    }[platform]
+    archive_base = ROOT
+    if platform == "ios":
+        # iOS Flutter pins BUILD_DIR, not OBJROOT. Use only this build's
+        # verified Runner object directory, never a DerivedData-wide search.
+        archive_base = resolve_ios_intermediate_root()
+        roots = [archive_base]
+    else:
+        roots = {
+            "android": [ROOT / "build/app/intermediates", ROOT / "build/app/tmp/kotlin-classes"],
+            "linux": [ROOT / "build/linux/x64"],
+            "windows": [ROOT / "build/windows/x64"],
+            "macos": [ROOT / "build/macos/Build/Intermediates.noindex"],
+        }[platform]
     suffixes = {
         ".class", ".jar", ".so", ".o", ".obj", ".a", ".lib", ".pdb", ".dSYM", ".swiftmodule",
         ".dia", ".d", ".ilk", ".tlog", ".linkfilelist", ".rsp", ".json",
     }
+    if platform == "ios":
+        suffixes = {".o", ".swiftmodule", ".dia", ".d", ".linkfilelist", ".resp", ".rsp", ".swiftdeps"}
     selected: list[Path] = []
     total_bytes = 0
     max_files = 2000
@@ -109,17 +117,23 @@ def capture_native_outputs(platform: str, destination: Path) -> list[Path]:
         for path in sorted(root.rglob("*")):
             if not path.is_file() or path.is_symlink():
                 continue
+            if platform == "ios" and path.resolve(strict=True) != path:
+                continue
             if path.suffix.lower() not in suffixes and path.name not in {"link.txt", "build.ninja", "compile_commands.json"}:
                 continue
             size = path.stat().st_size
+            if platform == "ios" and size == 0:
+                continue
             if len(selected) >= max_files or total_bytes + size > max_bytes:
                 continue
             selected.append(path)
             total_bytes += size
     if not selected:
         raise ValueError(f"No compiler/linker intermediates found for {platform}.")
+    if platform == "ios" and not any(path.suffix.lower() == ".o" for path in selected):
+        raise ValueError("No nonempty compiled Runner objects found for ios.")
     archive_path = destination / f"{platform}-compiler-intermediates.tar.gz"
-    archive(archive_path, selected, ROOT)
+    archive(archive_path, selected, archive_base)
     return selected
 
 
@@ -226,12 +240,184 @@ def record_ios_xcode_signing_settings(build_number: str, failure_code: int) -> P
     return output
 
 
+def resolve_ios_intermediate_root() -> Path:
+    """Verify the unsigned device build's exact Runner object root."""
+    output = ROOT / "build/ci/native/ios-intermediate-settings.json"
+    xcrun = shutil.which("xcrun")
+    record: dict[str, object] = {
+        "schemaVersion": 1,
+        "sourceRevision": os.environ.get("GITHUB_SHA", ""),
+        "coreRevision": os.environ.get("CORE_REF", ""),
+        "flutterRevision": os.environ.get("FLUTTER_REF", ""),
+        "workflowRun": os.environ.get("GITHUB_RUN_ID", ""),
+        "target": "Runner", "configuration": "Release", "sdk": "iphoneos",
+        "codesigningRequested": False, "signingValuesRecorded": False,
+        "archiveMembersRelativeTo": "OBJECT_FILE_DIR_normal",
+        "settingsVerified": False,
+    }
+    try:
+        if not xcrun:
+            raise ValueError("xcrun unavailable for iOS intermediate settings")
+        result = subprocess.run([
+            xcrun, "xcodebuild", "-workspace", "ios/Runner.xcworkspace",
+            "-scheme", "Runner", "-configuration", "Release", "-sdk", "iphoneos",
+            "-destination", "generic/platform=iOS", "-showBuildSettings", "-json",
+            f"BUILD_DIR={ROOT / 'build/ios'}",
+            "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO", "CODE_SIGNING_IDENTITY=",
+        ], cwd=ROOT, capture_output=True, text=True, timeout=300, check=False)
+        record["settingsExitCode"] = result.returncode
+        if result.returncode != 0:
+            raise ValueError("iOS intermediate settings query failed")
+        targets = json.loads(result.stdout)
+        if not isinstance(targets, list):
+            raise ValueError("iOS intermediate settings were not a target list")
+        runners = [entry for entry in targets if isinstance(entry, dict) and entry.get("target") == "Runner"]
+        if len(runners) != 1 or not isinstance(runners[0].get("buildSettings"), dict):
+            raise ValueError("iOS intermediate settings did not identify exactly one Runner")
+        settings = runners[0]["buildSettings"]
+        record["configurationMatches"] = settings.get("CONFIGURATION") == "Release"
+        record["platformMatches"] = settings.get("PLATFORM_NAME") == "iphoneos"
+        record["codeSigningDisabled"] = (
+            settings.get("CODE_SIGNING_ALLOWED") == "NO"
+            and settings.get("CODE_SIGNING_REQUIRED") == "NO"
+        )
+        if not all(record[key] for key in ("configurationMatches", "platformMatches", "codeSigningDisabled")):
+            raise ValueError("iOS intermediate configuration/platform/no-codesign contract differs")
+
+        def setting_path(key: str) -> Path:
+            value = settings.get(key)
+            if not isinstance(value, str) or not value.strip() or not Path(value).is_absolute():
+                raise ValueError(f"iOS intermediate setting is not an absolute path: {key}")
+            path = Path(value)
+            if path.resolve(strict=True) != path:
+                raise ValueError(f"iOS intermediate setting contains a path alias or symlink: {key}")
+            return path
+
+        expected_paths = {
+            "SRCROOT": ROOT / "ios",
+            "PROJECT_FILE_PATH": ROOT / "ios/Runner.xcodeproj",
+            "BUILD_DIR": ROOT / "build/ios",
+            "TARGET_BUILD_DIR": ROOT / "build/ios/Release-iphoneos",
+        }
+        matches = {key: setting_path(key) == path for key, path in expected_paths.items()}
+        record["effectivePathsMatchCheckout"] = matches
+        if not all(matches.values()):
+            raise ValueError("iOS intermediate settings do not match the built checkout")
+        objroot = setting_path("OBJROOT")
+        derived_data = (Path.home() / "Library/Developer/Xcode/DerivedData").resolve(strict=True)
+        layout = objroot.relative_to(derived_data).parts
+        record["derivedDataLayoutMatches"] = (
+            len(layout) == 3 and layout[0].startswith("Runner-") and layout[0] != "Runner-"
+            and layout[1:] == ("Build", "Intermediates.noindex")
+        )
+        if not record["derivedDataLayoutMatches"]:
+            raise ValueError("iOS OBJROOT is outside the expected Runner DerivedData layout")
+        target_temp = setting_path("TARGET_TEMP_DIR")
+        object_root = setting_path("OBJECT_FILE_DIR_normal")
+        if target_temp != objroot / "Runner.build/Release-iphoneos/Runner.build":
+            raise ValueError("iOS target intermediate directory does not match Runner Release-iphoneos")
+        if object_root != target_temp / "Objects-normal" or not object_root.is_dir():
+            raise ValueError("iOS Runner object directory is absent or outside its target intermediates")
+        # Retain only verified build paths, never the full settings or identities.
+        record["effectivePaths"] = {
+            **{key: path.as_posix() for key, path in expected_paths.items()},
+            "OBJROOT": objroot.as_posix(), "TARGET_TEMP_DIR": target_temp.as_posix(),
+            "OBJECT_FILE_DIR_normal": object_root.as_posix(),
+        }
+        record["settingsVerified"] = True
+        return object_root
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        record["diagnosticFailure"] = type(error).__name__
+        raise
+    finally:
+        output.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+
+
+def verify_macos_cocoapods_settings(build_exit_code: int) -> None:
+    """Retain filtered Release/Profile CocoaPods settings before transport."""
+    output = ROOT / "build/ci/native/macos-cocoapods-settings.json"
+    support = ROOT / "macos/Pods/Target Support Files/Pods-Runner"
+    xcrun = shutil.which("xcrun")
+    configurations = []
+    for configuration in ("Release", "Profile"):
+        item: dict[str, object] = {"configuration": configuration, "passed": False}
+        files = []
+        for name in (
+            "Pods-Runner.debug.xcconfig", "Pods-Runner.release.xcconfig",
+            f"Pods-Runner-frameworks-{configuration}-input-files.xcfilelist",
+            f"Pods-Runner-frameworks-{configuration}-output-files.xcfilelist",
+        ):
+            path = support / name
+            present = path.is_file() and path.stat().st_size > 0
+            files.append({
+                "path": path.relative_to(ROOT).as_posix(), "present": present,
+                "sha256": sha256(path) if present else None,
+            })
+        item["generatedFiles"] = files
+        try:
+            if not xcrun:
+                raise ValueError("xcrun unavailable")
+            result = subprocess.run([
+                xcrun, "xcodebuild", "-workspace", "macos/Runner.xcworkspace",
+                "-scheme", "Runner", "-configuration", configuration,
+                "-showBuildSettings", "-json",
+            ], cwd=ROOT, capture_output=True, text=True, timeout=180, check=False)
+            item["settingsExitCode"] = result.returncode
+            if result.returncode != 0:
+                raise ValueError("xcodebuild settings query failed")
+            targets = json.loads(result.stdout)
+            if not isinstance(targets, list):
+                raise ValueError("xcodebuild settings were not a target list")
+            runners = [entry for entry in targets if isinstance(entry, dict) and entry.get("target") == "Runner"]
+            if len(runners) != 1 or not isinstance(runners[0].get("buildSettings"), dict):
+                raise ValueError("xcodebuild settings did not identify exactly one Runner")
+            settings = runners[0]["buildSettings"]
+            item["configurationMatches"] = settings.get("CONFIGURATION") == configuration
+            matches = {}
+            for key, expected in (
+                ("PODS_ROOT", ROOT / "macos/Pods"),
+                ("PODS_PODFILE_DIR_PATH", ROOT / "macos"),
+            ):
+                value = settings.get(key)
+                matches[key] = (
+                    isinstance(value, str) and bool(value.strip())
+                    and Path(value).is_absolute()
+                    and Path(value).resolve(strict=True) == expected.resolve(strict=True)
+                )
+            item["effectivePathsMatchCheckout"] = matches
+            item["passed"] = bool(
+                item["configurationMatches"] and all(matches.values())
+                and all(entry["present"] for entry in files)
+            )
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            # Never retain the full build-settings dump or signing values.
+            item["diagnosticFailure"] = type(error).__name__
+        configurations.append(item)
+    record = {
+        "schemaVersion": 1, "sourceRevision": os.environ.get("GITHUB_SHA", ""),
+        "coreRevision": os.environ.get("CORE_REF", ""),
+        "flutterRevision": os.environ.get("FLUTTER_REF", ""),
+        "buildExitCode": build_exit_code, "signingValuesRecorded": False,
+        "expectedPodsRoot": "macos/Pods", "expectedPodfileDirectory": "macos",
+        "configurations": configurations,
+        "passed": all(item["passed"] for item in configurations),
+    }
+    output.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print(f"macOS CocoaPods settings: {output.relative_to(ROOT).as_posix()}")
+    if not record["passed"]:
+        raise ValueError("macOS CocoaPods Release/Profile settings contract failed; see diagnostics")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("platform", choices=PLATFORMS)
     args = parser.parse_args()
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise ValueError("Native builds run only in GitHub Actions.")
+    # Flutter logs are UTF-8 even when redirected Windows Python streams use
+    # a legacy code page. Console replay must not mask the child exit status.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     flutter = shutil.which("flutter")
     if not flutter:
         raise ValueError("Flutter is absent from PATH.")
@@ -264,6 +450,16 @@ def main() -> None:
                 except Exception as diagnostic_error:
                     print(f"iOS effective signing settings capture failed: {type(diagnostic_error).__name__}", file=sys.stderr)
                 raise
+        elif platform == "macos":
+            try:
+                run(command, "build-macos.log")
+            except subprocess.CalledProcessError as error:
+                try:
+                    verify_macos_cocoapods_settings(error.returncode)
+                except Exception as diagnostic_error:
+                    print(f"macOS CocoaPods settings capture failed: {type(diagnostic_error).__name__}", file=sys.stderr)
+                raise
+            verify_macos_cocoapods_settings(0)
         else:
             run(command, f"build-{platform}.log")
         roots = {
@@ -281,6 +477,11 @@ def main() -> None:
         input_arguments = ["--input", f"{platform}/{'Runner.xcodeproj/project.pbxproj' if platform in {'ios', 'macos'} else 'CMakeLists.txt'}"]
         if platform in {"ios", "macos"}:
             input_arguments.extend(["--input", f"{platform}/Podfile"])
+        if platform == "macos":
+            input_arguments.extend([
+                "--input", "macos/Flutter/Flutter-Debug.xcconfig",
+                "--input", "macos/Flutter/Flutter-Release.xcconfig",
+            ])
         if platform == "ios":
             input_arguments.extend([
                 "--input", "ios/Flutter/Debug.xcconfig",

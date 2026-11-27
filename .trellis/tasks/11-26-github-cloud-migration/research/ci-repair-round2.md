@@ -1,5 +1,70 @@
 # Source repair round after accepted migration
 
+## Hosted follow-up at 845fe879
+
+Published Note `845fe879edf23dc2a4a6567ac0f34f2dcbcd76df` uses approved core
+`8e031313ffc8d531c5a6b4d131f721f35da04c86`. Gate, target parity and independent
+receiver ACK passed with 591 tracked files and 205 portable files. Earlier
+sections retain their exact historical scope.
+
+Validation `46061127018`, job `140715379711`, passed core preparation and actual
+vendored dependency-root checks. The old compilation/load errors cleared. It
+reported 430 passes and three assertion failures. Two require a circular Markdown
+badge while core's current widget explicitly renders a capsule. The third uses a
+phone-only observer and tree/minimize controls on the large-screen workspace.
+At 1100x850, automatic selection uses desktop, which omits EditorProblemsBar
+and those controls. The frozen fixture selects `AppFormFactor.phone` explicitly,
+preserving every assertion and interaction. No product restoration defect was
+proven. Badge geometry still awaits an explicit visual-contract ruling.
+
+Installer `46062063735` produced the Linux unsigned AppImage candidate, SHA256
+`54c88eefbef3ceedbf20a8c61acfe3fff680791013fac8a5086a2b6dbfeae9b8`.
+Installation and production signing were not verified. Other actual failures
+define the next source repair boundaries:
+
+- Android lint called Java 21 `List.removeLast` under JDK 17. Keep the pinned
+  Gradle/plugin tuple, target 17 bytecode and lint; run tools with pinned JDK 21.
+  The Windows debug APK built, but the harness's unnamed input guard failed.
+  The log did not identify which input was empty. The repair resolves the image's
+  PATH Kotlin compiler and reports each missing input by name.
+- Windows log replay failed on the U+221A square-root symbol under a legacy Python
+  console encoding. Use UTF-8 without changing retained child log bytes or exit handling.
+- iOS compiled unsigned Runner.app (reported 41.3 MB), then its evidence collector
+  searched the wrong directory. Query the actual target object root in DerivedData
+  and collect bounded real outputs. This is not evidence of a signing failure.
+- macOS pod installation succeeded, but checked-in Flutter xcconfigs omitted
+  CocoaPods imports. Restore the pinned setup include edges and verify effective
+  Release/Profile settings before native transport is accepted.
+- OHOS preserved its native view, verified vendored roots and compiled a HAP
+  (reported 48.6 MB), then required a runtime HAR that this plugin route does not
+  generate. Verify exact SDK runtime inputs in place plus packaged libflutter.so;
+  retain project intermediates without archiving the SDK.
+
+These are source repairs pending a new gated SHA and hosted results. No local
+build, test, analyzer, build helper, install or artifact download ran. Strict package
+inspection, real compiler evidence, signing limits and failure propagation remain.
+
+### Frozen post-845 source set
+
+The native workflow, Windows/Apple helper and two CocoaPods includes passed P3
+independent static review. P4 independently accepted the OHOS delta. The workspace
+fixture passed independent static review with every assertion, interaction and
+1100x850 size unchanged. These hashes identify working files before Git's text
+normalization. Passing hosted checks remain required on the new published SHA.
+
+| Source | Raw-byte SHA-256 |
+| --- | --- |
+| `.github/workflows/native-artifacts.yml` | `f62cd6b5de539078e0c83bf4cacba1acee8141f5bf65a5c5e08dbe1980c988cf` |
+| `tool/ci/build_native.py` | `9a4fad824c4693b7d625d82c72753ee47fbedbb94e189bb2a515738a80790333` |
+| `macos/Flutter/Flutter-Debug.xcconfig` | `802714a37a8fd3065fb3d8e21cbcfbb3147c7ad25f25934b64590085aa9f5b28` |
+| `macos/Flutter/Flutter-Release.xcconfig` | `d575f436f8bab30d7096792396e73b65db242edc01913c4123d2c29e713b3a6d` |
+| `tool/ci/ohos_pipeline.py` | `4df61ea09b6516b3b5fff61228faf0b52bb635f4d45cd6d9e86837667e3a4730` |
+| `test/note_named_workspace_test.dart` | `449f8a9f393e846f9c2f90485d92d02207a643607ce10aec4671988f969b5d89` |
+
+The circular badge assertions remain unchanged pending the visual-contract
+ruling. Core stays at the approved wave-two pin. No passing validation result or
+six-platform package acceptance is claimed for this source set.
+
 ## Authority and checkpoint
 
 The 2026-11-27 22:50 ruling accepts Note as migrated for the core release.

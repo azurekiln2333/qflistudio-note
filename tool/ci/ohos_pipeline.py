@@ -598,11 +598,29 @@ class OhosPipeline:
             raise self.command_error("unsigned OHOS HAP build", code, tail)
         self.check_core_integration("verify", "hap")
         native_input = self.root / "ohos" / "entry" / "libs" / self.abi / "libapp.so"
-        flutter_har = self.root / "ohos" / "har" / "flutter.har"
         if not native_input.is_file() or native_input.stat().st_size == 0:
             raise PipelineError(f"HAP build did not regenerate the required native libapp.so for {self.architecture}")
-        if not flutter_har.is_file() or flutter_har.stat().st_size == 0:
-            raise PipelineError("HAP build did not regenerate the Flutter OHOS runtime HAR")
+        # The pinned TypeScript Hvigor plugin consumes split SDK HARs in place.
+        # Only buildHar copies them into a project; buildHap does not do so.
+        runtime_cache = self.flutter_dir / "bin" / "cache" / "artifacts" / "engine" / f"{self.architecture}-{build_mode}"
+        runtime_inputs: list[dict[str, Any]] = []
+        for name in (f"flutter_embedding_{build_mode}.har", f"{self.abi.replace('-', '_')}_{build_mode}.har"):
+            runtime_har = runtime_cache / name
+            if not runtime_har.is_file() or runtime_har.stat().st_size == 0:
+                raise PipelineError(f"Pinned Flutter SDK runtime HAR input is missing or empty: {name}")
+            runtime_inputs.append({
+                "sdkRelativePath": relative(self.flutter_dir, runtime_har),
+                "sha256": sha256(runtime_har),
+                "bytes": runtime_har.stat().st_size,
+                "role": "SDK build input; retained as metadata only",
+            })
+        write_json(self.diagnostics / "flutter-runtime-inputs.json", {
+            "flutterRef": self.flutter_ref,
+            "engineRevision": self.engine_revision,
+            "architecture": self.architecture,
+            "buildMode": build_mode,
+            "files": runtime_inputs,
+        })
         hap_candidates = sorted(path for path in (self.root / "ohos").glob("**/build/**/outputs/**/*.hap") if path.is_file())
         if len(hap_candidates) != 1:
             raise PipelineError(f"HAP build must emit exactly one real HAP; found {len(hap_candidates)}")
@@ -615,7 +633,7 @@ class OhosPipeline:
         self.hap_info["sourceOutput"] = relative(self.root, hap_candidates[0])
         self.hap_info["path"] = relative(self.root, self.hap_path)
         self.hap_info["flutterNativeLibrarySha256"] = sha256(native_input)
-        self.hap_info["flutterRuntimeHarSha256"] = sha256(flutter_har)
+        self.hap_info["flutterRuntimeInputs"] = runtime_inputs
         self.stage_verified_hap()
 
     def stage_verified_hap(self, finalized: bool = False) -> None:
@@ -734,7 +752,6 @@ class OhosPipeline:
             intermediates = self.diagnostics / "intermediates"
             intermediates.mkdir(parents=True, exist_ok=True)
             native_input = self.root / "ohos" / "entry" / "libs" / self.abi / "libapp.so"
-            flutter_har = self.root / "ohos" / "har" / "flutter.har"
             dart_build = self.root / ".dart_tool" / "flutter_build"
             copied: list[dict[str, Any]] = []
             omitted: list[dict[str, Any]] = []
@@ -742,7 +759,7 @@ class OhosPipeline:
             file_limit = 2000
             per_file_limit = 128 * 1024 * 1024
             total_limit = 128 * 1024 * 1024
-            for source, name in ((native_input, f"libapp-{self.abi}.so"), (flutter_har, "flutter-runtime.har")):
+            for source, name in ((native_input, f"libapp-{self.abi}.so"),):
                 if not source.is_file():
                     continue
                 size = source.stat().st_size
@@ -1021,6 +1038,9 @@ def verify_hap_archive(archive: zipfile.ZipFile, architecture_abi: str,
     app_libraries = [name for name in names if Path(name).name == "libapp.so" and architecture_abi in name]
     if not app_libraries:
         raise PipelineError(f"HAP lacks the {architecture_abi} Flutter application library")
+    runtime_libraries = [name for name in names if Path(name).name == "libflutter.so" and architecture_abi in Path(name).parts]
+    if len(runtime_libraries) != 1 or archive.getinfo(runtime_libraries[0]).file_size == 0:
+        raise PipelineError(f"HAP must contain one non-empty {architecture_abi} Flutter runtime library")
     asset_manifests = [name for name in names if name.endswith("flutter_assets/AssetManifest.bin")]
     if not asset_manifests:
         raise PipelineError("HAP lacks Flutter AssetManifest.bin content")
@@ -1037,6 +1057,9 @@ def verify_hap_archive(archive: zipfile.ZipFile, architecture_abi: str,
         "architectureAbi": architecture_abi,
         "applicationLibrary": app_libraries[0],
         "applicationLibrarySha256": hashlib.sha256(archive.read(app_libraries[0])).hexdigest(),
+        "runtimeLibrary": runtime_libraries[0],
+        "runtimeLibrarySha256": hashlib.sha256(archive.read(runtime_libraries[0])).hexdigest(),
+        "runtimeLibraryBytes": archive.getinfo(runtime_libraries[0]).file_size,
         "assetManifest": asset_manifests[0],
         "nativeInputMatchesPackage": expected_native is None or native_digest is not None,
         "memberCount": len(names),

@@ -61,7 +61,7 @@ jobs:
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: temurin
-          java-version: '17.0.15+6'
+          java-version: '21.0.13+9'
       - name: Install Linux build dependencies on hosted runner
         if: matrix.platform == 'linux'
         run: |
@@ -77,6 +77,12 @@ jobs:
           mkdir -p build/ci/native
           flutter --version --machine > build/ci/native/flutter-version.json
           python -c 'import json,os; d=json.load(open("build/ci/native/flutter-version.json")); assert d["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"'
+          if [ "$PLATFORM" = android ]; then
+            printf 'JAVA_HOME=%s\n' "$JAVA_HOME" > build/ci/native/android-runtime.log
+            "$JAVA_HOME/bin/java" -XshowSettings:properties -version 2>&1 | tee -a build/ci/native/android-runtime.log
+            flutter config --jdk-dir="$JAVA_HOME" 2>&1 | tee -a build/ci/native/android-runtime.log
+            flutter config --list 2>&1 | tee -a build/ci/native/android-runtime.log
+          fi
           python tool/ci/prepare_core.py prepare --evidence build/ci/native
           flutter pub get
           python tool/ci/prepare_core.py verify --evidence build/ci/native
@@ -136,13 +142,17 @@ jobs:
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: temurin
-          java-version: '17.0.15+6'
+          java-version: '21.0.13+9'
       - name: Resolve the exact debug Flutter embedding and Android dependencies
         run: |
           set -euo pipefail
           mkdir -p build/ci/native/android-offline-harness
           flutter --version --machine > build/ci/native/android-offline-harness/flutter-version.json
           python -c 'import json,os; d=json.load(open("build/ci/native/android-offline-harness/flutter-version.json")); assert d["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"'
+          printf 'JAVA_HOME=%s\n' "$JAVA_HOME" > build/ci/native/android-offline-harness/android-runtime.log
+          "$JAVA_HOME/bin/java" -XshowSettings:properties -version 2>&1 | tee -a build/ci/native/android-offline-harness/android-runtime.log
+          flutter config --jdk-dir="$JAVA_HOME" 2>&1 | tee -a build/ci/native/android-offline-harness/android-runtime.log
+          flutter config --list 2>&1 | tee -a build/ci/native/android-offline-harness/android-runtime.log
           python tool/ci/prepare_core.py prepare --evidence build/ci/native/android-offline-harness
           flutter pub get
           python tool/ci/prepare_core.py verify --evidence build/ci/native/android-offline-harness
@@ -152,27 +162,64 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $androidJar = Get-ChildItem -LiteralPath (Join-Path $env:ANDROID_HOME 'platforms') -Filter android.jar -Recurse |
-            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
-          $kotlincCandidates = @()
-          $androidRoot = Join-Path $env:ProgramFiles 'Android'
-          if (Test-Path -LiteralPath $androidRoot) {
-            $studio = Get-ChildItem -LiteralPath $androidRoot -Directory | Where-Object { $_.Name -like 'Android Studio*' } | Sort-Object FullName | Select-Object -Last 1
-            if ($studio) {
-              $candidate = Join-Path $studio.FullName 'plugins\Kotlin\kotlinc\bin\kotlinc.bat'
-              if (Test-Path -LiteralPath $candidate) { $kotlincCandidates += $candidate }
+          function Assert-HarnessInput([string]$Name, [string]$Path, [string]$PathType = 'Leaf') {
+            Write-Output "Android harness input '$Name': '$Path'"
+            if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType $PathType)) {
+              throw "Resolved Android harness input '$Name' is missing: '$Path'"
             }
           }
-          $kotlinc = if ($env:QFLI_KOTLINC) { $env:QFLI_KOTLINC } elseif ($kotlincCandidates.Count -eq 1) { $kotlincCandidates[0] } else { '' }
+          Assert-HarnessInput -Name AndroidSdk -Path $env:ANDROID_HOME -PathType Container
+          Assert-HarnessInput -Name Jdk -Path $env:JAVA_HOME -PathType Container
+          $kotlinc = $env:QFLI_KOTLINC
+          $kotlincSource = 'QFLI_KOTLINC'
+          if (-not $kotlinc) {
+            $kotlincSource = 'PATH'
+            $kotlincCommand = Get-Command -Name 'kotlinc.bat' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($kotlincCommand) { $kotlinc = $kotlincCommand.Source }
+          }
+          Assert-HarnessInput -Name Kotlinc -Path $kotlinc
+          $kotlinc = (Resolve-Path -LiteralPath $kotlinc).Path
+          $kotlinHome = [IO.Path]::GetFullPath((Join-Path (Split-Path $kotlinc -Parent) '..'))
           $gradleHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $env:USERPROFILE '.gradle' }
           $gradleCache = Join-Path $gradleHome 'caches\modules-2\files-2.1'
-          $flutterJar = Get-ChildItem -LiteralPath (Join-Path $gradleCache 'io.flutter\flutter_embedding_debug') -Filter '*.jar' -Recurse |
-            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
-          $annotationJar = Get-ChildItem -LiteralPath (Join-Path $gradleCache 'androidx.annotation\annotation-jvm') -Filter '*.jar' -Recurse |
-            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
-          foreach ($path in @($androidJar, $kotlinc, $flutterJar, $annotationJar, $env:JAVA_HOME)) {
-            if (-not $path -or -not (Test-Path -LiteralPath $path)) { throw "Resolved Android harness input is missing: $path" }
+          $androidPlatforms = Join-Path $env:ANDROID_HOME 'platforms'
+          $flutterCache = Join-Path $gradleCache 'io.flutter\flutter_embedding_debug'
+          $annotationCache = Join-Path $gradleCache 'androidx.annotation\annotation-jvm'
+          $inputDirectories = [ordered]@{
+            AndroidPlatforms = $androidPlatforms
+            FlutterEmbeddingCache = $flutterCache
+            AnnotationCache = $annotationCache
           }
+          foreach ($entry in $inputDirectories.GetEnumerator()) {
+            Assert-HarnessInput -Name $entry.Key -Path $entry.Value -PathType Container
+          }
+          $androidJar = Get-ChildItem -LiteralPath $androidPlatforms -Filter android.jar -Recurse |
+            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          $flutterJar = Get-ChildItem -LiteralPath $flutterCache -Filter '*.jar' -Recurse |
+            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          $annotationJar = Get-ChildItem -LiteralPath $annotationCache -Filter '*.jar' -Recurse |
+            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          $inputFiles = [ordered]@{
+            Kotlinc = $kotlinc
+            Java = (Join-Path $env:JAVA_HOME 'bin\java.exe')
+            Javac = (Join-Path $env:JAVA_HOME 'bin\javac.exe')
+            AndroidJar = $androidJar
+            FlutterJar = $flutterJar
+            AnnotationJar = $annotationJar
+            KotlinStdlib = (Join-Path $kotlinHome 'lib\kotlin-stdlib.jar')
+            KotlinPreloader = (Join-Path $kotlinHome 'lib\kotlin-preloader.jar')
+            KotlinCompiler = (Join-Path $kotlinHome 'lib\kotlin-compiler.jar')
+          }
+          foreach ($entry in $inputFiles.GetEnumerator()) {
+            Assert-HarnessInput -Name $entry.Key -Path $entry.Value
+          }
+          [ordered]@{
+            kotlinDiscovery = $kotlincSource
+            javaHome = $env:JAVA_HOME
+            kotlinHome = $kotlinHome
+            gradleUserHome = $gradleHome
+            inputs = $inputFiles
+          } | ConvertTo-Json -Depth 3 | Tee-Object -FilePath 'build/ci/native/android-offline-harness/resolved-inputs.json'
           pwsh -NoProfile -File tool/verify_android_offline_bridge.ps1 `
             -Kotlinc $kotlinc -Jdk $env:JAVA_HOME -AndroidJar $androidJar `
             -FlutterJar $flutterJar -AnnotationJar $annotationJar -CheckNegativeControl

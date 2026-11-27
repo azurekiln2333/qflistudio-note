@@ -73,6 +73,15 @@ must reject mismatches before seed creation. Never bypass Flutter dependency
 validation. The Linux runner must resolve libsecret-1 >= 0.18.4 through
 `libsecret-1-dev` before native compilation.
 
+Run Android build tools with pinned Temurin `21.0.13+9`, while retaining Java
+and Kotlin bytecode targets at 17. AGP 9.3.1's lint calls Java 21 collection APIs.
+Select the same JDK through `flutter config --jdk-dir "$JAVA_HOME"` and retain
+runtime/configuration evidence. Do not disable lint to hide runtime mismatch.
+The independent Windows harness resolves an explicit `QFLI_KOTLINC` first,
+otherwise the runner's `kotlinc.bat` on PATH. Fail with the missing input's name;
+require actual compiler files and Gradle-resolved dependencies. Preserve every
+harness assertion and negative control.
+
 Keep the macOS Podfile and all Runner deployment configurations aligned with the
 pinned Flutter template (12.0 for this framework revision). Preserve checked-in
 Podfiles during hosted seed preparation. Missing iOS signing keys do not justify
@@ -82,6 +91,29 @@ original build failure even if diagnostic capture fails. Cap the saved verbose
 tail at 8 MiB, retain the truncation marker and upload it through the existing
 three-day diagnostics path. Diagnose the actual Xcode failure before changing
 signing settings.
+
+Keep macOS Flutter xcconfigs connected through the pinned CocoaPods setup
+contract's optional Pods-Runner debug/release imports. Retain the generated
+Flutter include and custom AppInfo settings. Before emitting macOS transport,
+verify effective Runner CocoaPods paths for Release and Profile and retain hashes
+of their generated framework file lists in the existing diagnostics. Do not set
+PODS_ROOT manually or bypass file-list checks.
+
+Use UTF-8 when replaying Flutter logs through Python stdout/stderr on Windows.
+Preserve the child log and nonzero exit. For iOS, query the effective Runner
+Release/iphoneos settings with the build's same BUILD_DIR and unsigned options.
+Verify the checkout, SDK, configuration and exact target object directory before
+collecting bounded compiler/linker outputs. Do not guess a checkout-relative
+Intermediates directory or scan all DerivedData. Require nonempty object evidence,
+reject symlinks and retain safe archive paths plus checksums within the existing
+2,000-file/128-MiB limit.
+
+The pinned OHOS TypeScript Hvigor plugin consumes split runtime HARs from the
+selected SDK's engine cache. Validate and hash those exact inputs in place; never
+upload them or require a project-local runtime HAR that this route does not emit.
+Require nonempty requested-ABI libflutter.so in the produced HAP, alongside the
+existing libapp checksum, assets and module checks. Retain real project compiler
+outputs separately and preserve verified-HAP staging when App Pack later fails.
 
 For migration evidence record exact SHA/tree, remote fetch/push URLs, clean status,
 branch disposition, run ID/job conclusions, artifact names/checksums/expiry,
@@ -107,6 +139,8 @@ final-SHA CI after the final core wave. Repeat parity and ACK if SHA changes.
 | --- | --- |
 | Build/test/package command fails | Failed job; retain available diagnostics |
 | Expected installer missing or malformed | Packaging blocker, never a successful installer claim |
+| Native build succeeds but compiler evidence is absent | Fail evidence collection; report build success separately from package acceptance |
+| CocoaPods effective paths or required generated file lists differ | Fail before macOS transport; retain filtered settings without signing values |
 | Signing credentials absent | Clearly labeled candidate where tooling permits; no production claim |
 | Hosted OHOS runner lacks capacity | Failed attempt with disk telemetry and explicit capacity blocker |
 | Core revision unavailable | Dependency blocker; never silently follow main |
