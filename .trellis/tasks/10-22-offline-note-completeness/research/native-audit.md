@@ -11,7 +11,7 @@
 
 - Read the user's attachment, `.trellis/workflow.md`, task `prd.md`, `design.md`, `implement.md`, and relevant specs before tracing code. Research-role context isolation means `implement.jsonl` and `check.jsonl` were intentionally not loaded.
 - The inherited baseline log `build/offline-note/baseline-test.log` ends with 66 passing tests. It covers Dart argument parsing, queued/native method messages using mocks, local encoding round trips, NoteStore persistence, renderer/editor widgets, and profile assertions. It does not execute ArkTS, Android Kotlin, Apple delegates, real picker providers, persisted URI grants, or actual external-open events.
-- Read-only `hdc list targets` using `<local-machine-path>/Huawei/DevEco Studio/sdk/default/openharmony/toolchains/hdc.exe` returned `[Empty]` during this audit. Device acceptance is open.
+- Read-only `hdc list targets` using `<deveco-home>/sdk/default/openharmony/toolchains/hdc.exe` returned `[Empty]` during this audit. Device acceptance is open.
 - Other agents are actively changing application/shared-core files. Line references below describe the inspected snapshot and must be checked again at integration.
 
 ### P1: Actual OHOS build reaches packaging and fails signing
@@ -103,7 +103,7 @@
 ## External References
 
 - Official OpenHarmony guide: `https://raw.githubusercontent.com/openharmony/docs/master/zh-cn/application-dev/file-management/file-persistPermission.md` (retrieved 2026-10-22). Temporary grant lifecycle, capability detection, persistent permission and reactivation behavior.
-- Official installed API26 declarations: `<local-machine-path>/Huawei/DevEco Studio/sdk/default/openharmony/ets/api/@ohos.fileshare.d.ts`, `@ohos.file.picker.d.ts`, `@ohos.file.fs.d.ts`, `@ohos.data.uniformTypeDescriptor.d.ts`. `general.markdown` is valid (`uniformTypeDescriptor:339`); context-bound DocumentViewPicker construction and fs APIs used here exist.
+- Official installed API26 declarations: `<deveco-home>/sdk/default/openharmony/ets/api/@ohos.fileshare.d.ts`, `@ohos.file.picker.d.ts`, `@ohos.file.fs.d.ts`, `@ohos.data.uniformTypeDescriptor.d.ts`. `general.markdown` is valid (`uniformTypeDescriptor:339`); context-bound DocumentViewPicker construction and fs APIs used here exist.
 - Installed Flutter OHOS StandardMessageCodec, under `ohos/oh_modules/.ohpm/@ohos+flutter_ohos@edtpnjcmw5l0apfumunwtejisxjatpeccqtbl8fxk18=/oh_modules/@ohos/flutter_ohos/src/main/ets/plugin/common/StandardMessageCodec.ets:297-302,349-350`, copies decoded byte arrays into fresh buffers. A proposed concern about `bytes.buffer` including method-message prefix bytes is disproven for the currently installed codec; do not file that as a defect.
 
 ## Related Specs

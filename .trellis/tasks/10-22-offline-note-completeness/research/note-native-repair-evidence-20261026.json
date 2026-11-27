@@ -93,11 +93,11 @@
       "flutterDependencyPom": "7f9ba0a133cc801fa6df43140d3da77f0a162b13ab0a44c8f724c6dccc8776b8"
     },
     "classpathInputs": [
-      "<local-machine-path>/Android/Sdk/platforms/android-36/android.jar",
-      "<gradle-user-home>\\caches\\modules-2\\files-2.1\\io.flutter\\flutter_embedding_debug\\1.0.0-42d3d75a56efe1a2e9902f52dc8006099c45d937\\51e6c54c39ae33165b78770f6f317ece4bc935cd\\flutter_embedding_debug-1.0.0-42d3d75a56efe1a2e9902f52dc8006099c45d937.jar",
-      "<gradle-user-home>\\caches\\modules-2\\files-2.1\\androidx.annotation\\annotation-jvm\\1.9.1\\b17951747e38bf3986a24431b9ba0d039958aa5f\\annotation-jvm-1.9.1.jar",
-      "<gradle-user-home>\\caches\\modules-2\\files-2.1\\androidx.lifecycle\\lifecycle-common\\2.7.0\\85334205d65cca70ed0109c3acbd29e22a2d9cb1\\lifecycle-common-2.7.0.jar",
-      "<local-machine-path>/Android\\Android Studio\\plugins\\Kotlin\\kotlinc\\lib\\kotlin-stdlib.jar"
+      "<android-sdk>/platforms/android-36/android.jar",
+      "<gradle-user-home>/caches/modules-2/files-2.1/io.flutter/flutter_embedding_debug/1.0.0-42d3d75a56efe1a2e9902f52dc8006099c45d937/51e6c54c39ae33165b78770f6f317ece4bc935cd/flutter_embedding_debug-1.0.0-42d3d75a56efe1a2e9902f52dc8006099c45d937.jar",
+      "<gradle-user-home>/caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.9.1/b17951747e38bf3986a24431b9ba0d039958aa5f/annotation-jvm-1.9.1.jar",
+      "<gradle-user-home>/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.7.0/85334205d65cca70ed0109c3acbd29e22a2d9cb1/lifecycle-common-2.7.0.jar",
+      "<android-studio>/plugins/Kotlin/kotlinc/lib/kotlin-stdlib.jar"
     ],
     "compiledJarSha256": "52b3dbbd507c46f3a1a450844aacfd19d34dc0cc70f74617fa22e1ea7fd8d7dc",
     "negativeCompiledJarSha256": "2a2140abe602cf03885009b0ef34d99afd82faadcd86b4e8154a333f3ca9b825",

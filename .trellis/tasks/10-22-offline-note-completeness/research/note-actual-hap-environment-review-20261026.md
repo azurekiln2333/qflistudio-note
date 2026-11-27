@@ -6,18 +6,18 @@ Scope: `tool/ohos/build_note_audit.ps1`, `tool/ohos/collect_note_device_audit.py
 
 | Role | Effective artifact | Static evidence |
 | --- | --- | --- |
-| Node (Hvigor) | `<local-machine-path>/nodejs\node.exe` | `hvigorw.bat` uses `NODE_HOME` if set, else PATH `node.exe`. `NODE_HOME` is empty, so PATH Node is used. SHA256 `3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5` |
+| Node (Hvigor) | `<node-home>\node.exe` | `hvigorw.bat` uses `NODE_HOME` if set, else PATH `node.exe`. `NODE_HOME` is empty, so PATH Node is used. SHA256 `3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5` |
 | Node (bundled, unused) | `...\DevEco Studio\tools\node\node.exe` | Present, SHA256 `58e74bf02fc5bbacc41dcb8bef089961cd5bddd37830b87784e4fc624d145d1f`. Not selected |
-| JDK (ambient) | `JAVA_HOME=<local-machine-path>/Java\jdk-25` | `release`: `JAVA_VERSION="25"`, `IMPLEMENTOR="Oracle Corporation"`. `hvigorw.bat` and `hvigorw.js` contain no Java logic |
+| JDK (ambient) | `JAVA_HOME=<java-home>` | `release`: `JAVA_VERSION="25"`, `IMPLEMENTOR="Oracle Corporation"`. `hvigorw.bat` and `hvigorw.js` contain no Java logic |
 | JDK (bundled, unused) | `...\DevEco Studio\jbr` | `release`: `JAVA_VERSION="25.0.2"`, `IMPLEMENTOR="JetBrains s.r.o."` |
-| DevEco SDK | `hwsdk.dir=<local-machine-path>/Huawei\DevEco Studio\sdk` | Equals `DEVECO_SDK_HOME` and `HOS_SDK_HOME`. `ets/oh-uni-package.json` and `toolchains/oh-uni-package.json`: apiVersion 26, version 26.0.0.105, Release |
+| DevEco SDK | `hwsdk.dir=<deveco-home>\sdk` | Equals `DEVECO_SDK_HOME` and `HOS_SDK_HOME`. `ets/oh-uni-package.json` and `toolchains/oh-uni-package.json`: apiVersion 26, version 26.0.0.105, Release |
 | Hvigor entry | `...\tools\hvigor\bin\hvigorw.bat` | SHA256 `74e3c1aaa9b91fa11f8a9c6eea52c5eb1de53783991055e05e507ff15fd6731e`; `hvigorw.js` `d58e18ba213b9c4b4adcf9d4d8ff6d479b77e266008a45c5146af631f136ef70` |
 | Hvigor plugin | `...\hvigor-ohos-plugin\package.json` | version 6.26.4, SHA256 `175ad21e3710fc614ff95c7e71c0904c9938da5b41c7f18d18aeba5d4618adad` |
 | Flutter hvigor plugin (installed) | `ohos\node_modules\flutter-hvigor-plugin\package.json` | version 1.0.0, SHA256 `f6b0a4f493b0146fe28163fedd0a527bea69c2ea08be54e52c2571d189615262`; manifest content identical to SDK source |
 | Plugin pin (untracked) | `ohos\package.json` | `file:<flutter-ohos-sdk>\packages\flutter_tools\hvigor`, SHA256 `c9bdf412797392aa854d3946d3aa4c6694ac48b1fafe60ed0f0249a222937223` |
 | OHPM | `...\tools\ohpm\bin\ohpm.bat` | SHA256 `07c834fc20406e85757142118b87aaff8dfa59eb52d103e6cab69c71baf285f1` |
 | Lock files | `ohos\package-lock.json`, `ohos\oh-package-lock.json5` | `1a9741930aa76667bd4fe3e7df06d96432fa7ec56ee0cfb1ff33237bace2dc5a`, `afefb3b851a63111b64ca0348f1b95088128524c565bbb0d4c2daefd4771af51` |
-| Python (env collector) | `<python-home>\Python313\python.exe` | SHA256 `d87063e5597f257004c731b66c59c56c91038861c6877b1a3dca6b8c4e919125` |
+| Python (env collector) | `<python-home>\python.exe` | SHA256 `d87063e5597f257004c731b66c59c56c91038861c6877b1a3dca6b8c4e919125` |
 
 Gate coverage of the current script: `buildEnvironment` holds only two input hashes (`.dart_tool/package_config.json`, `ohos/local.properties`), four package roots, and `flutterSdk`. None of the rows above are asserted by that gate.
 

@@ -187,8 +187,8 @@ dart.exe --packages=<toolsConfig> <flutter_tools.snapshot>
 Measured resolve argument vector:
 
 ```
---packages=<flutter-ohos-sdk>\packages\flutter_tools\.dart_tool\package_config.json
-<flutter-ohos-sdk>\bin\cache\flutter_tools.snapshot
+--packages=<flutter-ohos-sdk>/packages/flutter_tools/.dart_tool/package_config.json
+<flutter-ohos-sdk>/bin/cache/flutter_tools.snapshot
 --suppress-analytics --no-version-check pub get --offline --no-precompile
 ```
 

@@ -123,7 +123,7 @@ def inspect(args: argparse.Namespace, report: dict) -> None:
     require(digest(snapshot_text.encode()) == record["sourceSnapshotSha256"], "Source snapshot digest mismatch")
     dependency = source_manifest["dependencies"]["qfli_studio_core"]
     require(dependency["revision"] == identity["coreRevision"], "Shared-core manifest revision mismatch")
-    core_root = root.parent / "qfli_studio_core"
+    core_root = root.parent / "qflistudio-core"
     core_head = subprocess.run(["git", "-C", str(core_root), "rev-parse", "HEAD"],
                                capture_output=True, text=True, timeout=10)
     require(core_head.returncode == 0 and core_head.stdout.strip() == identity["coreRevision"],
@@ -222,8 +222,8 @@ def inspect(args: argparse.Namespace, report: dict) -> None:
         report["requestedArchitecture"] = record["architecture"]
         report["flutterEngineAbis"] = sorted(engines)
     if not args.unsigned:
-        require(bool(args.sdk), "Pass --sdk or set QFLI_OHOS_SDK/DEVECO_SDK_HOME.")
-        require(bool(args.jdk), "Pass --jdk or set QFLI_JDK/JAVA_HOME.")
+        require(bool(args.sdk), "Pass --sdk explicitly or set QFLI_OHOS_SDK/DEVECO_SDK_HOME.")
+        require(bool(args.jdk), "Pass --jdk explicitly or set QFLI_JDK/JAVA_HOME.")
         sdk = Path(args.sdk)
         java = Path(args.jdk) / "bin/java.exe"
         jar = sdk / "toolchains/lib/hap-sign-tool.jar"
@@ -262,11 +262,15 @@ def main() -> int:
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-directory", type=Path, default=root / "build/note-audit/ohos-x64")
-    parser.add_argument("--sdk", default=os.environ.get("QFLI_OHOS_SDK") or os.environ.get("DEVECO_SDK_HOME"))
-    parser.add_argument("--jdk", default=os.environ.get("QFLI_JDK") or os.environ.get("JAVA_HOME"))
+    parser.add_argument("--sdk", default=None,
+                        help="OHOS SDK root. Pass explicitly or set QFLI_OHOS_SDK/DEVECO_SDK_HOME.")
+    parser.add_argument("--jdk", default=None,
+                        help="JDK root. Pass explicitly or set QFLI_JDK/JAVA_HOME.")
     parser.add_argument("--unsigned", action="store_true", help="Inspect packaging only and leave signature unverified")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
+    args.sdk = getattr(args, "sdk", None) or os.environ.get("QFLI_OHOS_SDK") or os.environ.get("DEVECO_SDK_HOME")
+    args.jdk = getattr(args, "jdk", None) or os.environ.get("QFLI_JDK") or os.environ.get("JAVA_HOME")
     report = {"status": "FAIL", "checkedAt": datetime.now(timezone.utc).isoformat(),
               "scope": "static isolated Note audit HAP", "deviceExecuted": False, "installationAccepted": False}
     destination = args.report or args.build_directory / ("unsigned-inspection.json" if args.unsigned else "inspection.json")

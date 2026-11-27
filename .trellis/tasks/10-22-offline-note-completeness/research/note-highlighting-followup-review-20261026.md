@@ -94,7 +94,7 @@ I claimed that `| a | b |\n    x\n` is a GFM table whose four-space line became 
 First, that input is not a table. The installed `TableSyntax.canParse` reads the next line, not the current one:
 
 ```dart
-// <local-machine-path>/Local/Pub/Cache/hosted/pub.dev/markdown-7.3.1/lib/src/block_syntaxes/table_syntax.dart
+// <pub-cache>/hosted/pub.dev/markdown-7.3.1/lib/src/block_syntaxes/table_syntax.dart
 bool canParse(BlockParser parser) {
   // Note: matches *next* line, not the current one.
   return parser.matchesNext(tablePattern);

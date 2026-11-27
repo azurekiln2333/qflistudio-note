@@ -1,4 +1,4 @@
-# Project workspace
+# Workspace Index - Project
 
 > Journal tracking for AI development sessions.
 

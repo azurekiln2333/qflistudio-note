@@ -10,7 +10,7 @@
 | `test/markdown_diagnostics_test.dart` | `cf991fc80c836abd81ed3872274158584ca4255758a508d7e36ab3700b43ae4a` |
 
 对照的解析器源码：`markdown-7.3.1`（`pubspec.lock` 锁定 `7.3.1`），路径
-`<local-machine-path>/Local\Pub\Cache\hosted\pub.dev\markdown-7.3.1\lib\src\`。
+`<pub-cache>\hosted\pub.dev\markdown-7.3.1\lib\src\`。
 
 未运行 Dart、Flutter、编译器、SDK、构建、设备、原生或 core 命令。
 **测试未运行（UNRUN）**。下文所有结论都来自源码与解析器源码对读，不声称任何测试通过。

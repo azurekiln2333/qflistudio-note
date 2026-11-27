@@ -1,0 +1,8 @@
+{"file":".trellis/spec/frontend/index.md","reason":"Keep the Flutter package and offline product behavior within its existing frontend contract while adding cloud checks and platform packaging."}
+{"file":".trellis/spec/backend/index.md","reason":"Use the native integration constraints when provisioning OHOS, Android, and platform-specific bridge build jobs."}
+{"file":".trellis/tasks/11-26-github-cloud-migration/research/initial-audit.md","reason":"Protect the source, Trellis inventory, clean GitHub migration, and target parity requirements."}
+{"file":".trellis/tasks/11-26-github-cloud-migration/research/cloud-runner-capacity.md","reason":"Resolve the remote runner and OHOS toolchain constraint before promising six-platform cloud output."}
+{"file":".trellis/tasks/11-26-github-cloud-migration/research/core-dependency.md","reason":"Use the confirmed shared-core repository, package identifier, sibling path, and provisional immutable revision in cloud checkout planning."}
+{"file":".trellis/tasks/11-26-github-cloud-migration/audit.md","reason":"Preserve owner-reported WSL audit scope and prevent cleanup before parity, guest inventory, backup, and separate approval."}
+{"file":".trellis/tasks/11-26-github-cloud-migration/research/sibling-practices.md","reason":"Apply the approved sibling-derived preservation, cloud retention, runner and ACK choices."}
+{"file":".trellis/spec/backend/cloud-delivery.md","reason":"Apply the versioned cloud-only validation, six-platform candidate, retention, signing and parity evidence contract."}

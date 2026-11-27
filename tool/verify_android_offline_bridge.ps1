@@ -1,28 +1,52 @@
 param(
-    [string]$Kotlinc = $env:QFLI_KOTLINC,
-    [string]$Jdk = $env:JAVA_HOME,
-    [string]$AndroidJar = $env:QFLI_ANDROID_JAR,
+    [string]$Kotlinc = '',
+    [string]$Jdk = '',
+    [string]$AndroidJar = '',
     [string]$FlutterJar = '',
     [string]$AnnotationJar = '',
     [string]$LifecycleCommonJar = '',
     [switch]$CheckNegativeControl
 )
 $ErrorActionPreference = 'Stop'
-if ([string]::IsNullOrWhiteSpace($Kotlinc)) { throw 'Pass -Kotlinc explicitly or set QFLI_KOTLINC.' }
-if ([string]::IsNullOrWhiteSpace($Jdk)) { throw 'Pass -Jdk explicitly or set JAVA_HOME.' }
-if ([string]::IsNullOrWhiteSpace($AndroidJar)) { throw 'Pass -AndroidJar explicitly or set QFLI_ANDROID_JAR.' }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $output = Join-Path $repo 'build/note-android-offline'
 [IO.Directory]::CreateDirectory($output) | Out-Null
 [IO.File]::WriteAllText((Join-Path $output 'result.json'), '{"status":"PENDING","accepted":false,"deviceExecuted":false}', [Text.UTF8Encoding]::new($false))
-$gradleCache = Join-Path $env:USERPROFILE '.gradle/caches/modules-2/files-2.1'
+if (-not $Kotlinc) { $Kotlinc = $env:QFLI_KOTLINC }
+if (-not $Jdk) { $Jdk = $env:JAVA_HOME }
+if (-not $AndroidJar) { $AndroidJar = $env:QFLI_ANDROID_JAR }
+if (-not $FlutterJar) { $FlutterJar = $env:QFLI_FLUTTER_EMBEDDING_JAR }
+if (-not $AnnotationJar) { $AnnotationJar = $env:QFLI_ANDROIDX_ANNOTATION_JAR }
+if (-not $LifecycleCommonJar) { $LifecycleCommonJar = $env:QFLI_LIFECYCLE_COMMON_JAR }
+$androidSdk = $env:QFLI_ANDROID_SDK
+if (-not $androidSdk) { $androidSdk = $env:ANDROID_HOME }
+if (-not $androidSdk) { $androidSdk = $env:ANDROID_SDK_ROOT }
+if (-not $AndroidJar -and $androidSdk -and (Test-Path -LiteralPath (Join-Path $androidSdk 'platforms'))) {
+    $AndroidJar = (Get-ChildItem -LiteralPath (Join-Path $androidSdk 'platforms') -Filter 'android.jar' -Recurse |
+        Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName)
+}
+$gradleHome = $env:GRADLE_USER_HOME
+if ($gradleHome) {
+    $gradleCache = Join-Path $gradleHome 'caches/modules-2/files-2.1'
+} elseif ($env:USERPROFILE) {
+    $gradleCache = Join-Path $env:USERPROFILE '.gradle/caches/modules-2/files-2.1'
+} else {
+    $gradleCache = ''
+}
+$needsGradleCache = (-not $FlutterJar) -or (-not $AnnotationJar) -or (-not $LifecycleCommonJar)
+if ($needsGradleCache -and (-not $gradleCache -or -not (Test-Path -LiteralPath $gradleCache))) {
+    throw 'Gradle dependency cache is needed to resolve omitted Flutter/AndroidX JAR inputs. Pass all JAR inputs explicitly or set GRADLE_USER_HOME.'
+}
 if (-not $FlutterJar) {
     $FlutterJar = (Get-ChildItem -LiteralPath (Join-Path $gradleCache 'io.flutter/flutter_embedding_debug') -Filter '*.jar' -Recurse |
-        Sort-Object FullName | Select-Object -Last 1).FullName
+        Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName)
 }
 if (-not $AnnotationJar) {
     $AnnotationJar = (Get-ChildItem -LiteralPath (Join-Path $gradleCache 'androidx.annotation/annotation-jvm') -Filter '*.jar' -Recurse |
-        Sort-Object FullName | Select-Object -Last 1).FullName
+        Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName)
+}
+if (-not $FlutterJar -or -not $AnnotationJar) {
+    throw 'Android offline harness needs the resolved Flutter embedding and AndroidX annotation JARs. Pass explicit JAR inputs or set QFLI_FLUTTER_EMBEDDING_JAR and QFLI_ANDROIDX_ANNOTATION_JAR.'
 }
 $flutterPom = $null
 if (-not $LifecycleCommonJar) {
@@ -51,8 +75,15 @@ $kotlinHome = [IO.Path]::GetFullPath((Join-Path (Split-Path $Kotlinc -Parent) '.
 $stdlib = Join-Path $kotlinHome 'lib/kotlin-stdlib.jar'
 $preloader = Join-Path $kotlinHome 'lib/kotlin-preloader.jar'
 $compiler = Join-Path $kotlinHome 'lib/kotlin-compiler.jar'
-foreach ($file in @($Kotlinc, $java, $javac, $AndroidJar, $FlutterJar, $AnnotationJar, $LifecycleCommonJar, $stdlib, $preloader, $compiler)) {
-    if (-not $file -or -not (Test-Path -LiteralPath $file)) { throw "Required local compiler input missing: $file" }
+$requiredInputs = [ordered]@{
+    Kotlinc = $Kotlinc; Jdk = $Jdk; AndroidJar = $AndroidJar; FlutterJar = $FlutterJar
+    AnnotationJar = $AnnotationJar; LifecycleCommonJar = $LifecycleCommonJar
+    KotlinStdlib = $stdlib; KotlinPreloader = $preloader; KotlinCompiler = $compiler
+}
+foreach ($entry in $requiredInputs.GetEnumerator()) {
+    if (-not $entry.Value -or -not (Test-Path -LiteralPath $entry.Value)) {
+        throw "Android offline harness input '$($entry.Key)' is missing. Pass -$($entry.Key) or set its QFLI_* environment variable."
+    }
 }
 $source = Join-Path $repo 'android/app/src/main/kotlin/com/example/qflistudio/c/MainActivity.kt'
 $checker = Join-Path $repo 'tool/native/AndroidOfflineBridgeCheck.java'

@@ -1,11 +1,13 @@
 param(
     [Parameter(Mandatory = $true)][string]$DeviceUdidFile,
     [string]$BuildDirectory = '',
-    [string]$Sdk = $env:QFLI_OHOS_SDK,
-    [string]$Jdk = $env:QFLI_JDK
+    [string]$Sdk = '',
+    [string]$Jdk = ''
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+if ([string]::IsNullOrWhiteSpace($Sdk)) { $Sdk = $env:QFLI_OHOS_SDK }
+if ([string]::IsNullOrWhiteSpace($Jdk)) { $Jdk = $env:QFLI_JDK }
 if ([string]::IsNullOrEmpty($BuildDirectory)) { $BuildDirectory = Join-Path $repo 'build/note-audit/ohos-x64' }
 $output = (Resolve-Path -LiteralPath $BuildDirectory).Path
 $buildRoot = (Join-Path $repo 'build') + [IO.Path]::DirectorySeparatorChar
@@ -64,12 +66,12 @@ try {
         throw 'Build did not confirm production metadata restoration.'
     }
     if ($build.unsignedSha256 -ne (Get-FileHash -LiteralPath $unsigned -Algorithm SHA256).Hash) { throw 'Unsigned audit HAP changed.' }
-    & python (Join-Path $PSScriptRoot 'inspect_note_audit.py') --build-directory $output --unsigned --sdk "$Sdk" --jdk "$Jdk"
+    if ([string]::IsNullOrWhiteSpace($Sdk)) { throw 'Sdk is required. Pass -Sdk explicitly or set QFLI_OHOS_SDK.' }
+    if ([string]::IsNullOrWhiteSpace($Jdk)) { throw 'Jdk is required. Pass -Jdk explicitly or set QFLI_JDK.' }
+    & python (Join-Path $PSScriptRoot 'inspect_note_audit.py') --build-directory $output --unsigned --sdk $Sdk --jdk $Jdk
     if ($LASTEXITCODE -ne 0) { throw 'Static unsigned audit inspection failed; the HAP was not signed.' }
-    if ([string]::IsNullOrWhiteSpace($Sdk)) { throw 'Pass -Sdk explicitly or set QFLI_OHOS_SDK.' }
-    if (-not (Test-Path -LiteralPath $Sdk)) { throw 'Configured Sdk path does not exist.' }
-    if ([string]::IsNullOrWhiteSpace($Jdk)) { throw 'Pass -Jdk explicitly or set QFLI_JDK.' }
-    if (-not (Test-Path -LiteralPath $Jdk)) { throw 'Configured Jdk path does not exist.' }
+    if (-not (Test-Path -LiteralPath $Sdk)) { throw "OHOS SDK root does not exist: $Sdk" }
+    if (-not (Test-Path -LiteralPath $Jdk)) { throw "JDK root does not exist: $Jdk" }
     $lib = Join-Path $Sdk 'toolchains/lib'
     $java = Join-Path $Jdk 'bin/java.exe'
     $keytool = Join-Path $Jdk 'bin/keytool.exe'

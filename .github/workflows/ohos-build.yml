@@ -1,0 +1,138 @@
+name: OHOS hosted candidate build
+
+on:
+  workflow_call:
+    inputs:
+      note_ref:
+        description: Full QFLINote commit SHA to build.
+        required: true
+        type: string
+      core_ref:
+        description: Full immutable qflistudio-core commit SHA.
+        required: true
+        type: string
+      flutter_ref:
+        description: Full immutable OHOS Flutter fork commit SHA.
+        required: true
+        type: string
+      flutter_version:
+        description: Exact OHOS Flutter release tag.
+        required: true
+        type: string
+      engine_revision:
+        description: Engine revision recorded by the pinned Flutter fork.
+        required: true
+        type: string
+      architecture:
+        description: OHOS target architecture.
+        required: false
+        type: string
+        default: ohos-arm64
+    outputs:
+      artifact_name:
+        description: Name of the uploaded 14-day candidate artifact, empty if no HAP passed verification.
+        value: ${{ jobs.ohos.outputs.artifact_name }}
+      artifact_path:
+        description: Verified HAP path relative to the Note checkout.
+        value: ${{ jobs.ohos.outputs.artifact_path }}
+      provenance_path:
+        description: HAP provenance JSON path relative to the Note checkout.
+        value: ${{ jobs.ohos.outputs.provenance_path }}
+      app_pack_path:
+        description: Genuine verified App Pack path, empty when unavailable.
+        value: ${{ jobs.ohos.outputs.app_pack_path }}
+      app_pack_available:
+        description: String boolean indicating whether a genuine App Pack passed verification.
+        value: ${{ jobs.ohos.outputs.app_pack_available }}
+      signing_state:
+        description: Candidate signing status. This workflow never signs packages.
+        value: ${{ jobs.ohos.outputs.signing_state }}
+      runner_disk_before_bytes:
+        description: Free runner disk bytes before scoped cleanup.
+        value: ${{ jobs.ohos.outputs.runner_disk_before_bytes }}
+      runner_disk_after_bytes:
+        description: Free runner disk bytes after scoped cleanup.
+        value: ${{ jobs.ohos.outputs.runner_disk_after_bytes }}
+      blocker:
+        description: Explicit capacity, HAP, or App Pack blocker; empty only when both required formats pass.
+        value: ${{ jobs.ohos.outputs.blocker }}
+
+permissions:
+  contents: read
+
+jobs:
+  ohos:
+    name: Build OHOS HAP and App Pack candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      artifact_name: ${{ steps.pipeline.outputs.artifact_name }}
+      artifact_path: ${{ steps.pipeline.outputs.artifact_path }}
+      provenance_path: ${{ steps.pipeline.outputs.provenance_path }}
+      app_pack_path: ${{ steps.pipeline.outputs.app_pack_path }}
+      app_pack_available: ${{ steps.pipeline.outputs.app_pack_available }}
+      signing_state: ${{ steps.pipeline.outputs.signing_state }}
+      runner_disk_before_bytes: ${{ steps.pipeline.outputs.runner_disk_before_bytes }}
+      runner_disk_after_bytes: ${{ steps.pipeline.outputs.runner_disk_after_bytes }}
+      blocker: ${{ steps.pipeline.outputs.blocker }}
+    steps:
+      - name: Check out the requested Note revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.note_ref }}
+          path: QFLIProjects/qflistudio-note
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check out the requested shared core revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: ${{ inputs.core_ref }}
+          path: QFLIProjects/qflistudio-core
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Install pinned JDK 17
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: 17.0.15+6
+
+      - name: Install pinned Node.js for OHPM and Hvigor
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 18.20.1
+
+      - name: Build, verify, and record candidate evidence
+        id: pipeline
+        working-directory: QFLIProjects/qflistudio-note
+        env:
+          NOTE_REF: ${{ inputs.note_ref }}
+          CORE_REF: ${{ inputs.core_ref }}
+          FLUTTER_REF: ${{ inputs.flutter_ref }}
+          FLUTTER_VERSION: ${{ inputs.flutter_version }}
+          ENGINE_REVISION: ${{ inputs.engine_revision }}
+          ARCHITECTURE: ${{ inputs.architecture }}
+        run: python3 tool/ci/ohos_pipeline.py
+
+      - name: Upload verified OHOS candidate packages
+        if: always() && steps.pipeline.outputs.hap_verified == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qflistudio-note-ohos-candidate-${{ inputs.architecture }}
+          path: |
+            QFLIProjects/qflistudio-note/dist/ohos/candidate-artifact/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload OHOS diagnostics and intermediates
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qflistudio-note-ohos-diagnostics-${{ inputs.architecture }}
+          path: QFLIProjects/qflistudio-note/dist/ohos/diagnostics/
+          if-no-files-found: warn
+          retention-days: 3

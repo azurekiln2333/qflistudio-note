@@ -6,11 +6,12 @@ const path = require('node:path');
 // exercises actual bridge source with mocked platform APIs, not a device.
 const etsLoader = process.env.OHOS_ETS_LOADER;
 if (!etsLoader) {
-  throw new Error('Set OHOS_ETS_LOADER to the installed ETS loader directory.');
+  throw new Error('Set OHOS_ETS_LOADER to the ETS loader directory from the installed HarmonyOS SDK (it must contain node_modules/typescript and node_modules/json5).');
 }
 for (const moduleName of ['typescript', 'json5']) {
-  if (!fs.existsSync(path.join(etsLoader, 'node_modules', moduleName))) {
-    throw new Error(`OHOS_ETS_LOADER is missing node_modules/${moduleName}.`);
+  const modulePath = path.join(etsLoader, 'node_modules', moduleName);
+  if (!fs.existsSync(modulePath)) {
+    throw new Error(`OHOS_ETS_LOADER is missing node_modules/${moduleName}: ${etsLoader}`);
   }
 }
 const ts = require(path.join(etsLoader, 'node_modules/typescript'));

@@ -146,8 +146,8 @@ def build_environment(root: Path, flutter_sdk: Path | None = None) -> dict:
     packages = document.get("packages")
     if not isinstance(packages, list):
         raise ValueError("package_config packages are missing")
-    expected = {"qfli_note": root, "qfli_studio_core": root.parent / "qfli_studio_core",
-                "re_editor": root.parent / "qfli_studio_core/vendor/re_editor", "flutter": sdk / "packages/flutter"}
+    expected = {"qfli_note": root, "qfli_studio_core": root.parent / "qflistudio-core",
+                "re_editor": root.parent / "qflistudio-core/vendor/re_editor", "flutter": sdk / "packages/flutter"}
     resolved = {}
     for name, expected_root in expected.items():
         matches = [item for item in packages if isinstance(item, dict) and item.get("name") == name]
@@ -212,7 +212,7 @@ def source_snapshot(root: Path) -> dict[str, str]:
 
 
 def core_snapshot(root: Path) -> dict:
-    core = root.parent / "qfli_studio_core"
+    core = root.parent / "qflistudio-core"
     revision = subprocess.run(["git", "-C", str(core), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
     files = set((core / "lib").rglob("*.dart"))
     files.update((core / "vendor/re_editor/lib").rglob("*.dart"))

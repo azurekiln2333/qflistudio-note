@@ -7,12 +7,15 @@ param(
     [Parameter(Mandatory = $true)][string]$EngineRevision,
     [ValidateSet('ohos-x64', 'ohos-arm64')][string]$Architecture = 'ohos-x64',
     [string]$OutputDirectory = '',
-    [string]$FlutterSdk = $env:QFLI_FLUTTER_SDK,
-    [string]$Hvigor = $env:QFLI_HVIGOR,
-    [string]$Json5Module = $env:QFLI_JSON5_MODULE
+    [string]$FlutterSdk = '',
+    [string]$Hvigor = '',
+    [string]$Json5Module = ''
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+if ([string]::IsNullOrWhiteSpace($FlutterSdk)) { $FlutterSdk = $env:QFLI_FLUTTER_SDK }
+if ([string]::IsNullOrWhiteSpace($Hvigor)) { $Hvigor = $env:QFLI_HVIGOR }
+if ([string]::IsNullOrWhiteSpace($Json5Module)) { $Json5Module = $env:QFLI_JSON5_MODULE }
 $target = 'tool/note_device_audit_main.dart'
 $bundle = 'com.azurekiln.qfli.note.audit'
 if ([string]::IsNullOrEmpty($OutputDirectory)) {
@@ -80,9 +83,13 @@ try {
     if (Test-Path -LiteralPath $recordPath) {
         Move-Item -LiteralPath $recordPath -Destination (Join-Path $output 'previous-build.json') -Force
     }
-    if ([string]::IsNullOrWhiteSpace($FlutterSdk)) { throw 'Pass -FlutterSdk explicitly or set QFLI_FLUTTER_SDK.' }
-    if ([string]::IsNullOrWhiteSpace($Hvigor)) { throw 'Pass -Hvigor explicitly or set QFLI_HVIGOR.' }
-    if ([string]::IsNullOrWhiteSpace($Json5Module)) { throw 'Pass -Json5Module explicitly or set QFLI_JSON5_MODULE.' }
+    foreach ($input in @(@{ Name = 'FlutterSdk'; Value = $FlutterSdk; Environment = 'QFLI_FLUTTER_SDK' },
+            @{ Name = 'Hvigor'; Value = $Hvigor; Environment = 'QFLI_HVIGOR' },
+            @{ Name = 'Json5Module'; Value = $Json5Module; Environment = 'QFLI_JSON5_MODULE' })) {
+        if ([string]::IsNullOrWhiteSpace($input.Value)) {
+            throw "$($input.Name) is required. Pass -$($input.Name) explicitly or set $($input.Environment)."
+        }
+    }
     foreach ($value in @($BuildRevision, $CoreRevision, $FlutterVersion, $EngineRevision)) {
         if ([string]::IsNullOrWhiteSpace($value) -or $value -match '[\r\n\x00]') {
             throw 'Build identity values must be nonempty, single-line strings.'
@@ -131,9 +138,9 @@ try {
     if ($LASTEXITCODE -ne 0 -or -not $BuildRevision.StartsWith($noteHead, [StringComparison]::Ordinal)) {
         throw 'Build revision must begin with the actual Note git HEAD; manifest binds local changes.'
     }
-    $coreHead = (& git -C (Join-Path $repo '../qfli_studio_core') rev-parse HEAD).Trim()
+    $coreHead = (& git -C (Join-Path $repo '../qflistudio-core') rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or $CoreRevision -ne $coreHead) { throw 'Core revision differs from actual sibling git HEAD.' }
-    $dependencyRoot = [IO.Path]::GetFullPath((Join-Path $repo '../qfli_studio_core'))
+    $dependencyRoot = [IO.Path]::GetFullPath((Join-Path $repo '../qflistudio-core'))
     $dependency = $sourceManifest.dependencies.qfli_studio_core
     if (-not $dependency.files -or $dependency.revision -ne $CoreRevision) {
         throw 'Audit manifest must bind the actual shared-core revision and dirty source snapshot.'

@@ -1,0 +1,195 @@
+name: Native and Flutter artifacts
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  CORE_REF: 476a30acee21dc486ee2849dd8064a7be665e4d5
+  FLUTTER_VERSION: 3.50.1
+  FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+  CI: 'true'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+
+jobs:
+  native:
+    name: Regenerate ${{ matrix.platform }} native inputs
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-24.04
+          - platform: linux
+            runner: ubuntu-24.04
+          - platform: windows
+            runner: windows-2022
+          - platform: macos
+            runner: macos-15
+          - platform: ios
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: QFLIProjects/qflistudio-note
+    steps:
+      - name: Check out Note
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: QFLIProjects/qflistudio-note
+          persist-credentials: false
+      - name: Check out immutable shared core
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: ${{ env.CORE_REF }}
+          path: QFLIProjects/qflistudio-core
+          persist-credentials: false
+      - name: Set up official Flutter
+        uses: subosito/flutter-action@395322a6cded4e9ed503aebd4cc1965625f8e59a # v2.20.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: false
+      - name: Set up Android JDK
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17.0.15+6'
+      - name: Install Linux build dependencies on hosted runner
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev
+      - name: Verify Flutter and regenerate plugin/build inputs
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/ci/native
+          flutter --version --machine > build/ci/native/flutter-version.json
+          python -c 'import json,os; d=json.load(open("build/ci/native/flutter-version.json")); assert d["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"'
+          flutter pub get
+          python tool/ci/prepare_native.py "$PLATFORM"
+      - name: Compile actual platform target and record transport
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: python tool/ci/build_native.py "$PLATFORM"
+      - name: Upload native transport with checksums
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qflistudio-note-native-transport-${{ matrix.platform }}
+          path: QFLIProjects/qflistudio-note/build/ci/transport/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Upload Flutter and native intermediates
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qflistudio-note-native-intermediates-${{ matrix.platform }}
+          path: |
+            QFLIProjects/qflistudio-note/build/ci/native/
+            QFLIProjects/qflistudio-note/build/ci/intermediates/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
+
+  android-offline-bridge:
+    name: Verify Android offline handler with resolved debug dependencies
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: QFLIProjects/qflistudio-note
+    steps:
+      - name: Check out Note
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: QFLIProjects/qflistudio-note
+          persist-credentials: false
+      - name: Check out immutable shared core
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: ${{ env.CORE_REF }}
+          path: QFLIProjects/qflistudio-core
+          persist-credentials: false
+      - name: Set up official Flutter
+        uses: subosito/flutter-action@395322a6cded4e9ed503aebd4cc1965625f8e59a # v2.20.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: false
+      - name: Set up Android JDK
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17.0.15+6'
+      - name: Resolve the exact debug Flutter embedding and Android dependencies
+        run: |
+          set -euo pipefail
+          flutter --version --machine > build-flutter-version.json
+          python -c 'import json,os; d=json.load(open("build-flutter-version.json")); assert d["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"'
+          flutter pub get
+          python tool/ci/prepare_native.py android
+          flutter build apk --debug --no-pub
+      - name: Compile and exercise the offline handler with a negative control
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $androidJar = Get-ChildItem -LiteralPath (Join-Path $env:ANDROID_HOME 'platforms') -Filter android.jar -Recurse |
+            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          $kotlincCandidates = @()
+          $androidRoot = Join-Path $env:ProgramFiles 'Android'
+          if (Test-Path -LiteralPath $androidRoot) {
+            $studio = Get-ChildItem -LiteralPath $androidRoot -Directory | Where-Object { $_.Name -like 'Android Studio*' } | Sort-Object FullName | Select-Object -Last 1
+            if ($studio) {
+              $candidate = Join-Path $studio.FullName 'plugins\Kotlin\kotlinc\bin\kotlinc.bat'
+              if (Test-Path -LiteralPath $candidate) { $kotlincCandidates += $candidate }
+            }
+          }
+          $kotlinc = if ($env:QFLI_KOTLINC) { $env:QFLI_KOTLINC } elseif ($kotlincCandidates.Count -eq 1) { $kotlincCandidates[0] } else { '' }
+          $gradleHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $env:USERPROFILE '.gradle' }
+          $gradleCache = Join-Path $gradleHome 'caches\modules-2\files-2.1'
+          $flutterJar = Get-ChildItem -LiteralPath (Join-Path $gradleCache 'io.flutter\flutter_embedding_debug') -Filter '*.jar' -Recurse |
+            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          $annotationJar = Get-ChildItem -LiteralPath (Join-Path $gradleCache 'androidx.annotation\annotation-jvm') -Filter '*.jar' -Recurse |
+            Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
+          foreach ($path in @($androidJar, $kotlinc, $flutterJar, $annotationJar, $env:JAVA_HOME)) {
+            if (-not $path -or -not (Test-Path -LiteralPath $path)) { throw "Resolved Android harness input is missing: $path" }
+          }
+          pwsh -NoProfile -File tool/verify_android_offline_bridge.ps1 `
+            -Kotlinc $kotlinc -Jdk $env:JAVA_HOME -AndroidJar $androidJar `
+            -FlutterJar $flutterJar -AnnotationJar $annotationJar -CheckNegativeControl
+          $result = Get-Content -Raw -LiteralPath build/note-android-offline/result.json | ConvertFrom-Json
+          if ($result.status -ne 'PASS' -or $result.negativeControlRejected -ne $true -or
+            $result.accepted -ne $false -or $result.deviceExecuted -ne $false) {
+            throw 'Android offline bridge harness did not produce the required host-only evidence.'
+          }
+      - name: Stage Android harness diagnostics
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $source = 'build/note-android-offline'
+          $destination = 'build/ci/native/android-offline-harness'
+          if (Test-Path -LiteralPath $source) {
+            New-Item -ItemType Directory -Force -Path $destination | Out-Null
+            Copy-Item -Path (Join-Path $source '*') -Destination $destination -Recurse -Force
+          }
+      - name: Upload Android offline bridge diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qflistudio-note-android-offline-bridge-diagnostics
+          path: QFLIProjects/qflistudio-note/build/ci/native/android-offline-harness/
+          if-no-files-found: warn
+          retention-days: 3

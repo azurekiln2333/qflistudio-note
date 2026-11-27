@@ -16,10 +16,10 @@ $fakeHvigor = Join-Path $output 'fail-hvigor.cmd'
 $profileMetadata = 'ohos/build-profile.json5'
 $metadata = @('ohos/AppScope/app.json5', 'ohos/entry/src/main/module.json5', $profileMetadata)
 $flutterSdk = $env:QFLI_FLUTTER_SDK
-if ([string]::IsNullOrWhiteSpace($flutterSdk)) { throw 'Set QFLI_FLUTTER_SDK.' }
+if ([string]::IsNullOrWhiteSpace($flutterSdk)) { throw 'QFLI_FLUTTER_SDK is required for failure injection.' }
 $flutter = Get-Content -Raw -LiteralPath (Join-Path $flutterSdk 'bin/cache/flutter.version.json') | ConvertFrom-Json
 $noteHead = (& git -C $repo rev-parse HEAD).Trim()
-$coreHead = (& git -C (Join-Path $repo '../qfli_studio_core') rev-parse HEAD).Trim()
+$coreHead = (& git -C (Join-Path $repo '../qflistudio-core') rev-parse HEAD).Trim()
 $scenarios = @(
     @{ Name = 'hvigor'; Version = $flutter.frameworkVersion; Error = 'Audit PackageHap failed*'; CompilerReached = $true },
     @{ Name = 'preflight'; Version = 'invalid-failure-injection'; Error = 'Flutter/engine identity differs*'; CompilerReached = $false },

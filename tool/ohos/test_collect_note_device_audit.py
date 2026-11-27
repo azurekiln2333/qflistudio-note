@@ -106,14 +106,14 @@ class BuildEnvironmentTest(unittest.TestCase):
         self.root = Path(temporary.name) / "qfli_note"
         self.sdk = Path(temporary.name) / "Flutter SDK with spaces"
         (self.sdk / "packages/flutter").mkdir(parents=True)
-        (self.root.parent / "qfli_studio_core/vendor/re_editor").mkdir(parents=True)
+        (self.root.parent / "qflistudio-core/vendor/re_editor").mkdir(parents=True)
         self.config = self.root / ".dart_tool/package_config.json"
         self.properties = self.root / "ohos/local.properties"
         self.properties.parent.mkdir(parents=True)
         self.document = {"configVersion": 2, "flutterRoot": self.sdk.as_uri(), "packages": [
             {"name": name, "rootUri": uri, "packageUri": "lib/"}
-            for name, uri in (("qfli_note", "../"), ("qfli_studio_core", "../../qfli_studio_core"),
-                              ("re_editor", "../../qfli_studio_core/vendor/re_editor"),
+            for name, uri in (("qfli_note", "../"), ("qfli_studio_core", "../../qflistudio-core"),
+                              ("re_editor", "../../qflistudio-core/vendor/re_editor"),
                               ("flutter", (self.sdk / "packages/flutter").as_uri()))]}
         audit.write_json(self.config, self.document)
         escaped_sdk = str(self.sdk).replace("\\", "\\\\").replace(":", "\\:")
@@ -122,7 +122,7 @@ class BuildEnvironmentTest(unittest.TestCase):
     def test_relative_and_percent_encoded_file_uris_bind_exact_roots_and_bytes(self):
         environment = audit.build_environment(self.root, self.sdk)
         self.assertEqual(environment["flutterSdk"], self.sdk.resolve().as_posix())
-        self.assertEqual(environment["packageRoots"]["qfli_studio_core"], (self.root.parent / "qfli_studio_core").resolve().as_posix())
+        self.assertEqual(environment["packageRoots"]["qfli_studio_core"], (self.root.parent / "qflistudio-core").resolve().as_posix())
         for name, sha in environment["inputHashes"].items():
             self.assertEqual(sha, audit.digest((self.root / name).read_bytes()))
         self.assertTrue(set(audit.BUILD_CONFIG_INPUTS).issubset(audit.source_snapshot(self.root)))

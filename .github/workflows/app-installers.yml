@@ -1,0 +1,132 @@
+name: App installer candidates
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CORE_REF: 476a30acee21dc486ee2849dd8064a7be665e4d5
+  FLUTTER_VERSION: 3.50.1
+  FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+  CI: 'true'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+
+jobs:
+  native:
+    name: Produce fresh native transport
+    uses: ./.github/workflows/native-artifacts.yml
+    permissions:
+      contents: read
+
+  package:
+    name: Package ${{ matrix.platform }} candidate
+    needs: native
+    if: ${{ always() && needs.native.result != 'cancelled' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-24.04
+          - platform: linux
+            runner: ubuntu-24.04
+          - platform: windows
+            runner: windows-2022
+          - platform: macos
+            runner: macos-15
+          - platform: ios
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+        working-directory: QFLIProjects/qflistudio-note
+    steps:
+      - name: Check out Note
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: QFLIProjects/qflistudio-note
+          persist-credentials: false
+      - name: Retrieve same-run native transport
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: qflistudio-note-native-transport-${{ matrix.platform }}
+          path: QFLIProjects/qflistudio-note/build/ci/transport
+      - name: Package genuine candidate and provenance
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          GH_TOKEN: ${{ github.token }}
+        run: python tool/ci/package_candidate.py "$PLATFORM"
+      - name: Upload installer candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qflistudio-note-${{ matrix.platform }}-candidate
+          path: QFLIProjects/qflistudio-note/dist/${{ matrix.platform }}/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Upload native compiler, build, and packaging diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qflistudio-note-${{ matrix.platform }}-diagnostics
+          path: |
+            QFLIProjects/qflistudio-note/build/ci/native/
+            QFLIProjects/qflistudio-note/build/ci/intermediates/
+            QFLIProjects/qflistudio-note/build/ci/packaging/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
+
+  ohos:
+    name: OHOS arm64 unsigned HAP and App Pack candidates
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/ohos-build.yml
+    permissions:
+      contents: read
+    with:
+      note_ref: ${{ github.sha }}
+      core_ref: 476a30acee21dc486ee2849dd8064a7be665e4d5
+      flutter_ref: adaf911c35c9136a7d18fc424d714c9ec7724e60
+      flutter_version: 3.41.10-ohos-1.0.1
+      engine_revision: 42d3d75a56efe1a2e9902f52dc8006099c45d937
+      architecture: ohos-arm64
+
+  candidate-summary:
+    name: Record package and signing limitations
+    if: ${{ always() }}
+    needs: [package, ohos]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Report platform signing limits and actual outcomes
+        env:
+          PACKAGE_RESULT: ${{ needs.package.result }}
+          OHOS_RESULT: ${{ needs.ohos.result }}
+          OHOS_ARTIFACT: ${{ needs.ohos.outputs.artifact_name }}
+          OHOS_HAP: ${{ needs.ohos.outputs.artifact_path }}
+          OHOS_PROVENANCE: ${{ needs.ohos.outputs.provenance_path }}
+          OHOS_APP_PACK: ${{ needs.ohos.outputs.app_pack_path }}
+          OHOS_APP_PACK_AVAILABLE: ${{ needs.ohos.outputs.app_pack_available }}
+          OHOS_SIGNING: ${{ needs.ohos.outputs.signing_state }}
+          OHOS_DISK_BEFORE: ${{ needs.ohos.outputs.runner_disk_before_bytes }}
+          OHOS_DISK_AFTER: ${{ needs.ohos.outputs.runner_disk_after_bytes }}
+          OHOS_BLOCKER: ${{ needs.ohos.outputs.blocker }}
+        run: |
+          {
+            echo '## Non-production installer candidates'
+            printf '\n| Stage | Result |\n| --- | --- |\n| Desktop/Android/iOS packaging matrix | %s |\n| OHOS packaging | %s |\n' "$PACKAGE_RESULT" "$OHOS_RESULT"
+            echo
+            echo 'No platform release signing secrets are configured. No production release is published.'
+            echo 'Windows EXE: unsigned; untrusted-publisher warning is possible.'
+            echo 'Linux AppImage: unsigned and built against the hosted Linux baseline.'
+            echo 'macOS DMG: no Developer ID signature or notarization.'
+            echo 'iOS IPA: unsigned and non-installable without Apple signing and provisioning.'
+            echo 'Android APK/AAB: signed by the ephemeral debug key; not a production/store release.'
+            printf '\nOHOS artifact: `%s`\n\nHAP: `%s`\n\nProvenance: `%s`\n\nApp Pack available: `%s`\n\nApp Pack: `%s`\n\nSigning: `%s`\n' "$OHOS_ARTIFACT" "$OHOS_HAP" "$OHOS_PROVENANCE" "$OHOS_APP_PACK_AVAILABLE" "$OHOS_APP_PACK" "$OHOS_SIGNING"
+            printf '\nRunner free bytes before/after cleanup: `%s` / `%s`\n\nOHOS blocker: %s\n' "$OHOS_DISK_BEFORE" "$OHOS_DISK_AFTER" "$OHOS_BLOCKER"
+          } >> "$GITHUB_STEP_SUMMARY"
+          test "$PACKAGE_RESULT" = success
+          test "$OHOS_RESULT" = success

@@ -9,7 +9,7 @@
   "signed": false,
   "runner": {
     "report": {
-      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\process-handle-report.json",
+      "path": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/process-handle-report.json",
       "sha256": "fdcd5f53de09db5df92d269a9eccb1962dc2e0841fc2af2a071a32525c59acc0",
       "bytes": 16121
     },
@@ -166,18 +166,18 @@
   },
   "artifact": {
     "hap": {
-      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\note-audit-unsigned.hap",
+      "path": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/artifact/note-audit-unsigned.hap",
       "sha256": "bc507e59b75fa1074395b5cc4bf793a1bbf0e22c8928770c1cb1c8bb7d06bb66",
       "bytes": 109750160
     },
     "buildRecord": {
-      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\build-68955072.json",
+      "path": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/artifact/incomplete-records/build-68955072.json",
       "sha256": "a673b520042402a798f6546f908ecbf6be2b16f18396cbd066cce147b3600cbf",
       "bytes": 52947,
       "diagnosticOnly": true
     },
     "inspectionRecord": {
-      "path": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\unsigned-inspection-4d563f47.json",
+      "path": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/artifact/incomplete-records/unsigned-inspection-4d563f47.json",
       "sha256": "563cfaa26af41122bcec862f27042d761ce7461e0c56cbf7d990dea2ec41dfcd",
       "bytes": 4683,
       "diagnosticOnly": true
@@ -297,7 +297,7 @@
     "observationSchedulingCause": "Unproven; source-only publisher classification repair does not establish bounded external observation",
     "ackToDeliveredLateReleaseSeconds": 593.474,
     "latePublisherOuterWallSeconds": 0.7867792,
-    "authoritativeTerminalRecord": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\main-terminal-release-result.json"
+    "authoritativeTerminalRecord": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/main-terminal-release-result.json"
   },
   "openGates": [
     "No signed install or device grant",
@@ -312,12 +312,12 @@
       "status": "PASS",
       "moved": [
         {
-          "activePath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\build.json",
-          "diagnosticPath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\build-68955072.json"
+          "activePath": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/artifact/build.json",
+          "diagnosticPath": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/artifact/incomplete-records/build-68955072.json"
         },
         {
-          "activePath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\unsigned-inspection.json",
-          "diagnosticPath": "<repo>\\build\\note-audit\\actual-20261025T202156Z-409dcd66\\artifact\\incomplete-records\\unsigned-inspection-4d563f47.json"
+          "activePath": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/artifact/unsigned-inspection.json",
+          "diagnosticPath": "<repo>/build/note-audit/actual-20261025T202156Z-409dcd66/artifact/incomplete-records/unsigned-inspection-4d563f47.json"
         }
       ],
       "issues": []

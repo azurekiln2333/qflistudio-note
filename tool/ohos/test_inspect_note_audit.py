@@ -36,11 +36,11 @@ def package_fixture(mutate_payload=None, mutate_record=None):
         (root / "tool/ohos").mkdir(parents=True)
         sdk = Path(temporary) / "Flutter SDK"
         (sdk / "packages/flutter").mkdir(parents=True)
-        (root.parent / "qfli_studio_core/vendor/re_editor").mkdir(parents=True)
+        (root.parent / "qflistudio-core/vendor/re_editor").mkdir(parents=True)
         package_config = {"configVersion": 2, "flutterRoot": sdk.as_uri(), "packages": [
             {"name": name, "rootUri": uri, "packageUri": "lib/"}
-            for name, uri in (("qfli_note", "../"), ("qfli_studio_core", "../../qfli_studio_core"),
-                              ("re_editor", "../../qfli_studio_core/vendor/re_editor"),
+            for name, uri in (("qfli_note", "../"), ("qfli_studio_core", "../../qflistudio-core"),
+                              ("re_editor", "../../qflistudio-core/vendor/re_editor"),
                               ("flutter", (sdk / "packages/flutter").as_uri()))]}
         sources = {INSPECTOR.TARGET: b"void main() { audit(); }\n",
                    "lib/audit/runner.dart": b"void audit() {}\n",
@@ -53,7 +53,7 @@ def package_fixture(mutate_payload=None, mutate_record=None):
             path.write_bytes(data)
         inputs = [{"path": name, "sha256": INSPECTOR.digest(data)} for name, data in sorted(sources.items())]
         core_data = b"const sharedCore = true;\n"
-        core_path = root.parent / "qfli_studio_core/lib/core.dart"
+        core_path = root.parent / "qflistudio-core/lib/core.dart"
         core_path.parent.mkdir(parents=True)
         core_path.write_bytes(core_data)
         core_input = {"path": "lib/core.dart", "sha256": INSPECTOR.digest(core_data)}
@@ -160,7 +160,7 @@ class PackageBindingTests(unittest.TestCase):
 
     def test_dirty_shared_core_is_rejected_even_when_git_revision_matches(self):
         with package_fixture() as args:
-            core_path = args.build_directory.parents[2] / "qfli_studio_core/lib/core.dart"
+            core_path = args.build_directory.parents[2] / "qflistudio-core/lib/core.dart"
             core_path.write_text("const sharedCore = false;\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Shared-core source changed after build"):
                 INSPECTOR.inspect(args, {})
