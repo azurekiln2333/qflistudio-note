@@ -34,6 +34,15 @@ Questions to answer:
 
 (To be filled by the team)
 
+### Await save retries inside error handling
+
+`WorkspaceActions.save` returns `Future<bool>`. Its URI-write fallback must use
+`return await save(saveAs: true);` inside the outer `try`. Waiting keeps the outer
+`catch` and `finally` active until the retry finishes, including the reset of
+`saving`. Returning the future directly triggers `unawaited_return_in_try_block`.
+Keep the analyzer gate enabled. Validate this contract through GitHub Actions;
+do not run Dart, Flutter or tests in the local checkout.
+
 ---
 
 ## Testing Requirements

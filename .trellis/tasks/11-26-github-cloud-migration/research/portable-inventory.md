@@ -4,6 +4,14 @@ Snapshot: 2026-11-27. Scope: QFLINote source checkout. Static text/Git inspectio
 only. No builds, tests, analyzers, lint, installs, artifact downloads, WSL actions,
 Git index/ref changes, target edits or source deletions ran in this scope.
 
+## Post-publication addendum
+
+The reviewed `ci-triage-45997044708.md` records hosted analyzer evidence and the
+one-line save-retry fix. Its exact allowlist entry raises the current portable
+set to **204 files: 158 Trellis files and 46 shared-skill files**. The 203-file
+counts below describe the initial published migration snapshot. History privacy
+clearance is now documented by the final replacement graph in `privacy-history.md`.
+
 ## Inclusion contract
 
 Root `.gitignore` exposes exactly 46 reviewed `.agents/skills/` Markdown files.

@@ -51,7 +51,7 @@ extension WorkspaceActions on MarkdownWorkspaceState {
         if (!saveAs && target.isUri && !quiet) {
           snack('原位置不可写（${e.message ?? e.code}），请选择保存位置');
           refresh(() => saving = false);
-          return save(saveAs: true);
+          return await save(saveAs: true);
         }
         rethrow;
       }
