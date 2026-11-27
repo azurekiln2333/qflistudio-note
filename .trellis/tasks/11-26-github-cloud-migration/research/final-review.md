@@ -1,4 +1,10 @@
-# Migration final static review
+# Migration publication-preparation static review
+
+This is the pre-publication review snapshot. Subsequent gate/parity/CI results and
+the 2026-11-27 22:50 source-only repair ruling are recorded in
+`ci-repair-round2.md`. Its current completion rule supersedes the earlier core
+follow-up wording below: migration is accepted, but done.json awaits the final
+core wave and passing CI. Source owns repairs; target remains held.
 
 Snapshot: 2026-11-27. Static source/Git/text/hash review only. No local build,
 test, lint, analyzer, dependency/SDK installation or project helper execution.

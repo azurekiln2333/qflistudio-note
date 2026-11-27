@@ -40,7 +40,13 @@ class DocumentLocation {
 
   String get displayName {
     if (name != null && name!.isNotEmpty) return name!;
-    if (path != null) return p.basename(path!);
+    if (path != null) {
+      final value = path!;
+      if (p.windows.isAbsolute(value) && !p.posix.isAbsolute(value)) {
+        return p.windows.basename(value);
+      }
+      return p.basename(value);
+    }
     if (uri != null) {
       final decoded = _tryDecode(uri!);
       final slash = decoded.lastIndexOf('/');

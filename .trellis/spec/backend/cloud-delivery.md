@@ -24,10 +24,13 @@ Use a full immutable core commit supplied by its coordinator. Keep Dart identifi
 `qfli_studio_core` and both dependency paths rooted at `../qflistudio-core`.
 Record Note SHA, core SHA, tool revisions and platform in artifact provenance.
 
-The 2026-11-27 core-last migration decision pins `CORE_REF` to
-`476a30acee21dc486ee2849dd8064a7be665e4d5`. Complete consumer migration on this
-tested baseline. A later core bump is a separate coordinated gate/CI change;
-waiting for core's final migration SHA must not block this migration.
+The 2026-11-27 22:50 ruling keeps the migration checkpoint on `CORE_REF`
+`476a30acee21dc486ee2849dd8064a7be665e4d5`. Source is the sole writer and gate
+owner. Target only fast-forwards after a confirmed gate PASS. Forward core-caused
+compile errors to its owner and await the coordinated final core bump. Repair
+consumer assertions and native configuration in source now, preserving every
+assertion. Final `done.json` requires passing CI at the final published core SHA;
+pending core delivery does not invalidate `migrated.json`.
 
 Diagnostics and native/Flutter intermediates have 3-day retention. Candidate
 packages and required native transport payloads have 14-day retention. Do not
@@ -38,6 +41,26 @@ Android APK/AAB, and OHOS HAP/App Pack. Record whether each candidate is unsigne
 debug signed, ad hoc signed or appropriately release signed. An unsigned Apple or
 OHOS candidate does not establish device installability or production acceptance.
 No production publication is implied by successful artifact upload.
+
+For official Flutter `ae9b586f34a8443573f82ef57c3bf914a908cbf7`, keep Android's
+wrapper/plugin tuple aligned with the pinned template: Gradle 9.5.0, AGP 9.3.1
+and Kotlin 2.4.20. Keep Java and Kotlin targets at 17. Use typed
+`kotlin.compilerOptions` and the documented legacy-KGP compatibility flags;
+deprecated `kotlinOptions` is an error with these Kotlin versions. Update
+`prepare_native.py` contract checks together with the Gradle source. Its guard
+must reject mismatches before seed creation. Never bypass Flutter dependency
+validation. The Linux runner must resolve libsecret-1 >= 0.18.4 through
+`libsecret-1-dev` before native compilation.
+
+Keep the macOS Podfile and all Runner deployment configurations aligned with the
+pinned Flutter template (12.0 for this framework revision). Preserve checked-in
+Podfiles during hosted seed preparation. Missing iOS signing keys do not justify
+inventing a team or hiding a no-codesign build failure. Capture verbose device
+build diagnostics and categorical effective signing settings, then re-raise the
+original build failure even if diagnostic capture fails. Cap the saved verbose
+tail at 8 MiB, retain the truncation marker and upload it through the existing
+three-day diagnostics path. Diagnose the actual Xcode failure before changing
+signing settings.
 
 For migration evidence record exact SHA/tree, remote fetch/push URLs, clean status,
 branch disposition, run ID/job conclusions, artifact names/checksums/expiry,
@@ -54,8 +77,8 @@ The 2026-11-27 CI-decoupled decision separates repository migration from hosted
 acceptance. After the gated push, finish target sync, branch disposition, cleanup
 inventory and independent receiver ACK while CI runs. Record `migrated.json`
 with the pushed SHA/tree, clean parity, ACK, cleanup path and known run IDs.
-Pending CI is allowed in that file. `done.json` additionally requires final-SHA
-CI evidence and the failure disposition below. Repeat parity and ACK if SHA changes.
+Pending CI is allowed in that file. `done.json` additionally requires passing
+final-SHA CI after the final core wave. Repeat parity and ACK if SHA changes.
 
 ## 4. Validation and error matrix
 
@@ -66,6 +89,7 @@ CI evidence and the failure disposition below. Repeat parity and ACK if SHA chan
 | Signing credentials absent | Clearly labeled candidate where tooling permits; no production claim |
 | Hosted OHOS runner lacks capacity | Failed attempt with disk telemetry and explicit capacity blocker |
 | Core revision unavailable | Dependency blocker; never silently follow main |
+| Approved old core fails compilation during the held wave | Notify core owner with file:line; preserve migrated checkpoint; defer done until final core CI passes |
 | Source/remote/target SHA or tree differs | Parity incomplete; preserve all directories |
 | Target acknowledgement missing | Handoff incomplete |
 | Private content found | Preserve externally and redact before any publication |

@@ -4,7 +4,7 @@
 
 1. Record the confirmed public visibility, hosted OHOS runner approach, and package formats in the planning documents.
 2. Audit current source, all refs, local and ignored outputs, Trellis files, signing fields, and target checkout. Do not run builds, tests, package resolution, or dependency installation.
-3. Use shared core URL https://github.com/azurekiln2333/qflistudio-core.git and approved immutable SHA 476a30acee21dc486ee2849dd8064a7be665e4d5. Complete gate, CI, target parity and handoff on this pin under the 2026-11-27 core-last decision. Record the pin in done.json. Record "CORE_REF bump after the final core push" in its notes as pending follow-up. If CI fails solely because of this core revision, use a proven passing revision and record the evidence.
+3. Use shared core URL https://github.com/azurekiln2333/qflistudio-core.git and approved immutable SHA 476a30acee21dc486ee2849dd8064a7be665e4d5 until its coordinator supplies the final wave. The 2026-11-27 22:50 ruling accepts migration on this pin. Forward exact core failure locations, hold core-caused compilation repairs for the coordinated bump, and require passing CI on the final core SHA before done.json. Do not substitute an unapproved revision.
 4. Plan Windows Inno Setup EXE, Linux AppImage, macOS DMG, iOS IPA, Android APK/AAB, and OHOS HAP/App Pack. Plan standard GitHub-hosted runner disk cleanup before the first OHOS HAP build attempt. Report insufficient disk space as a blocker. Inventory signing requirements without reading or printing secret values. Mark platforms without signing keys for non-production candidate packages only.
 
 ## Phase B — sanitize and prepare
@@ -26,7 +26,7 @@
 13. Verify both fetch and push URL sets in the E-drive checkout; keep only the canonical GitHub origin. Preserve unexpected files. Fetch main and use pull --ff-only; handle the verified unborn checkout without reset or force. Do not run any output-producing validation in the target.
 14. Compare commit SHA, tree ID, tracked file hashes, branch/tag inventory, remote URL set, Trellis files, artifact exclusions, and clean working-tree status.
 15. Inventory exact local generated paths. After parity, preserve eligible QFLINote-owned generated files and reviewed private material under the dated external backup, retaining relative paths and verifying content manifests. Never delete. Do not follow junctions into SDKs or shared workspaces. List every owner-reported WSL guest in the cleanup procedure and leave each untouched.
-16. Send SHA/tree, clean statuses, remote URLs, workflow/run IDs, artifact names/signing status, rule locations, backup disposition, cleanup scope and remaining blockers to Herdr w6S:p1. Record its independent ACK. Append progress outside Git; write done.json only after all conditions pass, otherwise blocked.json with evidence and resumption conditions.
+16. Send SHA/tree, clean statuses, remote URLs, workflow/run IDs, artifact names/signing status, rule locations, backup disposition, cleanup scope and remaining blockers to Herdr w6S:p1. Record its independent ACK. Preserve migrated.json and historical blocked-1.json. Append progress outside Git and write done.json only after final core-wave CI passes. Target remains held between confirmed publications; source owns all repairs and gate requests.
 
 ## Validation and safety gates
 
@@ -34,7 +34,10 @@ The 2026-11-27 18:50 CI-decoupled decision supersedes serial execution of Phases
 and D. After the gated push, run target parity, branch/cleanup disposition and
 receiver ACK in parallel with hosted CI. Main writes external `migrated.json`
 after those repository checks pass; pending run IDs are valid. One Pi watches CI.
-Main writes `done.json` only with final-SHA CI evidence and documented triage.
+The 22:50 ruling further requires `done.json` to follow the final core publication
+and coordinated CORE_REF bump with passing CI. Source is the sole writer. Preserve
+the accepted migration checkpoint while repairs proceed; do not recreate a current
+blocked.json solely for the held core dependency.
 Retry infrastructure-only failures once. Fix migration-caused failures now.
 Only an immutable pre-migration GitHub baseline can justify a pre-existing-failure
 follow-up. This repository had no published baseline at migration start.
@@ -50,6 +53,16 @@ follow-up. This repository had no published baseline at migration start.
 - Never call unsigned candidates production installers.
 
 ## Herdr work allocation
+
+Current repair round supersedes the completed migration assignments below:
+
+- p3 owns product source repairs for Windows file URI conversion, encoded network-path rejection and recent-entry display. Preserve every existing assertion.
+- p4 owns Android Gradle/plugin configuration, native-artifacts.yml Linux prerequisites and prepare_native.py. Use documented compatible versions without bypass flags.
+- p6 owns macOS Podfile, justified iOS settings or hosted diagnostics, and build_native.py. Coordinate native preparation with p4. Do not invent signing identities.
+- p5 owns hosted monitoring and read-only failure evidence. Dispatch only after a new confirmed publication.
+- Main owns planning/spec/evidence integration, static review, commits, the source push gate and target parity/ACK coordination. All source owners preserve originals externally before edits.
+
+Completed migration assignments:
 
 - p3: source preservation, privacy findings and original-to-sanitized map in isolation; no concurrent branch/index rewrites.
 - p4: portable Trellis allowlist, inventory, repository cloud policy and old-directory cleanup procedure.

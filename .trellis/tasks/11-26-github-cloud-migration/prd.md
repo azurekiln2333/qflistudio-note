@@ -4,7 +4,7 @@
 
 Publish a safe, complete and reproducible QFLINote repository, run all validation in GitHub Actions, compare the clean E-drive checkout to GitHub, and leave an evidence-backed handoff.
 
-## Baseline
+## Original baseline before publication
 
 - Source: D:/MyNewProjects/qfli_note. Target: E:/MyNewProjects/QFLIProjects/qflistudio-note. Canonical remote: https://github.com/azurekiln2333/qflistudio-note.git.
 - The repository is public and empty. The target checkout has an unborn main tracking the canonical GitHub origin. Both target fetch and push URLs point only to that origin.
@@ -27,13 +27,28 @@ Publish a safe, complete and reproducible QFLINote repository, run all validatio
 3. Use a narrow Trellis allowlist. Review every included task, research record, spec, journal entry and skill file for private or generated data. Redact private content while preserving useful progress. Do not force-add the entire Trellis directory.
 4. Account for each local and remote branch in research/branch-disposition.md. Keep main as the integration branch. Do not force-push, delete remote refs, or publish backup refs. Keep commit messages free of Co-Authored-By and Generated with trailers.
 5. Add only the canonical GitHub URL as origin. Submit every push using D:/MyNewProjects/_orchestra/push/qflistudio-note.json with the full commit and reasons for gate exceptions. Never run git push. Verify each gate result against GitHub main.
-6. Add GitHub workflows for cloud validation, native artifact production and six-platform installers. Check out the core repository at ../qflistudio-core using approved immutable revision 476a30acee21dc486ee2849dd8064a7be665e4d5. Update both pubspec path entries while retaining package/import identifier qfli_studio_core. The 2026-11-27 core-last decision requires completing this migration on that pin. Record a later CORE_REF bump as pending follow-up, not a migration blocker.
+6. Add GitHub workflows for cloud validation, native artifact production and six-platform installers. Check out core at ../qflistudio-core with approved migration revision 476a30acee21dc486ee2849dd8064a7be665e4d5. Preserve package/import identifier qfli_studio_core. The 2026-11-27 22:50 ruling counts the repository as migrated on this pin. Final delivery requires the coordinated CORE_REF bump and passing CI at the final published core SHA.
 7. Pin compatible official Flutter and OHOS Flutter revisions, DevEco/HarmonyOS tools, SDK/API, JDK, Node and ohpm. Record runner disk capacity before and after job-local cleanup. Fail clearly if the standard runner cannot build OHOS.
 8. Retain diagnostic and Flutter/native intermediate artifacts for 3 days. Retain candidate packages and required native transport payloads for 14 days. Do not upload SDK caches. Keep candidate status separate from signed production release status.
 9. Copy the shared cloud-only AGENTS.md policy verbatim from E:/MyNewProjects/QFLIProjects/AGENTS.md into the repository root outside the existing Trellis-managed block. Preserve the current Trellis and controlled-Chinese rules. Direct agents to the repository's named workflows.
 10. Fetch the accepted GitHub main into the existing target checkout using pull --ff-only. Check both fetch and push URL sets. Preserve unexpected files. Do not run output-producing commands in the target. Compare source, GitHub and target HEAD, tree IDs, tracked contents, durable Trellis inventory, ignore behavior, remotes, branches and clean statuses.
 11. Record exact QFLINote output paths and a safe preservation/cleanup procedure. Preserve individually reviewed and owned generated/private items in the dated external backup without deleting them. This task may inventory and document only. Do not alter local outputs or start, mount, unregister, delete or clean any WSL distribution or VHD.
 12. Send the evidence-backed handoff to target Codex w6S:p1 through Herdr. Require its independently observed SHA, tree and clean-status acknowledgement before marking handoff complete.
+13. Keep source w5Z:p1 as the sole writer and gate owner during repairs. Target w6S:p1 stays held and only fast-forwards after a confirmed gate PASS. Repair the three hosted assertion failures and native configuration failures in source with every existing assertion preserved. Forward exact core failure locations to its owner and await the final core wave for those compilation failures.
+
+## Accepted migration checkpoint and final delivery
+
+GitHub, source and target were independently matched at
+`bcd7c879d32ac95327f069b5d6fac5932c76765d`, tree
+`39170ce38fe662618d177b4a0c0f90af47758f7e`: 588 tracked files, 204 portable
+Trellis/skill files, clean worktrees and receiver ACK. This remains a historical
+checkpoint while authorized source repairs are in progress. Refresh parity and
+ACK after each new gated publication.
+
+The 22:50 ruling supersedes the earlier rule permitting final completion on the
+old core pin. Preserve `migrated.json` and the renamed `blocked-1.json` evidence.
+Write `done.json` only after the core wave and passing final-SHA CI. Pending core
+delivery does not revoke the accepted migration checkpoint.
 
 ## Acceptance criteria
 

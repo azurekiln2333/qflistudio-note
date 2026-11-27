@@ -187,7 +187,12 @@ abstract final class MarkdownResourcePolicy {
         // `file://localhost/C:/x` 的 host 会污染 Windows 路径（`\\localhost\C:\x`），
         // 先去掉回环主机再转路径。
         final normalized = uri.host.isEmpty ? uri : uri.replace(host: '');
-        value = normalized.toFilePath();
+        final isWindowsPath =
+            normalized.path.startsWith('/') &&
+            _windowsDrive.hasMatch(normalized.path.substring(1));
+        value = isWindowsPath
+            ? normalized.toFilePath(windows: true)
+            : normalized.toFilePath();
       } catch (_) {
         return null;
       }
@@ -201,7 +206,7 @@ abstract final class MarkdownResourcePolicy {
     // 解码后必须重新判定：编码过的 UNC（%5C%5Chost）也是网络文件系统。
     if (classify(value) != MarkdownResourceKind.localFile) return null;
     if (value.isEmpty) return null;
-    if (!p.isAbsolute(value)) {
+    if (!_windowsDrive.hasMatch(value) && !p.isAbsolute(value)) {
       if (baseDirectory == null || baseDirectory.isEmpty) return null;
       if (classify(baseDirectory) != MarkdownResourceKind.localFile) {
         return null;
@@ -236,7 +241,10 @@ abstract final class MarkdownResourcePolicy {
           : null;
     }
     try {
-      return Uri.file(path).toString();
+      final uri = _windowsDrive.hasMatch(path)
+          ? Uri.file(path, windows: true)
+          : Uri.file(path);
+      return uri.toString();
     } catch (_) {
       return null;
     }

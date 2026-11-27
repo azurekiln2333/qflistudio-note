@@ -15,7 +15,7 @@ This task owns QFLINote under D:/MyNewProjects/qfli_note and its corresponding E
 
 ## Shared-core dependency
 
-The package/import name remains `qfli_studio_core`. The sibling directory is `qflistudio-core`. The canonical remote is https://github.com/azurekiln2333/qflistudio-core.git, with `main` as its default branch. The owner reports GitHub run `45656065902` passed at approved immutable revision `476a30acee21dc486ee2849dd8064a7be665e4d5`. Under the 2026-11-27 core-last decision, finish this migration on that pin. Record a later coordinated CORE_REF bump as pending follow-up, not a blocker. In Actions, check out both repositories side by side under `QFLIProjects/qflistudio-note` and `QFLIProjects/qflistudio-core`. Update `pubspec.yaml` dependency and override paths from `../qfli_studio_core` to `../qflistudio-core`. Do not rename the Dart package/import identifier. Do not inspect or edit the core repository.
+The package/import name remains `qfli_studio_core`. The sibling directory is `qflistudio-core`. The canonical remote is https://github.com/azurekiln2333/qflistudio-core.git, with `main` as its default branch. The owner reports GitHub run `45656065902` passed at approved immutable revision `476a30acee21dc486ee2849dd8064a7be665e4d5`. The 2026-11-27 22:50 ruling accepts the migration checkpoint on that pin and requires final delivery after the coordinated core bump with passing CI. Hold core-caused compilation repairs for that wave. Forward exact failing locations to the core owner. In Actions, check out both repositories side by side under `QFLIProjects/qflistudio-note` and `QFLIProjects/qflistudio-core`. Preserve the Dart package/import identifier. Do not inspect or edit the sibling local repository or change its pin independently.
 
 ## Cloud workflows
 
@@ -31,6 +31,13 @@ The package/import name remains `qfli_studio_core`. The sibling directory is `qf
 The GitHub owner is a personal user account. The repository has no registered Actions runners. The existing capacity review records 14 GB storage for standard hosted Linux runners. The same review records a 100 GB minimum in the HarmonyOS command-line guide. Treat this mismatch as a build risk. The user selected a standard GitHub-hosted runner for the first OHOS attempt. Reclaim runner disk space before tool installation and the HAP build. Record available space before and after cleanup. Keep the cleanup scoped to the disposable runner. Report insufficient space as a blocker through Herdr. Do not claim the hosted runner meets the documented minimum. Do not purchase services. Do not create an organization. Do not move the repository.
 
 ## Target workspace and handoff
+
+The source coordinator remains the sole writer and gate owner under the 22:50
+ruling. Target Codex only receives a confirmed publication through fast-forward
+sync and independently checks parity. It must not edit, commit, push or run the
+gate. Source repairs cover the three failing assertions and native configuration;
+existing assertions remain intact. A completed migration checkpoint and pending
+final cloud acceptance are separate states.
 
 Include the parent AGENTS.md cloud policy verbatim outside the existing managed block in repository-root AGENTS.md. Preserve the existing writing and Trellis rules. Document the repository-specific workflow names separately.
 

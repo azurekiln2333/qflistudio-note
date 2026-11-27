@@ -117,6 +117,33 @@ Prefix a lazy continuation fixture with ordinary text when testing footnote HTML
 
 Wrong: intercept Markdown source with a second regex sanitizer in Tools, or export without the original directory. Correct: pass exact source to shared preview/export and use their centralized resource policy with `baseDirectory`. Wrong: assert `Image` exists. Correct: resolve its image stream and verify a decoded frame.
 
+## Host-independent offline file paths
+
+`MarkdownResourcePolicy.resolveLocalPath(raw, baseDirectory)` must recognize
+drive-qualified `file:` paths independently of the runner OS. Remove an allowed
+localhost authority before `toFilePath(windows: true)`. Keep absolute drive paths
+out of the host-relative base-directory branch. `exportImageSource` must use the
+same Windows syntax in `Uri.file` when serializing that result.
+
+Do not add another percent-decoding layer. Windows conversion rejects encoded
+backslashes inside a path segment; retain the existing null catch and prevent a
+failed file URI from entering the raw relative-path fallback. Remote authorities,
+UNC references, controls and unsupported schemes remain blocked by the existing
+central policy.
+
+`DocumentLocation.displayName` may use Windows basename semantics for a Windows
+absolute path that is not POSIX absolute. This affects display only. Preserve the
+stored path, key, explicit-name priority and rejection before filesystem probes.
+
+On GitHub, preserve the existing assertions in `markdown_offline_test.dart` for
+drive URI conversion and encoded network-path rejection, plus the UNC recent
+entry display/removal assertion in `note_recent_offline_test.dart`. Review the
+surrounding document/remote/data-image cases without weakening any assertion.
+
+Wrong: let a Linux runner turn a drive URI into `/C:/...` or turn a rejected URI
+back into an exported source. Correct: select path syntax explicitly and retain
+the existing fail-closed conversion path.
+
 ## Main editor contribution
 
 The Note profile supplies `inlineDocumentEditorFactory` for Markdown files.

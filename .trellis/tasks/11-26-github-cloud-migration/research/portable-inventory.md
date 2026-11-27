@@ -145,8 +145,22 @@ allowlisted file exceeded 5 MB or matched a hard-gate binary/cache path. Six
 edited JSON documents parsed as text. Neutral index/journal normalized comparison
 matched the originals except for the approved heading/path substitutions.
 
-The final exact allowlist is Main-owned and currently yields 203 expected files.
+The initial publication allowlist was Main-owned and yielded 203 expected files.
 Reconcile the effective allowlist and visible files at final staging. This
 inventory is not a claim that cloud CI passed, artifacts were accepted, target
 parity completed, or cleanup occurred. Migration acceptance and CI acceptance
 remain separate gates.
+
+## Post-publication inventory update
+
+Checkpoint `bcd7c879` added the exact allowlisted `ci-triage-45997044708.md`,
+bringing the independently verified portable inventory to 204 files: 158 Trellis
+and 46 skills. The current repair round adds only `ci-repair-round2.md`, giving an
+expected 205 files after integration. Reconcile this count at staging and target
+parity. Neighboring research files remain ignored unless separately reviewed.
+
+The focused history correction described above is complete. Final baseline
+`24928e9d0ba05b202956d5dc5c3fe0a73a81e357` preserves 38 commits and has zero
+reported residuals across the 583 reviewed blob/path pairs. Published migration
+commits descend from that corrected baseline. No further history rewrite is
+authorized or needed for this source repair round.
