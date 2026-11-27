@@ -24,13 +24,34 @@ Use a full immutable core commit supplied by its coordinator. Keep Dart identifi
 `qfli_studio_core` and both dependency paths rooted at `../qflistudio-core`.
 Record Note SHA, core SHA, tool revisions and platform in artifact provenance.
 
-The 2026-11-27 22:50 ruling keeps the migration checkpoint on `CORE_REF`
-`476a30acee21dc486ee2849dd8064a7be665e4d5`. Source is the sole writer and gate
-owner. Target only fast-forwards after a confirmed gate PASS. Forward core-caused
-compile errors to its owner and await the coordinated final core bump. Repair
-consumer assertions and native configuration in source now, preserving every
-assertion. Final `done.json` requires passing CI at the final published core SHA;
-pending core delivery does not invalidate `migrated.json`.
+The 2026-11-28 03:30 wave approves `CORE_REF`
+`8e031313ffc8d531c5a6b4d131f721f35da04c86`. Source is the sole writer and gate
+owner. Target only fast-forwards after a confirmed gate PASS. Preserve every
+assertion. Final `done.json` requires passing CI at this published core SHA;
+pending hosted acceptance does not invalidate a recorded migration checkpoint.
+
+Every real Flutter job must invoke the sibling core's
+`tool/ci/prepare_flutter_core.py` after SDK setup and before pub or compilation.
+Require the immutable framework revision, SDK root and PATH executables to agree.
+Official Flutter uses `--flavor official`; OHOS uses `--flavor ohos` with the
+Flutter fork root, never the HarmonyOS CLT root. Keep the helper's stdout JSON
+separate from stderr, retain its view hash and fail on nonzero exit. The OHOS
+result must preserve the native view. Synthetic audit fixtures and package-only
+jobs do not run this preparation.
+
+The hosted command is `python <core>/tool/ci/prepare_flutter_core.py --flavor
+<official|ohos> --sdk-root <flutter-root> --sdk-revision <40-char-framework-sha>`.
+Its success JSON contains `flavor`, `sdk_revision`, `core_root`, `view`, `changed`,
+`native_ohos_view_preserved` and `view_sha256`. The helper requires
+`GITHUB_ACTIONS=true` and `RUNNER_ENVIRONMENT=github-hosted`. Errors use stderr
+and exit 1; no report file or previous success may override that failure.
+
+After pub, require package_config roots for Note, core, vendored re_editor,
+vendored xterm and the selected Flutter SDK. Retain configuration and lock
+hashes with the preparation report in the existing hosted diagnostics. Core's
+direct vendor/xterm dependency propagates to Note; keep the existing re_editor
+override and do not add a competing xterm override. Recheck roots if a later
+build can resolve packages again. Generate lock data only on GitHub.
 
 Diagnostics and native/Flutter intermediates have 3-day retention. Candidate
 packages and required native transport payloads have 14-day retention. Do not
@@ -89,6 +110,8 @@ final-SHA CI after the final core wave. Repeat parity and ACK if SHA changes.
 | Signing credentials absent | Clearly labeled candidate where tooling permits; no production claim |
 | Hosted OHOS runner lacks capacity | Failed attempt with disk telemetry and explicit capacity blocker |
 | Core revision unavailable | Dependency blocker; never silently follow main |
+| Flutter PATH/root/revision or prepared core contract differs | Fail before pub or compilation; retain diagnostics |
+| Resolved core/vendor/Flutter root differs from the selected checkout | Fail before accepting compilation/package evidence |
 | Approved old core fails compilation during the held wave | Notify core owner with file:line; preserve migrated checkpoint; defer done until final core CI passes |
 | Source/remote/target SHA or tree differs | Parity incomplete; preserve all directories |
 | Target acknowledgement missing | Handoff incomplete |
@@ -121,6 +144,11 @@ nonempty and structurally valid, and emit checksums and input provenance. Inspec
 job conclusions and uploaded artifact metadata by API. Preserve original 19 specs,
 all reviewed durable task/research progress, portable helper sources and intended
 journal sessions. Review every newly included public file and reachable revision.
+
+For the core wave, inspect each real-SDK job's preparation and package-resolution
+reports. Require exact flavor/framework/core identity, vendored re_editor/xterm
+roots, and OHOS native-view preservation. A successful synthetic audit fixture
+does not establish these real-SDK contracts.
 
 For final parity compare source and target Git trees, tracked file contents, and
 clean statuses against the exact GitHub main SHA. Normalize Git-declared text line

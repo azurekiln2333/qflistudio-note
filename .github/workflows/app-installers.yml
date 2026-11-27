@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 env:
-  CORE_REF: 476a30acee21dc486ee2849dd8064a7be665e4d5
+  CORE_REF: 8e031313ffc8d531c5a6b4d131f721f35da04c86
   FLUTTER_VERSION: 3.50.1
   FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
   CI: 'true'
@@ -89,7 +89,7 @@ jobs:
       contents: read
     with:
       note_ref: ${{ github.sha }}
-      core_ref: 476a30acee21dc486ee2849dd8064a7be665e4d5
+      core_ref: 8e031313ffc8d531c5a6b4d131f721f35da04c86
       flutter_ref: adaf911c35c9136a7d18fc424d714c9ec7724e60
       flutter_version: 3.41.10-ohos-1.0.1
       engine_revision: 42d3d75a56efe1a2e9902f52dc8006099c45d937

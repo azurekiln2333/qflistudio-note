@@ -13,13 +13,13 @@ Reviewed: 2026-11-27. No build, test, package installation or artifact download 
 | Java setup | actions/setup-java v4.7.1 | `c5195efecf7bdfc987ee8bae7a71cb8b11521c00` | GitHub API tag commit |
 | Python setup | actions/setup-python v5.6.0 | `a26af69be951a213d495a4c3e4e4022e16d87065` | Official GitHub release and linked commit; selects Python 3.12 and logs the resolved patch version |
 | Official Flutter | 3.50.1 | `ae9b586f34a8443573f82ef57c3bf914a908cbf7` | `flutter/flutter` tag `3.50.1` resolves to commit |
-| Shared core | Approved migration baseline | `476a30acee21dc486ee2849dd8064a7be665e4d5` | Use for this migration. A later coordinated core revision bump is follow-up work, not a migration blocker. |
+| Shared core | Approved final wave | `8e031313ffc8d531c5a6b4d131f721f35da04c86` | 2026-11-28 03:30 ruling and core gate PASS. Required hosted preparation and final-SHA CI follow core-dependency.md. |
 | OHOS Flutter | 3.41.10-ohos-1.0.1 | `adaf911c35c9136a7d18fc424d714c9ec7724e60` | `zhongdaiqi/flutter_flutter` commit |
 | OHOS Flutter engine | Fork `bin/internal/engine.version` | `42d3d75a56efe1a2e9902f52dc8006099c45d937` | GitHub Contents API for the exact fork commit; blob SHA `60d29e1828723fa44284f192cc47ef499e5ce648` |
 
 The earlier proposed engine value `f6344b75dcf861d8bf1f1322780b8811f982e31a` does not match the pinned fork's `engine.version`. The caller passes the exact fork value above. The OHOS reusable workflow owner is coordinating the matching field.
 
-The candidate workflow uses only `workflow_dispatch`. It calls the OHOS reusable job with the immutable Note SHA, approved core migration baseline SHA, OHOS Flutter commit/version/engine, and `ohos-arm64`. It passes no signing secrets. Expected signing state is `candidate-unsigned`. A future coordinated core revision bump is follow-up work and does not block this migration.
+The candidate workflow uses only `workflow_dispatch`. It calls the OHOS reusable job with the immutable Note SHA, approved final-wave core SHA, OHOS Flutter commit/version/engine, and `ohos-arm64`. It passes no signing secrets. Expected signing state is `candidate-unsigned`. The approved wave requires explicit core preparation in each real-SDK producer; final CI remains pending until observed at that pin.
 
 ## Independent hosted audit helper checks
 

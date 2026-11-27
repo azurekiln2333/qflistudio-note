@@ -1,18 +1,22 @@
 # Shared-core dependency confirmation
 
-Date received through Herdr: 2026-11-26
+Current wave: 2026-11-28 03:30. Original confirmation received on 2026-11-26.
 
 - Canonical repository: https://github.com/azurekiln2333/qflistudio-core.git
 - Default branch: main
 - E-drive sibling directory: E:/MyNewProjects/QFLIProjects/qflistudio-core
 - Package/import identifier: qfli_studio_core
 - Required target sibling path: ../qflistudio-core
-- Approved migration revision: 476a30acee21dc486ee2849dd8064a7be665e4d5
-- The core coordinator reports GitHub Actions run 45656065902 succeeded on that revision.
-- The 2026-11-27 22:50 ruling supersedes the earlier completion rule. Note counts as migrated at the approved pin. Source owns repairs and the gate; target remains held. Core-caused compilation failures await the final core publication and coordinated CORE_REF bump. Final done.json requires passing CI at that final core SHA.
+- Approved final-wave revision: 8e031313ffc8d531c5a6b4d131f721f35da04c86. Core gate PASS confirmed by the 2026-11-28 03:30 second-wave ruling.
+- Historical migration baseline: 476a30acee21dc486ee2849dd8064a7be665e4d5. The core coordinator reported run 45656065902 succeeded on that revision; this is not final-wave acceptance.
+- The 2026-11-28 03:30 ruling releases the coordinated pin update and required consumer preparation. Source owns repairs and the gate; target only receives confirmed publications. Final done.json requires passing CI at the approved final core SHA.
 - The core coordinator reports that no QFLINote files were inspected or changed, and no local build/test/install was run.
 
-In a QFLINote workflow, check out both repositories into sibling directories with these names. Change both old relative paths in the QFLINote pubspec as part of migration; keep the existing package name. Confirm that the workflow token can fetch the core repository before relying on it.
+In a QFLINote workflow, check out both repositories into sibling directories with these names. Preserve the migrated pubspec paths and package name. The immutable core consumer-fixes.md and preparation source were read through the GitHub API at the approved wave SHA.
+
+Invoke the absolute sibling `tool/ci/prepare_flutter_core.py` from Note's cwd after SDK setup and before pub, analysis, tests or builds. Pass `--flavor official` for official Flutter and `--flavor ohos` for the Flutter OHOS fork. Pass the actual Flutter SDK root and full framework SHA, and require PATH to use the same SDK. The helper derives core root from its own file and emits JSON on stdout; errors use stderr and exit 1. Retain both separately. Official mode performs the guarded runner-only view preparation. OHOS validates and preserves the native view.
+
+Core now declares xterm directly at vendor/xterm. No Note xterm override is required; keep the re_editor override. Verify the actual post-pub core/re_editor/xterm/Flutter roots and record package-config/lock hashes. Synthetic audit-helper fixtures and package-only jobs are excluded from real-SDK preparation. No local execution or lock regeneration is authorized.
 
 ## Hosted failure locations forwarded to core
 

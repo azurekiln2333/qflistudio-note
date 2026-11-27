@@ -5,7 +5,12 @@
 The 2026-11-27 22:50 ruling accepts Note as migrated for the core release.
 Source w5Z:p1 remains the sole writer and gate owner. Target w6S:p1 is held.
 It may fast-forward only after a confirmed gate PASS and must not edit or push.
-Final `done.json` requires the final core wave and passing CI at that core SHA.
+Final `done.json` requires passing CI at wave-approved core
+`8e031313ffc8d531c5a6b4d131f721f35da04c86` under the 2026-11-28 03:30 ruling.
+The wave updates pins and required hosted preparation; it does not change the
+assertion/native repair source boundaries recorded below. See core-dependency.md
+for the exact consumer contract. Prior run evidence remains attributed to its
+original core and Note revisions.
 The prior blocked record is retained as `blocked-1.json` outside Git.
 
 Published checkpoint: `bcd7c879d32ac95327f069b5d6fac5932c76765d`, tree

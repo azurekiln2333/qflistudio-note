@@ -535,8 +535,19 @@ class OhosPipeline:
         excerpt = " ".join(tail.split())[-420:]
         return f"{label} failed (exit {code}); see diagnostics/logs" + (f": {excerpt}" if excerpt else "")
 
+    def check_core_integration(self, command: str, phase: str = "pub") -> None:
+        code, tail = self.run(f"core-{command}-{phase}.log", [
+            sys.executable, str(self.root / "tool/ci/prepare_core.py"), command,
+            "--flavor", "ohos", "--sdk-root", str(self.flutter_dir),
+            "--sdk-revision", self.flutter_ref, "--core-ref", self.core_ref,
+            "--evidence", str(self.diagnostics), "--phase", phase,
+        ], env=self.make_build_environment(), timeout=360)
+        if code != 0:
+            raise self.command_error("OHOS core preparation/package identity", code, tail)
+
     def prepare_and_build_hap(self, sdk_info: dict[str, Any]) -> None:
         self.phase = "OHOS hosted toolchain preparation"
+        self.check_core_integration("prepare")
         env = self.make_build_environment()
         ets_loader = next((path for path in self.sdk_root.rglob("ets-loader") if path.is_dir() and (path / "node_modules" / "typescript").is_dir() and (path / "node_modules" / "json5").is_dir()), None)
         if ets_loader is None:
@@ -576,6 +587,7 @@ class OhosPipeline:
         code, tail = self.run("flutter-pub-get.log", ["flutter", "pub", "get"], env=env, timeout=1800)
         if code != 0:
             raise self.command_error("Flutter dependency resolution", code, tail)
+        self.check_core_integration("verify")
         self.phase = "HAP build"
         build_mode = "release"
         code, tail = self.run("hap-build.log", [
@@ -584,6 +596,7 @@ class OhosPipeline:
         ], env=env, timeout=5400)
         if code != 0:
             raise self.command_error("unsigned OHOS HAP build", code, tail)
+        self.check_core_integration("verify", "hap")
         native_input = self.root / "ohos" / "entry" / "libs" / self.abi / "libapp.so"
         flutter_har = self.root / "ohos" / "har" / "flutter.har"
         if not native_input.is_file() or native_input.stat().st_size == 0:
@@ -693,6 +706,7 @@ class OhosPipeline:
             capacity = self.is_capacity_failure(tail)
             self.app_blocker = self.failure_text("genuine Hvigor App Pack build", code, tail, capacity)
             return
+        self.check_core_integration("verify", "app")
         if len(candidates) != 1:
             self.app_blocker = f"Hvigor assembleApp returned success but emitted {len(candidates)} App Pack files; expected exactly one genuine .app"
             return

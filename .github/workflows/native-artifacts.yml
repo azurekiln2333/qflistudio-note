@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  CORE_REF: 476a30acee21dc486ee2849dd8064a7be665e4d5
+  CORE_REF: 8e031313ffc8d531c5a6b4d131f721f35da04c86
   FLUTTER_VERSION: 3.50.1
   FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
   CI: 'true'
@@ -77,7 +77,9 @@ jobs:
           mkdir -p build/ci/native
           flutter --version --machine > build/ci/native/flutter-version.json
           python -c 'import json,os; d=json.load(open("build/ci/native/flutter-version.json")); assert d["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"'
+          python tool/ci/prepare_core.py prepare --evidence build/ci/native
           flutter pub get
+          python tool/ci/prepare_core.py verify --evidence build/ci/native
           python tool/ci/prepare_native.py "$PLATFORM"
       - name: Compile actual platform target and record transport
         env:
@@ -138,9 +140,12 @@ jobs:
       - name: Resolve the exact debug Flutter embedding and Android dependencies
         run: |
           set -euo pipefail
-          flutter --version --machine > build-flutter-version.json
-          python -c 'import json,os; d=json.load(open("build-flutter-version.json")); assert d["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"'
+          mkdir -p build/ci/native/android-offline-harness
+          flutter --version --machine > build/ci/native/android-offline-harness/flutter-version.json
+          python -c 'import json,os; d=json.load(open("build/ci/native/android-offline-harness/flutter-version.json")); assert d["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"'
+          python tool/ci/prepare_core.py prepare --evidence build/ci/native/android-offline-harness
           flutter pub get
+          python tool/ci/prepare_core.py verify --evidence build/ci/native/android-offline-harness
           python tool/ci/prepare_native.py android
           flutter build apk --debug --no-pub
       - name: Compile and exercise the offline handler with a negative control

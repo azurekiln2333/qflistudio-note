@@ -4,7 +4,7 @@
 
 1. Record the confirmed public visibility, hosted OHOS runner approach, and package formats in the planning documents.
 2. Audit current source, all refs, local and ignored outputs, Trellis files, signing fields, and target checkout. Do not run builds, tests, package resolution, or dependency installation.
-3. Use shared core URL https://github.com/azurekiln2333/qflistudio-core.git and approved immutable SHA 476a30acee21dc486ee2849dd8064a7be665e4d5 until its coordinator supplies the final wave. The 2026-11-27 22:50 ruling accepts migration on this pin. Forward exact core failure locations, hold core-caused compilation repairs for the coordinated bump, and require passing CI on the final core SHA before done.json. Do not substitute an unapproved revision.
+3. Use shared core URL https://github.com/azurekiln2333/qflistudio-core.git and wave-approved immutable SHA 8e031313ffc8d531c5a6b4d131f721f35da04c86. The 2026-11-28 03:30 ruling requires one focused commit updating all four workflow pin surfaces, current pin documentation and the core consumer contract. Invoke required hosted preparation before pub/analyze/tests/build, verify actual resolved vendor roots and SDK identity, then gate and refresh target parity/ACK. Require passing CI at this core SHA before done.json. Do not substitute an unapproved revision.
 4. Plan Windows Inno Setup EXE, Linux AppImage, macOS DMG, iOS IPA, Android APK/AAB, and OHOS HAP/App Pack. Plan standard GitHub-hosted runner disk cleanup before the first OHOS HAP build attempt. Report insufficient disk space as a blocker. Inventory signing requirements without reading or printing secret values. Mark platforms without signing keys for non-production candidate packages only.
 
 ## Phase B — sanitize and prepare
