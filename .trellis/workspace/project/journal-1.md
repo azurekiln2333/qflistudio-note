@@ -236,3 +236,29 @@ Integrated Markdown tools into the shared main editor and connected real bootstr
 ### Next Steps
 
 - Keep the broader offline-note-completeness task in progress. OHOS ArkUI compilation and device acceptance remain unverified. No packaging, HDC, installation or device launch in this source change.
+
+## Session 6: GitHub migration and hosted installer follow-up
+
+**Date**: 2026-11-28
+**Task**: GitHub cloud migration
+**Branch**: `main`
+
+Published `81c77c0a8508021ba9a1e141db23e3a2b6a7aca0` passed the push gate.
+Independent receiver ACK matched all 591 files and 205 portable records.
+Both worktrees were clean. Raw differences were limited to line endings.
+The approved core pin is `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+Hosted validation `46113301796` passed 433 Flutter tests and content checks.
+Both audit jobs, analysis and documentation lint passed.
+Installer `46148161687` passed five official native and package pipelines.
+Android's independent handler assertions and negative control passed.
+Candidates retain their signing and device-acceptance limitations.
+
+OHOS failed strict module-to-HAP `libapp.so` hash equality.
+The sole exact member and module input have equal sizes but different hashes.
+No HAP candidate was accepted. App Pack execution was not reached.
+The next source delta adds bounded stage diagnostics without changing equality.
+See the active task's `research/ci-repair-round2.md` for immutable evidence.
+
+Task status remains **in_progress** until final-SHA six-platform checks pass.
+All validation ran on GitHub. No local output or WSL cleanup occurred.

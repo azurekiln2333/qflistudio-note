@@ -545,6 +545,124 @@ class OhosPipeline:
         if code != 0:
             raise self.command_error("OHOS core preparation/package identity", code, tail)
 
+    def capture_libapp_diagnostics(self, boundary: str, env: dict[str, str] | None = None) -> None:
+        try:
+            self.capture_libapp_stages(boundary)
+            if env is not None:
+                self.capture_libapp_tools(env)
+        except (OSError, ValueError, OverflowError) as error:
+            # Retain a diagnostic failure without hiding a build or checksum failure.
+            message = f"libapp diagnostics failed at {boundary}: {type(error).__name__}"
+            self.errors.append(message)
+            print(f"::error::{message}", flush=True)
+
+    def capture_libapp_stages(self, boundary: str) -> None:
+        # These are observations, not alternate verifier inputs or inferred transforms.
+        intermediates = self.root / "ohos/entry/build/default/intermediates"
+        paths = [
+            self.root / f"build/ohos/intermediates/flutter/defaultRelease/{self.abi}/app.so",
+            self.root / f"ohos/entry/libs/{self.abi}/libapp.so",
+            self.root / f"build/native_assets/ohos/libs/{self.abi}/libapp.so",
+            self.root / "build/ohos/hap/entry-default-unsigned.hap",
+            self.root / "ohos/entry/build/default/outputs/default/entry-default-unsigned.hap",
+            *(intermediates / stage / "default" / self.abi / "libapp.so"
+              for stage in ("libs", "merged_native_libs", "stripped_native_libs")),
+        ]
+        # Unverified packaging-path hints are probed only if they exist.
+        # Hash observations cannot change expected_native or establish the writer.
+        scan: dict[str, Any] = {"entryLimit": 64, "truncated": False}
+        dart_build = self.root / ".dart_tool/flutter_build"
+        try:
+            if dart_build.is_dir() and not dart_build.is_symlink() and not dart_build.parent.is_symlink():
+                with os.scandir(dart_build) as entries:
+                    for index, entry in enumerate(entries):
+                        if index >= scan["entryLimit"]:
+                            scan["truncated"] = True
+                            break
+                        if entry.is_dir(follow_symlinks=False) and re.fullmatch(r"[0-9a-f]{32,64}", entry.name):
+                            paths.append(Path(entry.path) / self.abi / "app.so")
+        except OSError as error:
+            scan["errorType"] = type(error).__name__
+        files = []
+        remaining = 256 * 1024 * 1024
+        for path in paths[:32]:
+            record = diagnostic_file(self.root, path, min(128 * 1024 * 1024, remaining))
+            if "sha256" in record:
+                remaining -= record["sizeBytes"]
+            files.append(record)
+        evidence = {
+            "schemaVersion": 1, "boundary": boundary, "observedAtUnixNs": time.time_ns(),
+            "requestedABI": self.abi, "files": files, "dartBuildScan": scan,
+            "fileLimit": 32, "pathListTruncated": len(paths) > 32,
+            "hashedByteLimit": 256 * 1024 * 1024,
+            "meaning": "boundary observations only; mtimes do not identify a writer or prove a transform",
+        }
+        write_json(self.diagnostics / f"libapp-stages-{boundary}.json", evidence)
+        print("OHOS libapp stage evidence: " + json.dumps(evidence, sort_keys=True, separators=(",", ":")), flush=True)
+
+    def capture_libapp_tools(self, env: dict[str, str]) -> None:
+        files = []
+        sources = [
+            (self.root, "tool/ci/ohos_pipeline.py"),
+            (self.root, "ohos/hvigorfile.ts"), (self.root, "ohos/hvigorconfig.ts"),
+            (self.root, "ohos/entry/hvigorfile.ts"), (self.root, "ohos/entry/build-profile.json5"),
+            (self.root, "ohos/hvigor/hvigor-config.json5"), (self.root, "ohos/package.json"),
+            (self.flutter_dir, "packages/flutter_tools/hvigor/src/plugin/flutter-hvigor-plugin.ts"),
+            (self.flutter_dir, "packages/flutter_tools/lib/src/ohos/hvigor.dart"),
+            (self.flutter_dir, "packages/flutter_tools/lib/src/ohos/hvigor_utils.dart"),
+            (self.flutter_dir, "packages/flutter_tools/lib/src/build_system/targets/ohos.dart"),
+            (self.flutter_dir, "packages/flutter_tools/lib/src/base/build.dart"),
+            (self.flutter_dir, "packages/flutter_tools/lib/src/base/process.dart"),
+            (self.flutter_dir, "bin/internal/engine.version"),
+        ]
+        # Exact CLT layout probes. Missing paths remain missing, never a cache-wide search.
+        for directory in ("tool/hvigor/hvigor-ohos-plugin", "tool/hvigor/node_modules/@ohos/hvigor-ohos-plugin"):
+            for name in ("package.json", "src/tasks/worker/native-strip.js"):
+                sources.append((self.sdk_root, f"{directory}/{name}"))
+        for root, name in sources:
+            record = diagnostic_file(root, root / name, 4 * 1024 * 1024)
+            record["root"] = self.sanitized(str(root))
+            if name.endswith("package.json") and "sha256" in record:
+                try:
+                    package = json.loads((root / name).read_text(encoding="utf-8"))
+                    record["packageName"] = package.get("name")
+                    record["packageVersion"] = package.get("version")
+                except (OSError, ValueError, AttributeError) as error:
+                    record["packageErrorType"] = type(error).__name__
+            if name.endswith("native-strip.js") and "sha256" in record:
+                with (root / name).open("rb") as source:
+                    record["sourcePrefix"] = self.sanitized(source.read(4096).decode("utf-8", errors="replace"))
+                record["sourcePrefixLimitBytes"] = 4096
+            files.append(record)
+        executables = []
+        for name in ("flutter", "dart", "hvigorw", "ohpm", "node", "java"):
+            found = shutil.which(name, path=env.get("PATH", ""))
+            record = {"name": name, "invokedPath": self.sanitized(found) if found else None,
+                      "path": self.sanitized(str(Path(found).resolve())) if found else None}
+            if found and Path(found).is_file():
+                record["sizeBytes"] = Path(found).stat().st_size
+                if record["sizeBytes"] <= 32 * 1024 * 1024:
+                    record["sha256"] = sha256(Path(found))
+                else:
+                    record["hashStatus"] = "32-MiB-executable-limit-not-read"
+                if name == "hvigorw":
+                    with Path(found).open("rb") as source:
+                        prefix = source.read(4096)
+                    record["wrapperPrefixLimitBytes"] = 4096
+                    record["wrapperPrefixTruncated"] = record["sizeBytes"] > len(prefix)
+                    record["wrapperPrefix"] = (self.sanitized(prefix.decode("utf-8", errors="replace"))
+                                               if b"\0" not in prefix else "not a text wrapper")
+            executables.append(record)
+        evidence = {
+            "schemaVersion": 1, "flutterRef": self.flutter_ref, "engineRevision": self.engine_revision,
+            "cltTag": CLT_TAG, "executables": executables, "files": files,
+            "versionLogs": ["logs/hvigor-version.log", "logs/ohpm-version.log"],
+            "sourcePerFileLimitBytes": 4 * 1024 * 1024,
+            "executablePerFileLimitBytes": 32 * 1024 * 1024,
+        }
+        write_json(self.diagnostics / "libapp-tool-identity.json", evidence)
+        print("OHOS libapp tool evidence: " + json.dumps(evidence, sort_keys=True, separators=(",", ":")), flush=True)
+
     def prepare_and_build_hap(self, sdk_info: dict[str, Any]) -> None:
         self.phase = "OHOS hosted toolchain preparation"
         self.check_core_integration("prepare")
@@ -590,13 +708,16 @@ class OhosPipeline:
         self.check_core_integration("verify")
         self.phase = "HAP build"
         build_mode = "release"
+        self.capture_libapp_diagnostics("before-hap-build")
         code, tail = self.run("hap-build.log", [
-            "flutter", "build", "hap", f"--{build_mode}", "--no-codesign",
+            "flutter", "--verbose", "build", "hap", f"--{build_mode}", "--no-codesign",
             "--target-platform", self.architecture,
         ], env=env, timeout=5400)
+        self.capture_libapp_diagnostics("after-hap-build", env)
         if code != 0:
             raise self.command_error("unsigned OHOS HAP build", code, tail)
         self.check_core_integration("verify", "hap")
+        self.capture_libapp_diagnostics("after-core-hap-verify")
         native_input = self.root / "ohos" / "entry" / "libs" / self.abi / "libapp.so"
         if not native_input.is_file() or native_input.stat().st_size == 0:
             raise PipelineError(f"HAP build did not regenerate the required native libapp.so for {self.architecture}")
@@ -1038,6 +1159,70 @@ def module_manifest(archive: zipfile.ZipFile, names: list[str]) -> dict[str, Any
     return {"manifestPath": candidates[0], "moduleName": module["name"], "moduleType": module["type"], "abilityCount": len(module["abilities"]), "deviceTypes": module["deviceTypes"]}
 
 
+def diagnostic_file(root: Path, path: Path, byte_limit: int) -> dict[str, Any]:
+    result: dict[str, Any] = {"relativePath": path.relative_to(root).as_posix()}
+    try:
+        if any(part.is_symlink() for part in (path, *path.parents) if part.is_relative_to(root)):
+            return {**result, "status": "symlink-not-read"}
+        if not path.is_file():
+            return {**result, "status": "missing-or-not-file"}
+        info = path.stat()
+        result.update({"sizeBytes": info.st_size, "modifiedUnixNs": info.st_mtime_ns})
+        if info.st_size > byte_limit:
+            return {**result, "status": "byte-limit-not-read"}
+        result.update({"status": "observed", "sha256": sha256(path)})
+        if path.suffix == ".so":
+            with path.open("rb") as source:
+                result["headerHex"] = source.read(64).hex()
+    except (OSError, ValueError, OverflowError) as error:
+        result["status"] = "diagnostic-error"
+        result["errorType"] = type(error).__name__
+    return result
+
+
+def libapp_binary_difference(expected_native: Path, archive: zipfile.ZipFile, member: str) -> dict[str, Any]:
+    limit = 128 * 1024 * 1024
+    native_size = expected_native.stat().st_size
+    member_size = archive.getinfo(member).file_size
+    result: dict[str, Any] = {"byteLimit": limit, "nativeSizeBytes": native_size, "memberSizeBytes": member_size}
+    if max(native_size, member_size) > limit:
+        return {**result, "status": "byte-limit-not-compared"}
+    differing = 0
+    first = last = None
+    offset = 0
+    with expected_native.open("rb") as native, archive.open(member) as packaged:
+        result["nativeHeaderHex"] = native.read(64).hex()
+        result["packagedHeaderHex"] = packaged.read(64).hex()
+        result["headerLimitBytes"] = 64
+        native.seek(0)
+        packaged.seek(0)
+        while True:
+            left, right = native.read(1024 * 1024), packaged.read(1024 * 1024)
+            if not left and not right:
+                break
+            if left != right:
+                common = min(len(left), len(right))
+                count = sum(left[index] != right[index] for index in range(common))
+                differing += count + abs(len(left) - len(right))
+                begin = next((index for index in range(common) if left[index] != right[index]), common)
+                finish = (max(len(left), len(right)) - 1 if len(left) != len(right)
+                          else next(index for index in range(common - 1, -1, -1) if left[index] != right[index]))
+                if first is None:
+                    first = offset + begin
+                last = offset + finish
+            offset += max(len(left), len(right))
+        windows = []
+        for point in sorted({value for value in (first, last) if value is not None}):
+            start = max(0, point - 8)
+            native.seek(min(start, native_size))
+            packaged.seek(min(start, member_size))
+            windows.append({"offset": start, "nativeHex": native.read(32).hex(), "packagedHex": packaged.read(32).hex()})
+    result.update({"status": "compared", "differingByteCount": differing, "firstDifferingOffset": first,
+                   "lastDifferingOffset": last, "hexWindowLimitBytes": 32, "windows": windows,
+                   "meaning": "diagnostic only; no transform or checksum acceptance is inferred"})
+    return result
+
+
 def write_hap_libapp_diagnostics(
     destination: Path,
     root: Path,
@@ -1063,8 +1248,15 @@ def write_hap_libapp_diagnostics(
             }
             for name in members
         ]
+        difference = {"status": "not-compared", "reason": "requires one exact requested-ABI member"}
+        if members == [f"libs/{architecture_abi}/libapp.so"]:
+            try:
+                difference = libapp_binary_difference(expected_native, archive, members[0])
+            except (OSError, ValueError, OverflowError) as error:
+                difference = {"status": "diagnostic-error", "errorType": type(error).__name__}
     evidence = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "binaryDifference": difference,
         "requestedABI": architecture_abi,
         "hap": {
             "relativePath": relative(root, hap_path),

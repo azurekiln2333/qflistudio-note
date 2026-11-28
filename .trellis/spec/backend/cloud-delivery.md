@@ -126,6 +126,17 @@ Use checkout-relative file paths. Preserve this evidence when verification fails
 A mismatch remains fatal and must expose both digests before candidate staging.
 Do not switch inputs or weaken equality without evidence of the actual build path.
 
+If module and HAP member hashes differ, record independent AOT, module and
+packaging-stage paths and hashes at the HAP process boundaries. Keep probes
+bounded to declared paths and immediate build entries. Record selected tool and
+plugin versions with source hashes. Missing probes remain missing evidence.
+Enable verbose commands to expose the actual task order and native transform.
+For the sole exact member, bounded raw headers and byte-difference offsets may
+help distinguish transformations. They never define the expected checksum.
+Do not infer stripping from equal sizes or from another toolchain version.
+Diagnostic failures must not bypass the existing strict verifier or turn its
+failure into success. Keep App Pack acceptance and production signing separate.
+
 For migration evidence record exact SHA/tree, remote fetch/push URLs, clean status,
 branch disposition, run ID/job conclusions, artifact names/checksums/expiry,
 signing limitations, cleanup holds and receiver acknowledgement. Keep secrets and

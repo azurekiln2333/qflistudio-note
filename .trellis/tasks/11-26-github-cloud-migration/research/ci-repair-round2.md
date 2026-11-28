@@ -1,5 +1,66 @@
 # Source repair round after accepted migration
 
+## Hosted follow-up at 81c77c0
+
+Published Note `81c77c0a8508021ba9a1e141db23e3a2b6a7aca0` passed the gate.
+Its tree is `5a17ccef1b58a13ae27608c957b61c1ecd24cce1`.
+Independent source and receiver comparisons matched 591 tracked entries.
+Both checkpoints were clean, with 205 portable Trellis and skill files.
+Raw comparison found 80 equal files and 511 line-ending-only differences.
+Core remains `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+Validation `46113301796`, attempt 1, passed all three jobs.
+Flutter passed 433 tests. Content checks passed 220 examples.
+The analyzer and documentation lint passed.
+The Windows audit job ran all 46 helper tests with actual PowerShell 7.
+Ubuntu considered the same suite and skipped 13 Windows-only cases.
+
+Installer `46148161687`, attempt 1, ended with 11 successful jobs.
+OHOS job `140988670349` and summary job `140991202598` failed.
+All five official native producers and candidate package jobs passed.
+The independent Windows Android harness also passed.
+It retained 23 handler assertions and the expected negative control.
+The exact JDK selector resolved to Temurin runtime `21.0.13+9-LTS`.
+Java, JAVA_HOME and Flutter's JDK configuration agreed on both runners.
+
+| Candidate | Package-file SHA-256 |
+| --- | --- |
+| Android AAB | `6e02dd0424f44cf9487951f2ee93a919efe96bf87397b87b32231cd1675fe0ef` |
+| Android APK | `63db03a3e07d2fd10b9cc18b14000b9dca77b9e7e5ad23eea225f0acd16e693f` |
+| macOS DMG | `51f276b4e9383274a2741741ee1ad53008d1591eadafa286ae10f412949fa2bf` |
+| iOS IPA | `042e6b1f2a1860340df45442db3d5b97bc229f7f01b46aa238b263657e15de4b` |
+| Linux AppImage | `a6e557bfc2b97c3e9624fa54e9eecd0f622e39e397e70eb21ca1936dcf673359` |
+| Windows EXE | `d59771db5725440a6e50fb8785152f6e0a7a31af0278ed7e55f748c07a51a450` |
+
+These are file hashes from hosted provenance, not artifact ZIP digests.
+All candidates retain `installable=false` and `productionReady=false`.
+Android uses an ephemeral debug key. iOS remains unsigned and non-installable.
+macOS lacks Developer ID and notarization. Windows lacks Authenticode.
+Linux remains unsigned. No device or production acceptance is implied.
+Candidate and native transport artifacts retain 14 days on GitHub.
+Diagnostics and intermediate artifacts retain three days.
+
+The OHOS HAP contains one exact `libs/arm64-v8a/libapp.so` member.
+It and `ohos/entry/libs/arm64-v8a/libapp.so` are 16,745,392 bytes.
+Their hashes differ:
+
+- Module input: `fb6b5d56df2bf1fef32ec1e1e21d8baadcdb60c30fef74e7a1d7f05463b98afe`.
+- HAP member: `02bd1da438dce4113390eba33de94d88b17d3d288a8e5d8583e730beb4ccb635`.
+- Whole HAP: `8d4c18a5fe65aabac357d61027668bce21e643b04504de72acf201fd659da6fa`.
+
+Strict equality failed before candidate staging and App Pack execution.
+No OHOS candidate artifact exists. Disk capacity was sufficient in this run.
+The completed log exposes no native transform command or stage hashes.
+The sole matching member rules out member ambiguity for this run.
+Equal sizes do not establish stripping or any other transformation.
+
+The next helper change collects bounded HAP-stage and tool identity evidence.
+It adds verbose build output and bounded byte-difference metadata.
+It retains the same independent module input and fatal checksum comparison.
+It does not derive expected bytes from the HAP or alter the pinned core.
+New source requires a new gated SHA and actual hosted validation.
+Six-platform completion remains open. No local validation or artifact download ran.
+
 ## Hosted follow-up at eb033c0
 
 Published Note `eb033c062fe0689d18895b1888d195b7d7ec9ad1` passed the gate and

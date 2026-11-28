@@ -25,7 +25,7 @@
 
 13. Verify both fetch and push URL sets in the E-drive checkout; keep only the canonical GitHub origin. Preserve unexpected files. Fetch main and use pull --ff-only; handle the verified unborn checkout without reset or force. Do not run any output-producing validation in the target.
 14. Compare commit SHA, tree ID, tracked file hashes, branch/tag inventory, remote URL set, Trellis files, artifact exclusions, and clean working-tree status.
-15. Inventory exact local generated paths. After parity, preserve eligible QFLINote-owned generated files and reviewed private material under the dated external backup, retaining relative paths and verifying content manifests. Never delete. Do not follow junctions into SDKs or shared workspaces. List every owner-reported WSL guest in the cleanup procedure and leave each untouched.
+15. Inventory exact local generated paths. Current authorization is inventory-only. Keep existing outputs and preservation backups in place. Do not relocate or delete files without separate approval. Do not follow junctions into SDKs or shared workspaces. List every owner-reported WSL guest in the cleanup procedure and leave each untouched.
 16. Send SHA/tree, clean statuses, remote URLs, workflow/run IDs, artifact names/signing status, rule locations, backup disposition, cleanup scope and remaining blockers to Herdr w6S:p1. Record its independent ACK. Preserve migrated.json and historical blocked-1.json. Append progress outside Git and write done.json only after final core-wave CI passes. Target remains held between confirmed publications; source owns all repairs and gate requests.
 
 ## Validation and safety gates
@@ -54,7 +54,20 @@ follow-up. This repository had no published baseline at migration start.
 
 ## Herdr work allocation
 
-Current repair round supersedes the completed migration assignments below:
+The current 81c77c0 follow-up uses these disjoint assignments:
+
+- p3 owns independent parity and external receipt updates.
+- p4 reviews Android evidence and the frozen OHOS diagnostic proposal.
+- p5 alone monitors hosted CI and dispatches after exact-SHA duplicate checks.
+- p6 owns only `tool/ci/ohos_pipeline.py` for bounded OHOS diagnosis and repair.
+- Main owns durable evidence, specs, integration, commits and the push gate.
+
+The exact 81c77c0 receiver ACK is accepted. Later source edits are separate.
+The target remains held until the next confirmed publication.
+Validation 46113301796 passed. Installer 46148161687 passed five platforms.
+OHOS strict checksum failure prevents six-platform completion.
+
+Historical assertion/native repair assignments:
 
 - p3 owns product source repairs for Windows file URI conversion, encoded network-path rejection and recent-entry display. Preserve every existing assertion.
 - p4 owns Android Gradle/plugin configuration, native-artifacts.yml Linux prerequisites and prepare_native.py. Use documented compatible versions without bypass flags.
