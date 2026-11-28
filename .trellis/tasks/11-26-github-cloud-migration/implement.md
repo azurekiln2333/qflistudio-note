@@ -54,18 +54,23 @@ follow-up. This repository had no published baseline at migration start.
 
 ## Herdr work allocation
 
-The current 81c77c0 follow-up uses these disjoint assignments:
+The current 31a837be follow-up uses these disjoint assignments:
 
 - p3 owns independent parity and external receipt updates.
-- p4 reviews Android evidence and the frozen OHOS diagnostic proposal.
+- p4 completed the Android review. The existing native reviewer checks the helper.
 - p5 alone monitors hosted CI and dispatches after exact-SHA duplicate checks.
-- p6 owns only `tool/ci/ohos_pipeline.py` for bounded OHOS diagnosis and repair.
+- p6 completed bounded OHOS diagnosis, then stopped at a provider turn limit.
+- Main owns the helper correction after the explicit writer transfer.
+- The existing independent native reviewer checks the frozen helper and docs.
 - Main owns durable evidence, specs, integration, commits and the push gate.
 
-The exact 81c77c0 receiver ACK is accepted. Later source edits are separate.
+The exact 31a837be receiver ACK is accepted. Later source edits are separate.
 The target remains held until the next confirmed publication.
-Validation 46113301796 passed. Installer 46148161687 passed five platforms.
-OHOS strict checksum failure prevents six-platform completion.
+Validation 46162019642 passed. Installer 46163220402 passed five platforms.
+OHOS diagnostics show the independent stripped-stage bytes match the HAP member.
+The module is an earlier input with a different hash.
+The bounded repair selects the exact packaging-stage file and keeps equality fatal.
+New-SHA hosted HAP and App Pack acceptance remain required.
 
 Historical assertion/native repair assignments:
 

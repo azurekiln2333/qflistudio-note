@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 6
-- **Last Active**: 2026-11-28
+- **Total Sessions**: 7
+- **Last Active**: 2026-11-29
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~264 | Active |
+| `journal-1.md` | ~287 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 7 | 2026-11-29 | OHOS packaging-stage checksum diagnosis | `31a837be` | `main` |
 | 6 | 2026-11-28 | GitHub migration and hosted installer follow-up | `81c77c0` | `main` |
 | 5 | 2026-10-27 | Main Markdown editor and native OHOS startup | `7d6b30d`, `6193fa9` | `main` |
 | 4 | 2026-10-26 | Apple document readiness and release checkpoint | `d49f48c` | `main` |

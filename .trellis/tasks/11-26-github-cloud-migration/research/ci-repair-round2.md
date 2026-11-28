@@ -1,5 +1,81 @@
 # Source repair round after accepted migration
 
+## Hosted stage evidence at 31a837be
+
+Published Note `31a837be3d0c0f3e139dcc0e81712bf7b2cd4e60` passed the gate.
+Its tree is `9a45ab628fc7ea84ad3690dfd431f2f250277b1c`.
+Independent receiver ACK and parity completed on 2026-11-29.
+Both clean snapshots match all 591 entries and 205 portable files.
+All 492 distinct blobs match. Raw differences remain line endings only.
+Core remains `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+Validation `46162019642`, attempt 1, passed all three jobs.
+Flutter passed 433 tests. Content passed 220 examples and 22 lessons.
+Analysis, documentation lint and both 46-case audit suites passed.
+Ubuntu skipped the 13 Windows-only fixtures. Windows used PowerShell 7.
+Installer `46163220402`, attempt 1, ended with 11 successes and two failures.
+All five official native and candidate package pipelines passed.
+OHOS job `141034961467` failed strict equality before HAP staging.
+Summary job `141037487745` correctly failed. App Pack was not reached.
+
+| Candidate | Package-file SHA-256 |
+| --- | --- |
+| Android AAB | `31d5b08151ff9213976b1ae2e52d31abdaa76b781a480ea499ea743fdbb87300` |
+| Android APK | `c0e24cdc547cdc67d3afc56288291ed0fefae98b2a14f5df56c815421d7b8998` |
+| macOS DMG | `a3bf38af72f03ae485f54f14a318d405c6996e21ab7900b7d564b7c33ac95ad9` |
+| iOS IPA | `2605cddd90f122e8891e77cc6102e738f60d2935e8409caefe788c63513962b4` |
+| Linux AppImage | `3c2b83a24cfd1b40372c17e4edb7421b81e74ce1590b257c97756450c7cd73f9` |
+| Windows EXE | `d6fbf849a73825d82c0817ccdd976e79811b40b26043d96571ca5a8cf84ff8c1` |
+
+Candidate artifacts expire on 2026-12-12 and retain 14 days on GitHub.
+All retain `installable=false` and `productionReady=false`.
+Android uses the runner debug key. iOS remains unsigned and non-installable.
+macOS lacks Developer ID/notarization. Windows lacks Authenticode.
+Linux is unsigned. Device acceptance remains unverified on all platforms.
+
+The diagnostic change exposed one entry FlutterTask and later entry tasks:
+`ProcessLibs`, `DoNativeStrip`, `CacheNativeLibs`, then `PackageHap`.
+The AOT generator also ran with `--strip` before these packaging tasks.
+That earlier option did not make its bytes equal to the final member.
+
+| Observed stage | SHA-256 |
+| --- | --- |
+| AOT, module and intermediate `libs` | `fb6b5d56df2bf1fef32ec1e1e21d8baadcdb60c30fef74e7a1d7f05463b98afe` |
+| Independent `stripped_native_libs` and sole HAP member | `02bd1da438dce4113390eba33de94d88b17d3d288a8e5d8583e730beb4ccb635` |
+| Whole HAP | `b52f15ecba3de705dea612a8509595e001e4c607c7d82f4c9a21bfb1971a7a62` |
+
+Each library is 16,745,392 bytes. The HAP is 48,591,979 bytes.
+The module and member differ at 91 bytes, from offset 16744594 to 16745328.
+Their first 64 bytes match. The bounded windows show section-name differences.
+The probed native-asset libapp path is absent.
+Post-core-verification hashes are unchanged.
+The exact native-strip executable and implementation were not captured.
+Task order and stage hashes support the input-stage correction.
+They do not establish the uncaptured transform command or algorithm.
+
+The expected packaging input is the independent file at:
+`ohos/entry/build/default/intermediates/stripped_native_libs/default/<ABI>/libapp.so`.
+It was absent before HAP build and present afterwards with the member's hash.
+The hosted cleanup removes the entry build tree before this build.
+The proposed repair requires this exact nonempty file and rejects symlinks.
+It keeps the original module requirement and module/member diagnostics.
+The strict verifier compares the packaging-stage input with the HAP member.
+Missing input or unequal hashes remain fatal. There is no fallback input.
+Expected bytes never come from the HAP. Core and signing gates remain unchanged.
+The retained module binary and its provenance keep their original meaning.
+
+The complete hosted OHOS log has SHA-256
+`bf74d2a8c0729e8e892aefea80d3b13266e58c010f5504a6c06fee3320e6aa47`.
+The extracted diagnostic JSON has SHA-256
+`59ac7c970449c70c5df7bb1bc84d417936e7d6d19724a855f65d1e7fa0a13ac1`.
+The independent receiver receipt has SHA-256
+`bf2d555d5fa0971c4ee45367354ac632f4461ec2dbd37a84d4b64e7c6c80f032`.
+The complete hosted receipt has SHA-256
+`76095d6b8f84b1b10e30825070b2ff848933ed87daad31fcee02a17ed7f16be4`.
+These identify external text evidence. No artifact payload was downloaded.
+The repair needs independent review and new-SHA hosted acceptance.
+All candidate signing and device limitations remain open.
+
 ## Hosted follow-up at 81c77c0
 
 Published Note `81c77c0a8508021ba9a1e141db23e3a2b6a7aca0` passed the gate.

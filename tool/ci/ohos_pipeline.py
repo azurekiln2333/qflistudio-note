@@ -721,6 +721,20 @@ class OhosPipeline:
         native_input = self.root / "ohos" / "entry" / "libs" / self.abi / "libapp.so"
         if not native_input.is_file() or native_input.stat().st_size == 0:
             raise PipelineError(f"HAP build did not regenerate the required native libapp.so for {self.architecture}")
+        # Hvigor packages this independent post-strip stage, not the module input.
+        # clear_generated_inputs removes the entry build tree before this build.
+        packaged_native_input = (self.root / "ohos/entry/build/default/intermediates"
+                                 / "stripped_native_libs/default" / self.abi / "libapp.so")
+        if any(path.is_symlink() for path in (packaged_native_input, *packaged_native_input.parents)):
+            raise PipelineError("OHOS packaging-stage libapp input or ancestor is a symlink")
+        if not packaged_native_input.is_file() or packaged_native_input.stat().st_size == 0:
+            raise PipelineError(f"HAP build did not regenerate the exact packaging-stage libapp.so for {self.abi}")
+        packaged_native_evidence = {
+            "relativePath": relative(self.root, packaged_native_input),
+            "sizeBytes": packaged_native_input.stat().st_size,
+            "sha256": sha256(packaged_native_input),
+            "role": "independent Hvigor packaging-stage input; never extracted from HAP",
+        }
         # The pinned TypeScript Hvigor plugin consumes split SDK HARs in place.
         # Only buildHar copies them into a project; buildHap does not do so.
         runtime_cache = self.flutter_dir / "bin" / "cache" / "artifacts" / "engine" / f"{self.architecture}-{build_mode}"
@@ -751,8 +765,9 @@ class OhosPipeline:
             hap_candidates[0],
             self.abi,
             native_input,
+            packaged_native_evidence,
         )
-        self.hap_info = verify_hap(hap_candidates[0], self.abi, native_input)
+        self.hap_info = verify_hap(hap_candidates[0], self.abi, packaged_native_input)
         expected_hap_sha256 = self.hap_info["sha256"]
         self.dist.mkdir(parents=True, exist_ok=True)
         shutil.copy2(hap_candidates[0], self.hap_path)
@@ -761,6 +776,8 @@ class OhosPipeline:
         self.hap_info["sourceOutput"] = relative(self.root, hap_candidates[0])
         self.hap_info["path"] = relative(self.root, self.hap_path)
         self.hap_info["flutterNativeLibrarySha256"] = sha256(native_input)
+        self.hap_info["flutterNativeLibraryPath"] = relative(self.root, native_input)
+        self.hap_info["packagedNativeLibrary"] = packaged_native_evidence
         self.hap_info["flutterRuntimeInputs"] = runtime_inputs
         self.stage_verified_hap()
 
@@ -1180,10 +1197,26 @@ def diagnostic_file(root: Path, path: Path, byte_limit: int) -> dict[str, Any]:
     return result
 
 
-def libapp_binary_difference(expected_native: Path, archive: zipfile.ZipFile, member: str) -> dict[str, Any]:
+def hap_libapp_members(archive: zipfile.ZipFile, architecture_abi: str) -> list[zipfile.ZipInfo]:
+    # Keep duplicate ZIP entries distinct and reject aliases to the canonical path.
+    return [member for member in archive.infolist()
+            if not member.is_dir()
+            and Path(member.filename.replace("\\", "/")).name == "libapp.so"
+            and architecture_abi in member.filename.replace("\\", "/")]
+
+
+def select_hap_libapp(archive: zipfile.ZipFile, architecture_abi: str) -> zipfile.ZipInfo:
+    members = hap_libapp_members(archive, architecture_abi)
+    expected_name = f"libs/{architecture_abi}/libapp.so"
+    if len(members) != 1 or members[0].filename != expected_name or members[0].file_size == 0:
+        raise PipelineError(f"HAP must contain exactly one non-empty canonical {expected_name}; duplicates and alternate paths are rejected")
+    return members[0]
+
+
+def libapp_binary_difference(expected_native: Path, archive: zipfile.ZipFile, member: zipfile.ZipInfo) -> dict[str, Any]:
     limit = 128 * 1024 * 1024
     native_size = expected_native.stat().st_size
-    member_size = archive.getinfo(member).file_size
+    member_size = member.file_size
     result: dict[str, Any] = {"byteLimit": limit, "nativeSizeBytes": native_size, "memberSizeBytes": member_size}
     if max(native_size, member_size) > limit:
         return {**result, "status": "byte-limit-not-compared"}
@@ -1229,6 +1262,7 @@ def write_hap_libapp_diagnostics(
     hap_path: Path,
     architecture_abi: str,
     expected_native: Path,
+    packaged_native_evidence: dict[str, Any],
 ) -> dict[str, Any]:
     native = {
         "relativePath": relative(root, expected_native),
@@ -1236,27 +1270,31 @@ def write_hap_libapp_diagnostics(
         "sha256": sha256(expected_native),
     }
     with zipfile.ZipFile(hap_path) as archive:
-        members = [
-            name for name in zip_names(archive)
-            if Path(name).name == "libapp.so" and architecture_abi in name
-        ]
+        members = hap_libapp_members(archive, architecture_abi)
         member_records = [
             {
-                "name": name,
-                "sizeBytes": len(data := archive.read(name)),
+                "name": member.filename,
+                "sizeBytes": len(data := archive.read(member)),
                 "sha256": hashlib.sha256(data).hexdigest(),
             }
-            for name in members
+            for member in members
         ]
+        selected = None
+        selection_error = None
+        try:
+            selected = select_hap_libapp(archive, architecture_abi)
+        except PipelineError as error:
+            selection_error = str(error)
         difference = {"status": "not-compared", "reason": "requires one exact requested-ABI member"}
-        if members == [f"libs/{architecture_abi}/libapp.so"]:
+        if selected is not None:
             try:
-                difference = libapp_binary_difference(expected_native, archive, members[0])
+                difference = libapp_binary_difference(expected_native, archive, selected)
             except (OSError, ValueError, OverflowError) as error:
                 difference = {"status": "diagnostic-error", "errorType": type(error).__name__}
     evidence = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "binaryDifference": difference,
+        "binaryDifferenceInputs": "pre-packaging module versus canonical HAP member; diagnostic only",
         "requestedABI": architecture_abi,
         "hap": {
             "relativePath": relative(root, hap_path),
@@ -1264,10 +1302,13 @@ def write_hap_libapp_diagnostics(
             "sha256": sha256(hap_path),
         },
         "regeneratedInput": native,
+        "regeneratedInputRole": "pre-packaging module; retained independently of strict expected input",
+        "packagingInput": packaged_native_evidence,
         "requestedAbiLibappMembers": member_records,
-        "selectedMember": members[0] if members else None,
-        "selection": "first archive-order member matching basename libapp.so and requested ABI",
-        "comparison": "strict regenerated-input SHA-256 equals selected HAP member SHA-256",
+        "selectedMember": selected.filename if selected is not None else None,
+        "selection": "one non-empty canonical requested-ABI member; duplicate and alternate paths rejected",
+        "selectionError": selection_error,
+        "comparison": "strict independent packaging-input SHA-256 equals canonical HAP member SHA-256",
     }
     write_json(destination, evidence)
     print(
@@ -1282,9 +1323,7 @@ def verify_hap_archive(archive: zipfile.ZipFile, architecture_abi: str,
                        expected_native: Path | None = None) -> dict[str, Any]:
     names = zip_names(archive)
     module = module_manifest(archive, names)
-    app_libraries = [name for name in names if Path(name).name == "libapp.so" and architecture_abi in name]
-    if not app_libraries:
-        raise PipelineError(f"HAP lacks the {architecture_abi} Flutter application library")
+    app_library = select_hap_libapp(archive, architecture_abi)
     runtime_libraries = [name for name in names if Path(name).name == "libflutter.so" and architecture_abi in Path(name).parts]
     if len(runtime_libraries) != 1 or archive.getinfo(runtime_libraries[0]).file_size == 0:
         raise PipelineError(f"HAP must contain one non-empty {architecture_abi} Flutter runtime library")
@@ -1294,20 +1333,20 @@ def verify_hap_archive(archive: zipfile.ZipFile, architecture_abi: str,
     native_digest = None
     if expected_native:
         native_digest = sha256(expected_native)
-        packaged_digest = hashlib.sha256(archive.read(app_libraries[0])).hexdigest()
+        packaged_digest = hashlib.sha256(archive.read(app_library)).hexdigest()
         if native_digest != packaged_digest:
             raise PipelineError(
-                "HAP native libapp.so checksum differs from the library regenerated by this runner; "
+                "HAP native libapp.so checksum differs from the independent packaging-stage input; "
                 f"requested ABI={architecture_abi}; regenerated sha256={native_digest}; "
-                f"selected member={app_libraries[0]} sha256={packaged_digest}"
+                f"selected member={app_library.filename} sha256={packaged_digest}"
             )
     return {
         "verified": True,
         "format": "HAP",
         "module": module,
         "architectureAbi": architecture_abi,
-        "applicationLibrary": app_libraries[0],
-        "applicationLibrarySha256": hashlib.sha256(archive.read(app_libraries[0])).hexdigest(),
+        "applicationLibrary": app_library.filename,
+        "applicationLibrarySha256": hashlib.sha256(archive.read(app_library)).hexdigest(),
         "runtimeLibrary": runtime_libraries[0],
         "runtimeLibrarySha256": hashlib.sha256(archive.read(runtime_libraries[0])).hexdigest(),
         "runtimeLibraryBytes": archive.getinfo(runtime_libraries[0]).file_size,

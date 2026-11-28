@@ -118,10 +118,12 @@ existing libapp checksum, assets and module checks. Retain real project compiler
 outputs separately and preserve verified-HAP staging when App Pack later fails.
 
 Before HAP verification, write `hap-libapp-checksum.json` in hosted diagnostics.
-Record the requested ABI and regenerated input path, byte count and SHA-256.
+Record the requested ABI and independent expected path, byte count and SHA-256.
 Record the selected HAP path, byte count and SHA-256.
-List matching `libapp.so` members in archive order with names, sizes and hashes.
-Identify the member selected by the existing verifier and print the JSON once.
+List matching `libapp.so` entries with their own names, sizes and hashes.
+Require one nonempty canonical `libs/<ABI>/libapp.so` entry.
+Reject duplicate entries and alternate requested-ABI libapp paths.
+Use the same ZIP entry identity in diagnostics and verification.
 Use checkout-relative file paths. Preserve this evidence when verification fails.
 A mismatch remains fatal and must expose both digests before candidate staging.
 Do not switch inputs or weaken equality without evidence of the actual build path.
@@ -136,6 +138,24 @@ help distinguish transformations. They never define the expected checksum.
 Do not infer stripping from equal sizes or from another toolchain version.
 Diagnostic failures must not bypass the existing strict verifier or turn its
 failure into success. Keep App Pack acceptance and production signing separate.
+
+Run `46163220402` establishes the packaging-stage input for the pinned toolchain.
+The independent file is
+`ohos/entry/build/default/intermediates/stripped_native_libs/default/<ABI>/libapp.so`.
+Use only that exact requested-ABI path after the fresh HAP build.
+Require a nonempty file and reject symlinks in the file or its ancestors.
+The existing hosted cleanup must remove the entry build tree before compilation.
+Keep the pre-packaging module required and retain its separate hash/diff evidence.
+Pass the independent packaging-stage file to `verify_hap` as `expected_native`.
+Missing or empty stage input is fatal. No fallback or HAP-derived input is allowed.
+Keep module provenance and retained module bytes distinct from expected-stage data.
+Schema 3 diagnostics retain `regeneratedInput` for the pre-packaging module.
+`packagingInput` records the independent expected stage path, size and hash.
+The module/member `binaryDifference` remains observational.
+HAP provenance keeps `flutterNativeLibrarySha256` as the module hash.
+`flutterNativeLibraryPath` and `packagedNativeLibrary` identify both stages.
+Equality remains a full SHA-256 comparison before any HAP candidate staging.
+Observed task names and hashes do not identify an uncaptured strip executable.
 
 For migration evidence record exact SHA/tree, remote fetch/push URLs, clean status,
 branch disposition, run ID/job conclusions, artifact names/checksums/expiry,
@@ -173,7 +193,9 @@ final-SHA CI after the final core wave. Repeat parity and ACK if SHA changes.
 | Target acknowledgement missing | Handoff incomplete |
 | Private content found | Preserve externally and redact before any publication |
 | Verified HAP followed by App Pack or diagnostic failure | Preserve HAP/provenance upload eligibility; fail incomplete packaging |
-| Regenerated libapp and selected HAP member hashes differ | Retain pre-comparison evidence and fail before candidate staging |
+| Independent packaging-stage libapp and HAP member hashes differ | Retain both digests and fail before candidate staging |
+| Exact packaging-stage input is missing, empty or linked | Fail without fallback or candidate staging |
+| HAP libapp entry is duplicate, empty or noncanonical | Fail before candidate staging |
 | Infrastructure-only hosted failure | Rerun failed jobs once; fix workflow configuration if repeated |
 | Migration-caused hosted failure | Fix source, use the push gate, and refresh SHA/parity/ACK |
 | Failure proven on pre-migration GitHub main | Record immutable baseline evidence and a follow-up; do not invent a baseline |
@@ -219,6 +241,9 @@ App Pack packaging or evidence is incomplete.
 
 For a HAP checksum mismatch, inspect both file digests and every matching member.
 Confirm that the pre-comparison JSON survives and no candidate is accepted.
+On the next hosted run, require the exact packaging-stage digest to equal the
+sole requested-ABI member. Keep module and stage evidence separately attributable.
+Missing, empty, linked or unequal stage inputs must remain hard failures.
 
 ## 7. Wrong and correct
 

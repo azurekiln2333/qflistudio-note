@@ -262,3 +262,26 @@ See the active task's `research/ci-repair-round2.md` for immutable evidence.
 
 Task status remains **in_progress** until final-SHA six-platform checks pass.
 All validation ran on GitHub. No local output or WSL cleanup occurred.
+
+## Session 7: OHOS packaging-stage checksum diagnosis
+
+**Date**: 2026-11-29
+**Task**: GitHub cloud migration
+**Branch**: `main`
+
+Published `31a837be3d0c0f3e139dcc0e81712bf7b2cd4e60` passed its gate.
+Full source/target parity and the independent receiver ACK matched 591 files.
+Hosted validation `46162019642` passed all three jobs and 433 Flutter tests.
+Installer `46163220402` again passed five official platform candidates.
+OHOS job `141034961467` retained its strict checksum failure.
+
+Verbose tasks and hashes establish different inputs before and after native stripping.
+The independent stripped-native stage matches the sole HAP libapp member.
+The module and AOT outputs share the earlier hash and remain separate evidence.
+The bounded repair requires the exact independent packaging-stage file.
+It retains fatal equality, provenance, core identity and signing limits.
+No expected bytes are taken from the HAP. App Pack acceptance remains required.
+
+See the active task's `research/ci-repair-round2.md` for immutable evidence.
+The task remains **in_progress** pending the repair's hosted acceptance.
+All execution and artifacts remain on GitHub. Local work was source/text/Git only.
