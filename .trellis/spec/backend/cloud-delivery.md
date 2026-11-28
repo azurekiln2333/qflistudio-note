@@ -73,8 +73,10 @@ must reject mismatches before seed creation. Never bypass Flutter dependency
 validation. The Linux runner must resolve libsecret-1 >= 0.18.4 through
 `libsecret-1-dev` before native compilation.
 
-Run Android build tools with pinned Temurin `21.0.13+9`, while retaining Java
-and Kotlin bytecode targets at 17. AGP 9.3.1's lint calls Java 21 collection APIs.
+Run Android build tools with Temurin runtime `21.0.13+9`, selected through
+setup-java's exact catalog SemVer `21.0.13+9.0.LTS`. Build metadata must match
+the action catalog. The shorter runtime display version does not match it.
+Retain Java and Kotlin bytecode targets at 17. AGP 9.3.1's lint calls Java 21 APIs.
 Select the same JDK through `flutter config --jdk-dir "$JAVA_HOME"` and retain
 runtime/configuration evidence. Do not disable lint to hide runtime mismatch.
 The independent Windows harness resolves an explicit `QFLI_KOTLINC` first,
@@ -115,6 +117,15 @@ Require nonempty requested-ABI libflutter.so in the produced HAP, alongside the
 existing libapp checksum, assets and module checks. Retain real project compiler
 outputs separately and preserve verified-HAP staging when App Pack later fails.
 
+Before HAP verification, write `hap-libapp-checksum.json` in hosted diagnostics.
+Record the requested ABI and regenerated input path, byte count and SHA-256.
+Record the selected HAP path, byte count and SHA-256.
+List matching `libapp.so` members in archive order with names, sizes and hashes.
+Identify the member selected by the existing verifier and print the JSON once.
+Use checkout-relative file paths. Preserve this evidence when verification fails.
+A mismatch remains fatal and must expose both digests before candidate staging.
+Do not switch inputs or weaken equality without evidence of the actual build path.
+
 For migration evidence record exact SHA/tree, remote fetch/push URLs, clean status,
 branch disposition, run ID/job conclusions, artifact names/checksums/expiry,
 signing limitations, cleanup holds and receiver acknowledgement. Keep secrets and
@@ -151,6 +162,7 @@ final-SHA CI after the final core wave. Repeat parity and ACK if SHA changes.
 | Target acknowledgement missing | Handoff incomplete |
 | Private content found | Preserve externally and redact before any publication |
 | Verified HAP followed by App Pack or diagnostic failure | Preserve HAP/provenance upload eligibility; fail incomplete packaging |
+| Regenerated libapp and selected HAP member hashes differ | Retain pre-comparison evidence and fail before candidate staging |
 | Infrastructure-only hosted failure | Rerun failed jobs once; fix workflow configuration if repeated |
 | Migration-caused hosted failure | Fix source, use the push gate, and refresh SHA/parity/ACK |
 | Failure proven on pre-migration GitHub main | Record immutable baseline evidence and a follow-up; do not invent a baseline |
@@ -193,6 +205,9 @@ On GitHub, verify that a failed App Pack or intermediate-copy operation cannot
 clear the already staged verified HAP outputs. Candidate retention must not rely
 on diagnostic collection succeeding. The job still reports failure when required
 App Pack packaging or evidence is incomplete.
+
+For a HAP checksum mismatch, inspect both file digests and every matching member.
+Confirm that the pre-comparison JSON survives and no candidate is accepted.
 
 ## 7. Wrong and correct
 

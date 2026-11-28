@@ -1,5 +1,44 @@
 # Source repair round after accepted migration
 
+## Hosted follow-up at eb033c0
+
+Published Note `eb033c062fe0689d18895b1888d195b7d7ec9ad1` passed the gate and
+independent receiver parity at tree `394f7af745acf1e669f10dea72144801830b4eec`.
+Both clean checkpoints matched 591 tracked entries and 205 portable files.
+Core remains `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+Validation `46085918727` passed all 433 Flutter tests, analyzer, content checks
+and both audit-helper jobs. The strict capsule and phone-workspace tests pass.
+Controlled-language lint then reported 27 findings in `research/ci-implementation.md`.
+Its checker also counts English prose. Shorten physical lines and remove prose
+semicolons while retaining code references, numbers and historical limitations.
+
+Installer `46086189285` passed Linux, Windows, iOS and macOS native transports
+and candidate packages. They remain unsigned/non-production, with iOS
+non-installable. Android's producer and Windows harness stopped at setup-java.
+The action requires exact build metadata, so select `21.0.13+9.0.LTS` from its
+catalog for the same Temurin runtime. Keep target 17 bytecode and every harness
+assertion. No Android build or harness assertion ran in that attempt.
+
+OHOS compiled an unsigned HAP and cleared the earlier runtime-HAR check.
+The strict packaged `libapp.so` checksum differed from the selected regenerated
+library. No HAP or App Pack was accepted. Diagnose the exact generated path and
+packaging transformation before changing evidence selection. Keep integrity
+checks strict. These deterministic failures do not justify infrastructure retries.
+
+The pinned plugin copies AOT output into the entry module without changing bytes.
+Existing hosted logs omit the selected archive member and both file digests.
+They do not prove stripping, wrong member selection or another transformation.
+The next helper delta only records pre-comparison checksum diagnostics.
+It retains the existing selected input, member ordering and strict comparison.
+The JSON records the requested ABI, relative input/HAP paths, sizes and hashes.
+It lists every matching member and identifies the selected member.
+Both hashes also appear in the mismatch error. Candidate staging remains blocked.
+The new run must establish the missing facts before any corrective path change.
+
+The next source changes need a new gated SHA, hosted results and refreshed
+receiver parity. The earlier checkpoint and all run evidence remain preserved.
+
 ## Hosted follow-up at 845fe879
 
 Published Note `845fe879edf23dc2a4a6567ac0f34f2dcbcd76df` uses approved core
