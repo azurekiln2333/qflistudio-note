@@ -285,3 +285,35 @@ No expected bytes are taken from the HAP. App Pack acceptance remains required.
 See the active task's `research/ci-repair-round2.md` for immutable evidence.
 The task remains **in_progress** pending the repair's hosted acceptance.
 All execution and artifacts remain on GitHub. Local work was source/text/Git only.
+
+## Session 8: Six-platform hosted candidate verification
+
+**Date**: 2026-11-29
+**Task**: GitHub cloud migration
+**Branch**: `main`
+
+Published `42f0a42c02a5791413ab62eda7a4efc119ba6220` passed its gate.
+Independent parity and the actual receiver ACK matched all 591 tracked files.
+Both frozen snapshots were clean, with 205 portable Trellis and skill files.
+Core remains `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+Validation `46173467568` passed all three jobs and 433 Flutter tests.
+Installer `46173644065` passed all 13 resulting jobs in attempt 2.
+Exactly one failed-jobs retry followed a proven macOS SDK connection reset.
+Seven jobs executed again. Six earlier successful results were carried forward.
+The independent receipt review reconciled all eight candidate package hashes.
+OHOS HAP and App Pack remain outputs of attempt 1 job `141067390356`.
+The independent packaging stage and sole canonical HAP member have equal hashes.
+Original module provenance remains separate. Strict rejection remains intact.
+
+The final hosted receipt has SHA-256
+`5a5ad448db5b629f1c90ef34194c333e7aafb85a650f03256c4445cde13b9d8e`.
+See the task's `research/ci-repair-round2.md` for file hashes and artifact expiry.
+Candidate success does not establish signing, device or production acceptance.
+No local validation, artifact download, output deletion or WSL action occurred.
+
+The final documentation commit requires its own gate, hosted checks and ACK.
+Tracked task status remains **in_progress** with final acceptance pending.
+After those checks pass, external receipts close the migration at that exact SHA.
+The coordinator approved keeping this frozen task directory and status unchanged.
+No further evidence-only commit or archive move follows final acceptance.

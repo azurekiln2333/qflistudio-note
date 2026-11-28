@@ -1,5 +1,143 @@
 # Source repair round after accepted migration
 
+## Verified candidate checkpoint at 42f0a42c
+
+This checkpoint was independently accepted on 2026-11-29.
+Note is `42f0a42c02a5791413ab62eda7a4efc119ba6220`.
+Its tree is `9e3cd35c92cb3c37d86ab67d24bc9b5677a24b3c`.
+Core is `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+The matching publication gate passed at 02:00:24 +08.
+Source and target snapshots were clean and index-stable.
+All 591 entries and 492 distinct blobs matched in both checkouts.
+The 205 portable files comprise 159 Trellis files and 46 skill files.
+Raw comparison found 80 equal files and 511 line-ending-only differences.
+No other difference was found. Both origin URL sets were canonical GitHub.
+The receiver delivered one independent ACK for this exact SHA and tree.
+
+Validation `46173467568`, attempt 1, passed all three jobs.
+Flutter passed 433 tests. Content passed 220 examples and 22 lessons.
+All four tutorials passed. Analysis and documentation lint passed.
+The analyzer retained 29 informational deprecation notices.
+Both audit suites considered 46 cases. Ubuntu skipped 13 Windows-only cases.
+Windows ran with actual PowerShell 7.
+
+Installer `46173644065`, attempt 1, had ten successes and three failures.
+macOS job `141067390501` failed while downloading the official Flutter SDK.
+The completed text reports curl exit 56 and a peer connection reset.
+The curl progress showed `643M/2045M` before the failure.
+No core preparation or compilation was reached in that job.
+The macOS package and required summary failed downstream.
+The source lead classified this as infrastructure-only from immutable text.
+
+Exactly one failed-jobs retry was accepted at 2026-11-28 18:33:03 UTC.
+Attempt 2 reached success at 18:38:37 UTC with all 13 jobs successful.
+Seven jobs actually ran again. Six earlier successes were carried forward.
+Their new display IDs do not identify new executions or new OHOS payloads.
+
+| Execution | Producing evidence |
+| --- | --- |
+| macOS native, attempt 2 | `141076207053` |
+| Linux package, attempt 2 | `141077590340` |
+| macOS package, attempt 2 | `141077590342` |
+| Android package, attempt 2 | `141077590348` |
+| iOS package, attempt 2 | `141077590352` |
+| Windows package, attempt 2 | `141077590370` |
+| Required summary, attempt 2 | `141077717722` |
+| Windows native, carried from attempt 1 | `141067390419` |
+| Linux native, carried from attempt 1 | `141067390600` |
+| iOS native, carried from attempt 1 | `141067390543` |
+| Android native, carried from attempt 1 | `141067390544` |
+| Android offline harness, carried from attempt 1 | `141067390555` |
+| OHOS HAP and App Pack, carried from attempt 1 | `141067390356` |
+
+All real-SDK lanes verified the selected Note, core and Flutter revisions.
+They verified resolved core, re_editor, xterm and Flutter roots before acceptance.
+Official Flutter is `ae9b586f34a8443573f82ef57c3bf914a908cbf7`.
+Compiler evidence contains 120 Windows files and 34 Linux files.
+It also contains 16 iOS files, 202 Android files and 494 macOS files.
+The macOS app built successfully and the CocoaPods guard passed.
+The DMG passed hdiutil verification.
+Android retained 23 actual handler assertions and its intended negative control.
+The exact Temurin selector resolved to runtime `21.0.13+9-LTS`.
+JAVA_HOME, java.home and Flutter's configured JDK agreed on both runners.
+
+OHOS now requires the fixed independent stripped-native packaging-stage file.
+The exact requested-ABI stage and sole canonical HAP member are 16,745,392 bytes.
+Both have SHA-256
+`02bd1da438dce4113390eba33de94d88b17d3d288a8e5d8583e730beb4ccb635`.
+The original module keeps its distinct provenance and retained bytes.
+Its SHA-256 is
+`fb6b5d56df2bf1fef32ec1e1e21d8baadcdb60c30fef74e7a1d7f05463b98afe`.
+The 91-byte module/member difference remains diagnostic evidence only.
+Missing, empty or linked stage inputs remain fatal without fallback.
+Duplicate, empty or noncanonical HAP members remain rejected.
+Expected bytes never come from the HAP. A full SHA-256 mismatch remains fatal.
+The exact strip executable and algorithm remain unobserved.
+HAP and App Pack verification, staging and upload succeeded in attempt 1.
+Core roots and the OHOS native view passed the before/after checks.
+The final summary confirms package success and App Pack availability.
+
+These eight hashes identify package files, not artifact ZIP archives.
+The six official files were packaged in attempt 2.
+The two OHOS files remain outputs of attempt 1 job `141067390356`.
+
+| Candidate | Package-file SHA-256 |
+| --- | --- |
+| Windows EXE | `c9c0b84fdb3c9a14746e0988ed55cb5b4968027d55829a5b57c69ebf2c13a8c8` |
+| Linux AppImage | `2a9a298a6df67ec486c464ead478ed64be0b60aba86838c36f4ef764132e64d0` |
+| macOS DMG | `80c705fc60bc0d95169c16d6d2cad7902f443ae2eabee59e6be728a52a68facd` |
+| iOS IPA | `bdb648594434745b7f900173020910c6286d0c264236d119dac58d9f46cc9014` |
+| Android AAB | `37070149cdc73da4062f2d97e3f1753695fc48cbff858a29b50fb3fcc9799bfa` |
+| Android APK | `85006f5260b0569515ed62802bcad67b70c96af84c86307e043501e62fbd33c1` |
+| OHOS HAP | `4899d8965737f02b8036d9a8c9b74eac515667dbc2153bf007cd1cb806303c90` |
+| OHOS App Pack | `640baaf581d4415f2f8ab8d09368c5a9fdd371eda0b9b97a7c69a4a6b67fcd2d` |
+
+| Candidate artifact | ID | Expiry in UTC |
+| --- | --- | --- |
+| qflistudio-note-windows-candidate | `15276530211` | 2026-12-12 18:38:25 |
+| qflistudio-note-linux-candidate | `15276445411` | 2026-12-12 18:38:13 |
+| qflistudio-note-macos-candidate | `15275816909` | 2026-12-12 18:38:20 |
+| qflistudio-note-ios-candidate | `15275379906` | 2026-12-12 18:38:16 |
+| qflistudio-note-android-candidate | `15276306249` | 2026-12-12 18:38:14 |
+| qflistudio-note-ohos-candidate-ohos-arm64 | `15274797606` | 2026-12-12 18:09:24 |
+
+Candidate and native transport retention is 14 days.
+Diagnostic and compiler-intermediate retention is three days.
+Attempt 1 preserves 19 artifact records and 13 complete job texts.
+Attempt 2 records 12 new artifacts and the 19 earlier artifacts.
+Its seven executed job texts are separate from the six carried results.
+Package file hashes, artifact digests and expiries were independently reconciled.
+All packages remain candidates. Signing and device acceptance are not established.
+Windows lacks Authenticode. macOS lacks Developer ID and notarization.
+Linux and OHOS are unsigned. iOS lacks signing and provisioning.
+Android uses an ephemeral debug key. No production release is claimed.
+
+The frozen final hosted receipt has SHA-256
+`5a5ad448db5b629f1c90ef34194c333e7aafb85a650f03256c4445cde13b9d8e`.
+The complete parity receipt has SHA-256
+`274774fee1eaf1cd6a4499385b59816e514d3cf7916787654ea498cf6c3997be`.
+The independent receiver evidence has SHA-256
+`b72185fdfede99820b8b55b5a5c715d3fffa83756399e2ba1a18d3d113de1575`.
+Independent final receipt review passed without attribution or checksum findings.
+The earlier branch disposition and private backups remain preserved.
+The 2026-11-28 cleanup recheck retained the same nine ignored paths.
+No local output, source workspace, private backup or WSL guest was removed.
+All validation and artifact generation ran on GitHub.
+Only API metadata and completed log text were read locally.
+
+### Final publication boundary
+
+This report records acceptance of `42f0a42c`, not of a later documentation commit.
+The final six-file documentation commit requires its own exact gate PASS.
+It also requires automatic validation and one deduplicated installer run.
+Its target parity and actual receiver ACK must identify that new SHA.
+Final external receipts must bind its own jobs, files, signing limits and approval.
+Actual failures remain blockers. Earlier results cannot be relabeled.
+Keep tracked task status `in_progress` until that evidence exists externally.
+After acceptance, external `done.json` records closure without another commit.
+It must disclose the intentionally unchanged tracked task status.
+No archive move or additional evidence-only commit is part of this closeout.
+
 ## Hosted stage evidence at 31a837be
 
 Published Note `31a837be3d0c0f3e139dcc0e81712bf7b2cd4e60` passed the gate.

@@ -54,7 +54,38 @@ follow-up. This repository had no published baseline at migration start.
 
 ## Herdr work allocation
 
-The current 31a837be follow-up uses these disjoint assignments:
+### Accepted checkpoint and final documentation publication
+
+The 2026-11-29 checkpoint at `42f0a42c` passed independent receipt review.
+Validation `46173467568` passed all three jobs.
+Installer `46173644065` attempt 2 passed all 13 resulting jobs.
+One infrastructure-only failed-jobs retry resolved the macOS SDK download failure.
+Seven jobs executed again. Six successful results came from attempt 1.
+All eight package hashes and artifact expiries match their producing evidence.
+OHOS strict equality and both package formats passed in attempt 1.
+Signing, device and production acceptance remain unverified.
+Full parity and the actual receiver ACK for this checkpoint are complete.
+
+The coordinator approved one final six-file Trellis documentation commit.
+Main owns the report, PRD, implementation plan, task metadata and journal/index.
+The existing reviewer must approve its frozen exact diff before commit.
+Use the existing exact push gate and keep the source clean.
+P5 alone checks exact-SHA duplicates and observes automatic validation.
+P5 may dispatch one installer workflow for the newly published SHA if absent.
+P3 owns independent parity. The receiver sends one actual changed-SHA ACK.
+Require the new SHA's validation, all six package candidates and receipt review.
+Do not attribute the earlier `42f0a42c` runs to that documentation commit.
+
+Task metadata stays `in_progress` with final publication acceptance pending.
+After all final checks pass, record closure in external CI and handoff receipts.
+External `done.json` must name the final SHA and explain the frozen task status.
+Do not make another evidence-only commit or move the task into the archive.
+Any actual final-SHA failure remains a blocker requiring its normal resolution.
+All previous receipts, private backups and inventory-only cleanup holds remain.
+
+### Earlier repair assignments
+
+The earlier 31a837be follow-up used these disjoint assignments:
 
 - p3 owns independent parity and external receipt updates.
 - p4 completed the Android review. The existing native reviewer checks the helper.

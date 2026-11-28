@@ -52,18 +52,39 @@ delivery does not revoke the accepted migration checkpoint.
 
 ## Acceptance criteria
 
+The checked criteria below describe the independently verified checkpoint on
+2026-11-29 at `42f0a42c02a5791413ab62eda7a4efc119ba6220`.
+Validation `46173467568` passed. Installer `46173644065` attempt 2 passed.
+Its 13 successful results contain seven new executions and six carried results.
+The final receipt binds all eight files to their actual producing attempts.
+See `research/ci-repair-round2.md` for hashes, signing limits and receiver evidence.
+
 - [x] Public visibility, standard hosted OHOS first attempt, selected package formats, exact signing backup, and original-history bundle are recorded.
-- [ ] The reviewed public tree and every published revision contain no credentials, signing values, private paths, device identifiers, private records, build outputs or caches.
-- [ ] All intended source and portable Trellis progress are present in GitHub. Runtime/local metadata and generated data are excluded.
-- [ ] Every branch has a disposition. Published main is the reviewed source main, and all commits satisfy trailer rules.
-- [ ] Only the canonical GitHub remote is configured in source and target. Each publication has a successful external gate result and matching GitHub main.
-- [ ] Three GitHub workflows cover cloud validation, native intermediates and all six candidate installer formats. Runs record results, artifact names, retention, and signing state.
-- [ ] OHOS runner cleanup records free space before and after. Capacity failure is explicit and causes no paid/account change.
-- [ ] A fresh clone resolves the pinned shared core from the qflistudio-core sibling path and retains package name qfli_studio_core.
-- [ ] Root AGENTS.md carries the shared cloud-only policy and preserves existing project instructions.
-- [ ] Source, published and target HEAD/tree/content match. Source and target working trees are clean, and the target Codex acknowledgement is recorded.
-- [ ] The old-output procedure lists exact paths and shared WSL boundaries. This migration deletes no local output or WSL data.
-- [ ] No local build, test, analyze, dependency-install, simulator, or artifact-download command runs.
+- [x] The reviewed public tree and every published revision contain no credentials, signing values, private paths, device identifiers, private records, build outputs or caches.
+- [x] All intended source and portable Trellis progress are present in GitHub. Runtime/local metadata and generated data are excluded.
+- [x] Every branch has a disposition. Published main is the reviewed source main, and all commits satisfy trailer rules.
+- [x] Only the canonical GitHub remote is configured in source and target. Each publication has a successful external gate result and matching GitHub main.
+- [x] Three GitHub workflows cover cloud validation, native intermediates and all six candidate installer formats. Runs record results, artifact names, retention, and signing state.
+- [x] OHOS runner cleanup records free space before and after. Capacity failure is explicit and causes no paid/account change.
+- [x] A fresh clone resolves the pinned shared core from the qflistudio-core sibling path and retains package name qfli_studio_core.
+- [x] Root AGENTS.md carries the shared cloud-only policy and preserves existing project instructions.
+- [x] Source, published and target HEAD/tree/content match. Source and target working trees are clean, and the target Codex acknowledgement is recorded.
+- [x] The old-output procedure lists exact paths and shared WSL boundaries. This migration deletes no local output or WSL data.
+- [x] No local build, test, analyze, dependency-install, simulator, or artifact-download command runs.
+
+### Final documentation publication acceptance
+
+- [ ] The final documentation commit passes its exact publication gate.
+- [ ] Its own cloud validation and six-platform installer evidence pass review.
+- [ ] Its own source/target parity and actual receiver ACK are complete.
+- [ ] External `done.json` records that final SHA and independent receipt approval.
+
+These final conditions remain pending in the committed task metadata.
+The coordinator approved external closure after they pass.
+Keep the task directory and tracked `in_progress` status at the validated commit.
+The external completion record must explain this intentional frozen status.
+Do not make another evidence-only commit or archive move after final validation.
+Candidate success never establishes production signing or device acceptance.
 
 ## Out of scope
 

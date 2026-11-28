@@ -21,6 +21,20 @@
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
-  "meta": {}
+  "notes": "The 42f0a42c migration and hosted candidate checkpoint is independently verified. Final documentation publication acceptance remains pending. External done.json closes only after that final SHA passes its own hosted checks, parity, receiver ACK and independent receipt review. Keep this directory and tracked in_progress status frozen at the validated final commit.",
+  "meta": {
+    "implementation_verified": true,
+    "verified_candidate_sha": "42f0a42c02a5791413ab62eda7a4efc119ba6220",
+    "verified_candidate_tree": "9e3cd35c92cb3c37d86ab67d24bc9b5677a24b3c",
+    "verified_core_sha": "8e031313ffc8d531c5a6b4d131f721f35da04c86",
+    "validation_run": 46173467568,
+    "installer_run": 46173644065,
+    "installer_attempt": 2,
+    "candidate_verification": "complete at the recorded SHA",
+    "receipt_sha256": "5a5ad448db5b629f1c90ef34194c333e7aafb85a650f03256c4445cde13b9d8e",
+    "final_publication_acceptance": "pending",
+    "closure_record": "external done.json after final-SHA acceptance",
+    "signing_device_production_acceptance": "not established",
+    "archive_move": false
+  }
 }
