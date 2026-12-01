@@ -167,6 +167,17 @@
 !/tasks/11-26-github-cloud-migration/research/ohos-ci-implementation.md
 !/tasks/11-26-github-cloud-migration/research/final-review.md
 
+# Approved Note rollout records; runtime/session data remains excluded.
+!/tasks/12-02-product-rollout/task.json
+!/tasks/12-02-product-rollout/prd.md
+!/tasks/12-02-product-rollout/design.md
+!/tasks/12-02-product-rollout/implement.md
+!/tasks/12-02-product-rollout/implement.jsonl
+!/tasks/12-02-product-rollout/check.jsonl
+!/tasks/12-02-product-rollout/research/ui-audit.md
+!/tasks/12-02-product-rollout/research/rollout-review.md
+!/tasks/12-02-product-rollout/completion.md
+
 # Reviewed, neutral five-session workspace; identity-named originals stay local.
 !/workspace/index.md
 !/workspace/project/index.md
