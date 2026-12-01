@@ -12,7 +12,21 @@ tests, lint, analysis and dependency/SDK installation only on GitHub-hosted runn
 - `.github/workflows/cloud-validation.yml`: source validation and Flutter tests.
 - `.github/workflows/native-artifacts.yml`: native and Flutter intermediate output.
 - `.github/workflows/app-installers.yml`: six-platform candidate packaging.
-- `.github/workflows/ohos-build.yml`: reusable hosted OHOS build called by packaging.
+- `.github/workflows/ohos-build.yml`: reusable and directly triggered hosted OHOS build.
+
+All four workflows accept pull requests. Code and workflow changes require green
+PR workflows before merge. Direct OHOS events use the event SHA and the same
+immutable default core/Flutter/engine pins as the packaging caller. Reusable
+calls preserve their explicit inputs. Never skip OHOS on PR events while reporting
+the six-platform installer workflow as successful.
+
+The central signer reads `.github/release-artifacts.json` schema 1 on main.
+Both platforms identify `app-installers.yml`. Android selects
+`qflistudio-note-android-candidate` and `*.apk`. OHOS selects
+`qflistudio-note-ohos-candidate-ohos-arm64`, `*.hap` and `*.app`.
+Both package identifiers are `com.azurekiln.qfli.note`. The manifest contains
+metadata, never signing inputs. Keep OHOS signingConfigs empty and generate the
+App Pack through the pinned Flutter/Hvigor assembleApp route.
 
 Read workflow results with `gh run view <run-id> --repo azurekiln2333/qflistudio-note`.
 Read artifact metadata through the Actions API. Do not download artifacts locally.
@@ -197,6 +211,8 @@ final-SHA CI after the final core wave. Repeat parity and ACK if SHA changes.
 | Exact packaging-stage input is missing, empty or linked | Fail without fallback or candidate staging |
 | HAP libapp entry is duplicate, empty or noncanonical | Fail before candidate staging |
 | Infrastructure-only hosted failure | Rerun failed jobs once; fix workflow configuration if repeated |
+| Release manifest artifact or identifier differs from actual output | Fix metadata or producer before central signing |
+| Direct PR event lacks reusable workflow inputs | Resolve the event SHA and immutable defaults; run normal strict verification |
 | Migration-caused hosted failure | Fix source, use the push gate, and refresh SHA/parity/ACK |
 | Failure proven on pre-migration GitHub main | Record immutable baseline evidence and a follow-up; do not invent a baseline |
 
@@ -223,6 +239,11 @@ nonempty and structurally valid, and emit checksums and input provenance. Inspec
 job conclusions and uploaded artifact metadata by API. Preserve original 19 specs,
 all reviewed durable task/research progress, portable helper sources and intended
 journal sessions. Review every newly included public file and reachable revision.
+
+For the release manifest, compare Android/OHOS identifiers with native source,
+artifact names with uploads and candidate formats with the hosted packaging run.
+Review all PR workflow results before merge, then verify the latest main SHA.
+Chinese README lint targets docs/README.zh-CN.md and docs/README.zh-TW.md.
 
 For the core wave, inspect each real-SDK job's preparation and package-resolution
 reports. Require exact flavor/framework/core identity, vendored re_editor/xterm
