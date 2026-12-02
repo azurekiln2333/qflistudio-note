@@ -245,6 +245,14 @@ artifact names with uploads and candidate formats with the hosted packaging run.
 Review all PR workflow results before merge, then verify the latest main SHA.
 Chinese README lint targets docs/README.zh-CN.md and docs/README.zh-TW.md.
 
+For pull-request evidence, record the API head SHA and the actual checked-out
+synthetic merge SHA separately. Manual main runs must identify the exact main
+commit. Keep artifact archive digests distinct from individual package hashes;
+the artifacts API does not enumerate files inside an archive. Use the successful
+package verifier and its hosted log for HAP/App Pack names and file hashes.
+Documentation-only closeout commits still require final-main workflow results.
+Record their receipt externally to avoid an endless evidence-commit cycle.
+
 For the core wave, inspect each real-SDK job's preparation and package-resolution
 reports. Require exact flavor/framework/core identity, vendored re_editor/xterm
 roots, and OHOS native-view preservation. A successful synthetic audit fixture

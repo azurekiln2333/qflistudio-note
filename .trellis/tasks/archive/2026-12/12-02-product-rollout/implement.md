@@ -8,11 +8,12 @@
 - [x] Create rollout branch; dispatch workflow and manifest implementation.
 - [x] Rewrite user READMEs and preserve developer material, one commit per file.
 - [x] Review all changes, artifact metadata, translations and moved references.
-- [ ] Open PR and inspect checks with gh; fix failures through follow-up commits.
-- [ ] Merge after all PR workflows succeed.
-- [ ] Detach/recycle worktrees and delete merged branches.
-- [ ] Update cloud-delivery spec and durable completion records.
-- [ ] Verify final main workflows, no open PRs and only main refs.
+- [x] Open PR and inspect checks with gh; fix failures through follow-up commits.
+- [x] Merge after all PR workflows succeed.
+- [x] Detach/recycle worktrees and delete merged branches.
+- [x] Update cloud-delivery spec and durable completion records.
+- [x] Verify final main workflows, no open PRs and only main refs.
 
 Main owns Git mutations and CI polling. Helper reports are static evidence.
 Runtime conclusions require exact SHA, run ID and job results from gh.
+Final archive/journal commits receive a fresh final-main validation receipt; see completion.md.
