@@ -1,6 +1,6 @@
 # Note producer and renderer research
 
-At the Next freeze 8be1e97651bd7a3ebd64e1ef2018bd5328b8ee5c, Note owns an Android Markdown renderer and a separate OHOS receiving Ability. Next confirmed the typed document handoff requires an amendment. The original Web preview retains its closed field set. The contract owner is reviewing Markdown language identifiers, editor snapshots, staged resources, title and theme. Record the amendment SHA before wiring those fields.
+At the Next freeze 8be1e97651bd7a3ebd64e1ef2018bd5328b8ee5c, Next's frozen contract assigns Note ownership of a future Android Markdown-renderer adapter and a separate OHOS receiver adapter. This research found no evidence that either cross-app adapter is implemented or runtime-tested. Next confirmed the typed document handoff requires an amendment. The original Web preview retains its closed field set. The contract owner is reviewing Markdown language identifiers, editor snapshots, staged resources, title and theme. Record the amendment SHA before wiring those fields.
 
 ## Android package and runtime
 
@@ -14,7 +14,7 @@ Use app-installers.yml as the producer. The extension artifact is qfli-toolchain
 
 ## OHOS adapter
 
-The existing EntryAbility queues cold-start documents and DocumentBridge drains them on takePending. A separate exported Ability receives interop requests. The shared codec, caller identity, generation, bounded transfers, cancellation and single final callback come from Core's green synchronized source. The Note adapter owns presentation and cleanup of its preview session. Switching focus leaves it active. A valid final result requires close, timeout, confirmed cancellation or failure. The document picker grant and recent-file store are independent of the temporary interop payload.
+The existing EntryAbility queues cold-start documents and DocumentBridge drains them on takePending. A separate exported Ability receives interop requests. The shared codec, caller identity, generation, bounded transfers, cancellation and single final callback must come from Core's reviewed, green synchronized source at a pinned implementation SHA; that SHA is still pending. The Note adapter owns presentation and cleanup of its preview session. Switching focus leaves it active. A valid final result requires close, timeout, confirmed cancellation or failure. The document picker grant and recent-file store are independent of the temporary interop payload.
 
 ## Provenance
 

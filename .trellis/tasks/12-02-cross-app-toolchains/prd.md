@@ -28,7 +28,7 @@ The target action is preview with mode document-preview. Note advertises no comp
 
 - Core must provide a green merged implementation SHA and exact Note catalog/capability interfaces.
 - Next must provide a green merged implementation SHA and hosted Next-UID integration harness.
-- Next/Core must resolve the Note-specific wire conflicts in the Note amendment confirmed by Next: Note versus Markdown language identifiers; current-editor snapshot and relative-resource inventory; base-directory derivation; title/theme defaults; Android closed preview options and result fields. Design §10 and the capability matrix currently disagree about the Android preview result shape. If the resolution adds or changes wire keys or semantics, obtain a reviewed amendment and new freeze before implementation.
+- Next/Core must resolve the Note-specific wire conflicts in the Note amendment confirmed by Next: Note versus Markdown language identifiers; current-editor snapshot and relative-resource inventory; base-directory derivation; title/theme defaults; Android closed preview options and result fields. Next's frozen `.trellis/tasks/12-02-cross-app-toolchains/design.md` §10 and `.trellis/tasks/12-02-cross-app-toolchains/research/capability-matrix.md` disagree about the Android preview result shape at contract SHA `8be1e97651bd7a3ebd64e1ef2018bd5328b8ee5c`. If the resolution adds or changes wire keys or semantics, obtain a reviewed amendment and new freeze before implementation.
 - Consume the separate native-renderer feasibility review. Do not assume the current Flutter widget or exporter can run in the extension process. If no contract-compliant renderer can be proven, keep preview unavailable and report the blocker.
 
 ## Acceptance
