@@ -27,11 +27,11 @@ workspace/
 
 | Developer | Last Active | Sessions | Active File |
 |-----------|-------------|----------|-------------|
-| [Project](./project/index.md) | 2026-10-27 | 5 | [journal-1.md](./project/journal-1.md) |
+| [Project](./project/index.md) | 2026-12-02 | 9 | [journal-1.md](./project/journal-1.md) |
 
 ---
 
-The portable project index and journal preserve five reviewed sessions. Private
+The portable project index and journal preserve nine reviewed sessions. Private
 identity-named originals remain local and ignored after the coordinator removes
 their tracked entries. The public journal uses neutral headings and portable
 command paths. Runtime identity remains in the ignored `.trellis/.developer`.

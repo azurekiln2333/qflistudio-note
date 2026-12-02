@@ -317,3 +317,37 @@ Tracked task status remains **in_progress** with final acceptance pending.
 After those checks pass, external receipts close the migration at that exact SHA.
 The coordinator approved keeping this frozen task directory and status unchanged.
 No further evidence-only commit or archive move follows final acceptance.
+
+## Session 9: Product rollout and user documentation
+
+**Date**: 2026-12-02
+**Task**: Product rollout
+**Branch**: `main`
+
+PR #1 merged as `c47687b8364c9b5d525c7a5895cbc2c1546dfedf` after all
+23 checks passed on head `b8132d4e587c544dd75d83d5390acb53906ac9ab`.
+The PR runs are Cloud 46795081490, Native 46795081563, OHOS 46795081513
+and Installers 46795081641. All concluded success.
+
+The same merge-source main passed Cloud 46807730512 (3/3), Native
+46808445848 (6/6), OHOS 46808456484 (1/1) and Installers 46808497230
+(13/13). Hosted logs verify release APK, unsigned HAP/App Pack and strict
+independent packaging-stage equality. Candidate signing remains debug/unsigned.
+
+The rollout adds PR build triggers, a central-signing artifact manifest,
+reviewed Trellis Pi configuration and workspace collaboration policies.
+English, Simplified Chinese and Traditional Chinese user READMEs each have
+their own commit. Developer material moved into docs/development.md.
+Final math wording matches the actual Unicode fallback and Mermaid source view.
+
+Both merged branches were removed locally and remotely. The README worktree
+was detached and moved into ARecyclerBin; the PR text directory was moved too.
+Only main remains, no PR is open, and user-owned icon/ remains untracked.
+The task archive preserves exact run IDs, package hashes and artifact digests:
+[completion record](../../tasks/archive/2026-12/12-02-product-rollout/completion.md).
+
+Archive and journal commits contain documentation only. The final main SHA
+receives four fresh hosted runs; the final pane report and external
+`final-main.json` receipt record those results without another evidence commit.
+Cross-app implementation waits for next Main's explicit contract freeze.
+No local build, test, lint, install or artifact download ran.

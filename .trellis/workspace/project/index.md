@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 8
-- **Last Active**: 2026-11-29
+- **Total Sessions**: 9
+- **Last Active**: 2026-12-02
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~319 | Active |
+| `journal-1.md` | ~354 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 9 | 2026-12-02 | Product rollout and user documentation | `c47687b`, `b8132d4` | `main` |
 | 8 | 2026-11-29 | Six-platform hosted candidate verification | `42f0a42c` | `main` |
 | 7 | 2026-11-29 | OHOS packaging-stage checksum diagnosis | `31a837be` | `main` |
 | 6 | 2026-11-28 | GitHub migration and hosted installer follow-up | `81c77c0` | `main` |
