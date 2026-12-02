@@ -56,6 +56,39 @@ on:
       blocker:
         description: Explicit capacity, HAP, or App Pack blocker; empty only when both required formats pass.
         value: ${{ jobs.ohos.outputs.blocker }}
+  workflow_dispatch:
+    inputs:
+      note_ref:
+        description: Full QFLINote commit SHA. Defaults to this dispatch revision.
+        required: false
+        type: string
+        default: ''
+      core_ref:
+        description: Full immutable qflistudio-core commit SHA.
+        required: false
+        type: string
+        default: ''
+      flutter_ref:
+        description: Full immutable OHOS Flutter fork commit SHA.
+        required: false
+        type: string
+        default: ''
+      flutter_version:
+        description: Exact OHOS Flutter release tag.
+        required: false
+        type: string
+        default: ''
+      engine_revision:
+        description: Engine revision recorded by the pinned Flutter fork.
+        required: false
+        type: string
+        default: ''
+      architecture:
+        description: OHOS target architecture.
+        required: false
+        type: string
+        default: ''
+  pull_request:
 
 permissions:
   contents: read
@@ -81,7 +114,7 @@ jobs:
       - name: Check out the requested Note revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ inputs.note_ref }}
+          ref: ${{ inputs.note_ref || github.sha }}
           path: QFLIProjects/qflistudio-note
           fetch-depth: 1
           persist-credentials: false
@@ -90,7 +123,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: azurekiln2333/qflistudio-core
-          ref: ${{ inputs.core_ref }}
+          ref: ${{ inputs.core_ref || '8e031313ffc8d531c5a6b4d131f721f35da04c86' }}
           path: QFLIProjects/qflistudio-core
           fetch-depth: 1
           persist-credentials: false
@@ -110,19 +143,19 @@ jobs:
         id: pipeline
         working-directory: QFLIProjects/qflistudio-note
         env:
-          NOTE_REF: ${{ inputs.note_ref }}
-          CORE_REF: ${{ inputs.core_ref }}
-          FLUTTER_REF: ${{ inputs.flutter_ref }}
-          FLUTTER_VERSION: ${{ inputs.flutter_version }}
-          ENGINE_REVISION: ${{ inputs.engine_revision }}
-          ARCHITECTURE: ${{ inputs.architecture }}
+          NOTE_REF: ${{ inputs.note_ref || github.sha }}
+          CORE_REF: ${{ inputs.core_ref || '8e031313ffc8d531c5a6b4d131f721f35da04c86' }}
+          FLUTTER_REF: ${{ inputs.flutter_ref || 'adaf911c35c9136a7d18fc424d714c9ec7724e60' }}
+          FLUTTER_VERSION: ${{ inputs.flutter_version || '3.41.10-ohos-1.0.1' }}
+          ENGINE_REVISION: ${{ inputs.engine_revision || '42d3d75a56efe1a2e9902f52dc8006099c45d937' }}
+          ARCHITECTURE: ${{ inputs.architecture || 'ohos-arm64' }}
         run: python3 tool/ci/ohos_pipeline.py
 
       - name: Upload verified OHOS candidate packages
         if: always() && steps.pipeline.outputs.hap_verified == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: qflistudio-note-ohos-candidate-${{ inputs.architecture }}
+          name: qflistudio-note-ohos-candidate-${{ inputs.architecture || 'ohos-arm64' }}
           path: |
             QFLIProjects/qflistudio-note/dist/ohos/candidate-artifact/
           if-no-files-found: error
@@ -132,7 +165,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: qflistudio-note-ohos-diagnostics-${{ inputs.architecture }}
+          name: qflistudio-note-ohos-diagnostics-${{ inputs.architecture || 'ohos-arm64' }}
           path: QFLIProjects/qflistudio-note/dist/ohos/diagnostics/
           if-no-files-found: warn
           retention-days: 3

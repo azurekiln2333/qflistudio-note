@@ -168,7 +168,10 @@ jobs:
       - name: Check new Chinese CI documentation
         run: |
           set -euo pipefail
-          python3 scripts/ste-lint-zh.py .trellis/tasks/11-26-github-cloud-migration/research/ci-implementation.md
+          python3 scripts/ste-lint-zh.py \
+            .trellis/tasks/11-26-github-cloud-migration/research/ci-implementation.md \
+            docs/README.zh-CN.md \
+            docs/README.zh-TW.md
       - name: Upload validation diagnostics
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
