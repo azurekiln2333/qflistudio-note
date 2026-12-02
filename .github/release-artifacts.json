@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "branch": "main",
+  "android": {
+    "workflow": "app-installers.yml",
+    "artifact": "qflistudio-note-android-candidate",
+    "files": ["*.apk"],
+    "applicationId": "com.azurekiln.qfli.note"
+  },
+  "ohos": {
+    "workflow": "app-installers.yml",
+    "artifact": "qflistudio-note-ohos-candidate-ohos-arm64",
+    "bundleName": "com.azurekiln.qfli.note",
+    "hap": ["*.hap"],
+    "app": ["*.app"]
+  }
+}

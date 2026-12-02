@@ -2,6 +2,7 @@ name: App installer candidates
 
 on:
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
@@ -83,7 +84,6 @@ jobs:
 
   ohos:
     name: OHOS arm64 unsigned HAP and App Pack candidates
-    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/ohos-build.yml
     permissions:
       contents: read
