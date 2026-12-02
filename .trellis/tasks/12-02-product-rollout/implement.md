@@ -3,11 +3,11 @@
 - [x] Read global/repository rules, workflow and approved source PRD.
 - [x] Verify model settings and audit UI/l10n.
 - [x] Commit base collaboration rules; validation 46725609146 succeeded.
-- [ ] Activate this approved task with curated context.
-- [ ] Commit reviewed Trellis delta and remaining policies.
-- [ ] Create rollout branch; dispatch workflow and manifest implementation.
-- [ ] Rewrite user READMEs and preserve developer material, one commit per file.
-- [ ] Review all changes, artifact metadata, translations and moved references.
+- [x] Activate this approved task with curated context.
+- [x] Commit reviewed Trellis delta and remaining policies.
+- [x] Create rollout branch; dispatch workflow and manifest implementation.
+- [x] Rewrite user READMEs and preserve developer material, one commit per file.
+- [x] Review all changes, artifact metadata, translations and moved references.
 - [ ] Open PR and inspect checks with gh; fix failures through follow-up commits.
 - [ ] Merge after all PR workflows succeed.
 - [ ] Detach/recycle worktrees and delete merged branches.
