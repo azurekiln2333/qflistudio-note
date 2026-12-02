@@ -42,7 +42,8 @@ It accesses files you select and requests clipboard access on HarmonyOS.
 ## Not supported
 
 - Code blocks display and highlight code without running it.
-- Math formulas and Mermaid diagrams remain plain source text.
+- Full TeX typesetting is not supported. Common math commands display as readable symbols.
+- Mermaid diagrams remain plain source text.
 
 ## Related projects
 
