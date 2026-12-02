@@ -185,6 +185,16 @@
 !/workspace/project/index.md
 !/workspace/project/journal-1.md
 
+# Approved Note cross-app toolchain task and reviewed research.
+!/tasks/12-02-cross-app-toolchains/task.json
+!/tasks/12-02-cross-app-toolchains/prd.md
+!/tasks/12-02-cross-app-toolchains/design.md
+!/tasks/12-02-cross-app-toolchains/implement.md
+!/tasks/12-02-cross-app-toolchains/implement.jsonl
+!/tasks/12-02-cross-app-toolchains/check.jsonl
+!/tasks/12-02-cross-app-toolchains/research/producer-and-renderer.md
+!/tasks/12-02-cross-app-toolchains/research/runtime-source-identity.md
+
 # Explicit runtime holds override every allowlist above.
 .developer
 .current-task

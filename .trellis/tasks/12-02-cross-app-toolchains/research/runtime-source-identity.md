@@ -1,0 +1,11 @@
+# Android runtime source identity
+
+QFLINote Android on `2cba0d0e5bc2c779ea6c6afdda698a5855566326` selects Flutter `3.50.1` at `ae9b586f34a8443573f82ef57c3bf914a908cbf7` in `.github/workflows/native-artifacts.yml`. At this immutable Flutter revision `DEPS` sets `dart_revision` to `fa8c1270c374c1346931583a17c3b7f278d3822d`. The pinned Flutter engine `4d35714800b9266b6693a58e1225ecd7e9e45ed7` selects the same Dart revision. The SDK `tools/VERSION` at that revision reads `CHANNEL stable`, `MAJOR 3`, `MINOR 14`, `PATCH 0`.
+
+At sibling qflistudio-dart `ba90a3a4d7b71576e345bfef4c5047493eb61c3c`, `native/dart-sdk/android/packages.lock.json` records the Termux pair for Dart `3.13.5`. The upstream release `3.13.5` resolves to `04bcd1036cdc799ac6564988f159ee454d42c822`. This pair cannot establish QFLINote runtime-source parity. Its two-ABI staging script illustrates checked package inventory and page alignment. A Note producer must use its own verified runtime inputs.
+
+At the matching Dart SDK revision the root `BUILD.gn` group `android_bot` selects `runtime/bin:dartaotruntime`, `runtime/bin:dartvm`, and `runtime/bin:gen_snapshot($host_toolchain)`. These upstream build targets justify a hosted feasibility check. They do not prove a Next-UID executable, Android ABI and loader alignment, SDK compatibility of a compiled renderer, or the required typed document handoff.
+
+A hosted probe can pin those SDK inputs, build an Android AOT runtime and compatible snapshot for each ABI, compile the app's exact pure-Dart parser/exporter and dependency lock, and compare real output against the Note oracle. Verify the true ELF entry/interpreter, runtime and snapshot classification, all PT_LOAD fields and dependencies, final APK identity and ZIP alignment, and actual execution from Next on x86_64. Keep original code-bearing snapshots in the installed native inventory. Verify the contract's same-ABI runtime-input requirement against the actual Note packaging before advertising preview. Freeze the document handoff before writing any wire code.
+
+Source inspection via `git show` and GitHub's contents/commits APIs on immutable references. No SDK, built binary or artifact was downloaded. No product code was executed.

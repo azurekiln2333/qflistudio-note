@@ -1,0 +1,5 @@
+{"file":".trellis/spec/frontend/offline-note-contract.md","reason":"Keep the same Markdown parser, safe resource policy and source semantics."}
+{"file":".trellis/spec/backend/document-bridge.md","reason":"Preserve document delivery and temporary URI ownership."}
+{"file":".trellis/spec/backend/cloud-delivery.md","reason":"Bind cloud package and workflow evidence to immutable inputs."}
+{"file":".trellis/tasks/12-02-cross-app-toolchains/research/producer-and-renderer.md","reason":"Use the approved owner boundaries and exact release producer."}
+{"file":".trellis/tasks/12-02-cross-app-toolchains/research/runtime-source-identity.md","reason":"Distinguish available SDK targets from runtime proof for Note."}
