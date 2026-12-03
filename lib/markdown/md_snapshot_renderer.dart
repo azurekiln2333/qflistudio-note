@@ -98,6 +98,9 @@ abstract final class MarkdownSnapshotRenderer {
   /// 页内锚点上限，防止超长属性。
   static const int maxFragmentLength = 2048;
 
+  /// 快照渲染生成的 TOC 链接总数上限。
+  static const int maxGeneratedTocEntries = 65536;
+
   /// 契约固定浅色主题。
   static const bool dark = false;
 
@@ -206,6 +209,7 @@ abstract final class MarkdownSnapshotRenderer {
     required String source,
     required String entry,
     Iterable<String> admittedAssets = const [],
+    int maxGeneratedTocEntries = MarkdownSnapshotRenderer.maxGeneratedTocEntries,
   }) {
     validateEntry(entry);
     final admitted = <String>{};
@@ -222,6 +226,7 @@ abstract final class MarkdownSnapshotRenderer {
       title: title,
       dark: dark,
       resources: resolver,
+      maxGeneratedTocEntries: maxGeneratedTocEntries,
     );
     return MarkdownSnapshotRender(
       html: html,

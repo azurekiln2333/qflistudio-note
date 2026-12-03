@@ -710,6 +710,65 @@ void main() {
     });
   });
 
+  group('快照 TOC 扩展预算', () {
+    test('128 项边界保持与普通导出逐字节一致', () {
+      final source = <String>[
+        ...List<String>.filled(8, '[TOC]'),
+        ...List<String>.generate(16, (index) => '# Heading $index'),
+      ].join('\n\n');
+      final ordinary = MarkdownHtmlExporter.renderBody(source);
+      final bounded = MarkdownHtmlExporter.renderBody(
+        source,
+        maxGeneratedTocEntries: 128,
+      );
+      final snapshot = MarkdownSnapshotRenderer.render(
+        source: source,
+        entry: 'toc.md',
+        maxGeneratedTocEntries: 128,
+      );
+      expect(bounded, ordinary);
+      expect(utf8.encode(bounded), utf8.encode(ordinary));
+      final ordinaryDocument = MarkdownHtmlExporter.renderDocument(
+        source,
+        title: 'toc',
+      );
+      expect(snapshot.html, ordinaryDocument);
+      expect(snapshot.bytes, utf8.encode(ordinaryDocument));
+      expect(ordinary, contains('href="#heading-15"'));
+    });
+
+    test('超过 128 项时整份渲染在目录分配前拒绝', () {
+      final source = <String>[
+        ...List<String>.filled(8, '[TOC]'),
+        ...List<String>.generate(17, (index) => '# Heading $index'),
+      ].join('\n\n');
+      expect(
+        () => MarkdownHtmlExporter.renderBody(
+          source,
+          maxGeneratedTocEntries: 128,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => MarkdownSnapshotRenderer.render(
+          source: source,
+          entry: 'toc.md',
+          maxGeneratedTocEntries: 128,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('普通导出默认不设生成项预算', () {
+      final source = <String>[
+        ...List<String>.filled(8, '[TOC]'),
+        ...List<String>.generate(17, (index) => '# Heading $index'),
+      ].join('\n\n');
+      final body = MarkdownHtmlExporter.renderBody(source);
+      expect('href="#heading-16"'.allMatches(body), hasLength(8));
+    });
+  });
+
   group('普通导出的行为不变', () {
     test('不传解析器时远程占位文案保持原样', () {
       final body = MarkdownHtmlExporter.renderBody(

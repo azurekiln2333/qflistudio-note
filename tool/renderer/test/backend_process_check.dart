@@ -61,6 +61,7 @@ Future<void> main() async {
     checkCorpus(fixture, actualMetadata, actualHtml);
   }
   await checkInvalidFrames(kernel, directory);
+  await checkTocExpansionBudget(kernel, directory);
   await checkLimits(kernel, directory);
   stdout.writeln('Host Kernel subprocess parity: C01-C08 and framing checks passed.');
 }
@@ -169,6 +170,23 @@ Future<void> checkInvalidFrames(String kernel, String directory) async {
     require(utf8.decode(child.error) == backendErrorLine,
         '${item.key}: expected fixed single-line stderr');
   }
+}
+
+Future<void> checkTocExpansionBudget(String kernel, String directory) async {
+  // Small source, quadratic generated TOC size: reject before allocating TOC nodes.
+  final source = <String>[
+    ...List<String>.filled(2048, '[TOC]'),
+    ...List<String>.generate(2048, (index) => '# Heading $index'),
+  ].join('\n\n');
+  final child = await runDartChild(
+    [kernel], request(source, 'toc-budget.md', const []), directory: directory,
+  );
+  require(!child.timedOut && child.code != 0,
+      '2048x2048 TOC expansion must fail promptly');
+  require(child.output.isEmpty,
+      'over-budget TOC expansion must produce zero stdout');
+  require(utf8.decode(child.error) == backendErrorLine,
+      'over-budget TOC expansion must emit the fixed diagnostic');
 }
 
 Future<void> checkLimits(String kernel, String directory) async {
