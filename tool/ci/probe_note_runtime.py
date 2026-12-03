@@ -54,6 +54,13 @@ ANDROID_TARGETS = (
     "//runtime/bin:gen_snapshot(%s)" % HOST_TOOLCHAIN,
     "//runtime/vm:vm_platform",
 )
+# At DART_REF, runtime/vm/BUILD.gn defines vm_platform with the
+# gen_vm_platform/compile_platform templates. GN exposes the action's build-graph
+# alias through `gn ls --as=output`; the pinned template's concrete outputs are
+# root_out_dir/vm_platform.dill and root_out_dir/vm_outline.dill.
+VM_PLATFORM_TARGET = "//runtime/vm:vm_platform"
+VM_PLATFORM_GRAPH_OUTPUT = "phony/runtime/vm/vm_platform"
+VM_PLATFORM_CONCRETE_OUTPUTS = ("vm_platform.dill", "vm_outline.dill")
 UNSET_ENV = (
     "DART_GN_ARGS",
     "DART_USE_TOOLCHAIN",
@@ -610,6 +617,39 @@ def main() -> int:
     unstaged = []
     for index, label in enumerate(ANDROID_TARGETS):
         output = mapping[label]
+        if label == VM_PLATFORM_TARGET:
+            if output != VM_PLATFORM_GRAPH_OUTPUT:
+                fail(
+                    "unexpected GN graph output for %s: %s"
+                    % (label, output)
+                )
+            unstaged.append(
+                {
+                    "label": label,
+                    "output": output,
+                    "kind": "gn-graph-target",
+                    "targetKind": "action",
+                    "staged": False,
+                }
+            )
+            for concrete_output in VM_PLATFORM_CONCRETE_OUTPUTS:
+                concrete_path = dart_root / row["out"] / concrete_output
+                if not concrete_path.is_file():
+                    fail(
+                        "GN action output was not produced: %s -> %s"
+                        % (label, concrete_output)
+                    )
+                unstaged.append(
+                    {
+                        "label": label,
+                        "output": concrete_output,
+                        "kind": "kernel-platform-data",
+                        "bytes": concrete_path.stat().st_size,
+                        "sha256": sha256(concrete_path),
+                        "staged": False,
+                    }
+                )
+            continue
         path = dart_root / row["out"] / output
         if not path.is_file():
             fail("resolved output was not produced: %s -> %s" % (label, output))
