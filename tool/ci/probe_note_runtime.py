@@ -68,6 +68,17 @@ UNSET_ENV = (
     "DART_USE_CRASHPAD",
 )
 MAX_LOG_BYTES = 32 * 1024 * 1024
+RENDERER_INPUTS = (
+    "tool/renderer/bin/render_snapshot.dart",
+    "tool/renderer/src/backend_protocol.dart",
+    "tool/renderer/pubspec.yaml",
+    "tool/renderer/pubspec.lock",
+    "lib/markdown/md_snapshot_renderer.dart",
+    "lib/markdown/md_export.dart",
+    "lib/markdown/md_analysis.dart",
+    "lib/markdown/md_resource_policy.dart",
+    "lib/markdown/md_syntax.dart",
+)
 
 
 def fail(message: str) -> None:
@@ -530,6 +541,139 @@ def assert_alignment(record: dict, arch: str, kind: str) -> None:
             )
 
 
+# ------------------------------------------------------- renderer compilation
+
+
+def file_identity(path: Path) -> dict:
+    if not path.is_file() or path.stat().st_size == 0:
+        fail("required input or output is missing or empty: %s" % path)
+    return {"path": str(path), "bytes": path.stat().st_size, "sha256": sha256(path)}
+
+
+def prepare_renderer(host_sdk: Path, evidence: Path) -> dict:
+    """Verify the selected host SDK and resolve only the locked renderer."""
+    note_root = Path(__file__).resolve().parents[2]
+    renderer = note_root / "tool/renderer"
+    flutter_root = host_sdk.parents[2]
+    if host_sdk != flutter_root / "bin/cache/dart-sdk":
+        fail("host SDK must be the selected Flutter SDK's bin/cache/dart-sdk")
+    marker = host_sdk / "revision"
+    marker_identity = file_identity(marker)
+    if marker.read_text(encoding="utf-8").strip() != DART_REF:
+        fail("unexpected host Dart SDK archive revision marker")
+    host_dart = host_sdk / "bin/dart"
+    host_binary = file_identity(host_dart)
+    version = subprocess.run(
+        [str(flutter_root / "bin/flutter"), "--version", "--machine"],
+        env=clean_env(), capture_output=True, text=True,
+    )
+    (evidence / "host-flutter-version.json").write_text(version.stdout, encoding="utf-8")
+    (evidence / "host-flutter-version.stderr.log").write_text(version.stderr, encoding="utf-8")
+    if version.returncode:
+        fail("host Flutter identity command failed")
+    metadata = json.loads(version.stdout)
+    if metadata.get("frameworkRevision") != FLUTTER_REF:
+        fail("unexpected host Flutter framework revision")
+    if (metadata.get("frameworkVersion"), metadata.get("dartSdkVersion")) != ("3.50.1", "3.14.0"):
+        fail("unexpected host Flutter or Dart version")
+    host_version = run([host_dart, "--version"], renderer, evidence / "logs/host-dart-version.log")
+    if not re.search(r"Dart SDK version: 3\.14\.0(?:\s|$)", host_version):
+        fail("host Dart executable does not report Dart 3.14.0")
+    snapshots = [file_identity(path) for path in sorted((host_sdk / "bin/snapshots").glob("*.snapshot"))]
+    if not snapshots:
+        fail("host Dart SDK has no compiler snapshots")
+    auxiliary_vm = host_sdk / "bin/dartvm"
+    sources = {relative: file_identity(note_root / relative) for relative in RENDERER_INPUTS}
+    run([host_dart, "pub", "get", "--enforce-lockfile"], renderer, evidence / "logs/renderer-pub-get.log")
+    if sources != {relative: file_identity(note_root / relative) for relative in RENDERER_INPUTS}:
+        fail("renderer source or lock changed during dependency resolution")
+    report = {
+        "frameworkRevision": metadata["frameworkRevision"],
+        "dartSdkVersion": metadata["dartSdkVersion"],
+        "archiveRevision": DART_REF,
+        "archiveRevisionMarker": marker_identity,
+        "archiveRevisionClaim": "SDK archive marker only; no independent compiled-source provenance",
+        "hostDart": host_binary,
+        "hostDartVm": file_identity(auxiliary_vm) if auxiliary_vm.exists() else None,
+        "hostSnapshots": snapshots,
+        "rendererInputs": sources,
+        "rendererPackageConfig": file_identity(renderer / ".dart_tool/package_config.json"),
+    }
+    (evidence / "renderer-host-inputs.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def compile_renderer(
+    dart_root: Path, host_sdk: Path, evidence: Path, row: dict, identity: dict, host_inputs: dict
+) -> dict:
+    """Compile VM Kernel with the pinned source frontend and ABI platform."""
+    note_root = Path(__file__).resolve().parents[2]
+    renderer = note_root / "tool/renderer"
+    abi = row["abi"]
+    output = evidence / "generated" / abi / "backend.dill"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists():
+        fail("refusing an existing renderer Kernel output")
+    compiler_config = dart_root / ".dart_tool/package_config.json"
+    renderer_config = renderer / ".dart_tool/package_config.json"
+    compiler = dart_root / "pkg/vm/bin/gen_kernel.dart"
+    platform_kernel = dart_root / row["out"] / "vm_platform.dill"
+    inputs = {
+        "compilerPackageConfig": file_identity(compiler_config),
+        "rendererPackageConfig": file_identity(renderer_config),
+        "sourceCompiler": file_identity(compiler),
+        "sourceFrontend": file_identity(dart_root / "pkg/vm/lib/kernel_front_end.dart"),
+        "platformKernel": file_identity(platform_kernel),
+    }
+    if inputs["rendererPackageConfig"] != host_inputs["rendererPackageConfig"]:
+        fail("renderer package configuration changed after locked resolution")
+    if inputs["compilerPackageConfig"]["sha256"] != identity["packageConfigSha256"]:
+        fail("source compiler package configuration changed after source inspection")
+    depfile = evidence / ("renderer-%s.d" % abi)
+    command = [
+        host_sdk / "bin/dart", "--packages=%s" % compiler_config, compiler,
+        "--platform=%s" % platform_kernel, "--packages=%s" % renderer_config,
+        "--target=vm", "--target-os=android", "--link-platform",
+        "-Ddart.vm.product=true", "--depfile=%s" % depfile,
+        "--output=%s" % output, renderer / "bin/render_snapshot.dart",
+    ]
+    report = {
+        "schemaVersion": 1, "abi": abi, "dartRef": DART_REF,
+        "noteCheckoutRef": identity["noteCheckoutRef"],
+        "workflowRunId": os.environ.get("GITHUB_RUN_ID", ""),
+        "workflowRunAttempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+        "command": [str(part) for part in command], "workingDirectory": str(renderer),
+        "inputs": inputs, "hostInputsEvidence": "renderer-host-inputs.json",
+        "kind": "renderer-kernel", "runtimeAcceptance": False, "consumerParity": False,
+        "targetClaim": "VM JIT Kernel using the ABI build's platform input; target-os affects AOT transformations only; no Android execution proof",
+    }
+    report_path = evidence / ("renderer-kernel-%s.json" % abi)
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    run(command, renderer, evidence / "logs" / ("renderer-kernel-%s.log" % abi))
+    for record in inputs.values():
+        if file_identity(Path(record["path"])) != record:
+            fail("compiler or platform input changed during renderer compilation")
+    for relative, record in host_inputs["rendererInputs"].items():
+        if file_identity(note_root / relative) != record:
+            fail("renderer source or lock changed during compilation")
+    host_records = [host_inputs["hostDart"], host_inputs["archiveRevisionMarker"]]
+    host_records.extend(host_inputs["hostSnapshots"])
+    if host_inputs["hostDartVm"] is not None:
+        host_records.append(host_inputs["hostDartVm"])
+    for record in host_records:
+        if file_identity(Path(record["path"])) != record:
+            fail("host Dart SDK input changed during compilation")
+    for root, expected in ((dart_root, DART_REF), (note_root, identity["noteCheckoutRef"])):
+        actual = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(root), env=clean_env(), capture_output=True, text=True)
+        if actual.returncode or actual.stdout.strip() != expected:
+            fail("source revision changed during renderer compilation: %s" % root)
+    report["output"] = file_identity(output)
+    report["depfile"] = file_identity(depfile)
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return {"source": output, "output": output.relative_to(evidence).as_posix(),
+            "kind": "renderer-kernel", "role": "application-jit-kernel", "abi": abi}
+
+
 # ------------------------------------------------------ stageable backend payload
 
 
@@ -582,6 +726,7 @@ def stage(
         "abi": abi,
         "files": files,
         "unstaged": unstaged,
+        "rendererCompilationEvidence": "renderer-kernel-%s.json" % abi,
         "createdAt": elapsed(),
         "workflowRun": os.environ.get("GITHUB_RUN_ID", ""),
     }
@@ -594,11 +739,13 @@ def stage(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dart-root", type=Path, required=True)
+    parser.add_argument("--host-sdk", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--arch", choices=sorted(ARCH_ROWS), required=True)
     args = parser.parse_args()
 
     dart_root = args.dart_root.resolve()
+    host_sdk = args.host_sdk.resolve()
     evidence = args.evidence.resolve()
     require_hosted()
     evidence.mkdir(parents=True, exist_ok=True)
@@ -606,6 +753,7 @@ def main() -> int:
     abi = row["abi"]
 
     identity = check_source(dart_root, evidence)
+    host_inputs = prepare_renderer(host_sdk, evidence)
     print("Pinned Dart %s at %s" % (identity["dartVersion"], identity["dartRef"]))
 
     configure(dart_root, evidence, row["out"], args.arch)
@@ -634,7 +782,7 @@ def main() -> int:
             )
             for concrete_output in VM_PLATFORM_CONCRETE_OUTPUTS:
                 concrete_path = dart_root / row["out"] / concrete_output
-                if not concrete_path.is_file():
+                if not concrete_path.is_file() or concrete_path.stat().st_size == 0:
                     fail(
                         "GN action output was not produced: %s -> %s"
                         % (label, concrete_output)
@@ -712,6 +860,7 @@ def main() -> int:
         json.dumps(elf_report, indent=2) + "\n", encoding="utf-8"
     )
 
+    artifacts.append(compile_renderer(dart_root, host_sdk, evidence, row, identity, host_inputs))
     manifest = stage(evidence, abi, artifacts, identity, unstaged)
     summary = {
         "schemaVersion": 1,
