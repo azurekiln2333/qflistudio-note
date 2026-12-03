@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pure payload container for the Note toolchain extension.
+
+  Forbidden here and rejected by the check and by the future package gate:
+  uses-permission, activity, launcher, service, receiver, provider, any code,
+  and any Flutter reference. The driver is a PIE staged under lib/<abi>/ and
+  launched by the host application, never by this package.
+
+  Every placeholder below is supplied by app/build.gradle.kts from
+  toolchain.properties. actions stays [] and commands stays {} until Core's
+  catalog and Note's proven renderer make preview available.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:hasCode="false"
+        android:extractNativeLibs="true"
+        android:allowBackup="false">
+
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.protocol"
+            android:value="${toolchainProtocol}" />
+
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.language"
+            android:value="${toolchainLanguage}" />
+
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.version"
+            android:value="${toolchainVersion}" />
+
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.actions"
+            android:value="${toolchainActions}" />
+
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.commands"
+            android:value="${toolchainCommands}" />
+
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.assetsVersion"
+            android:value="${toolchainAssetsVersion}" />
+
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.manifest"
+            android:value="${toolchainManifestPath}" />
+
+    </application>
+
+</manifest>
