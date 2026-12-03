@@ -6,6 +6,47 @@ import 'md_analysis.dart';
 import 'md_resource_policy.dart';
 import 'md_syntax.dart';
 
+/// 图片在导出件里的最终形态：可用的地址，或替换用的可读文字。
+final class MarkdownExportImage {
+  /// 保留这张图片，[src] 是写进 HTML 的地址。
+  const MarkdownExportImage.allowed(String this.src) : placeholder = null;
+
+  /// 不显示这张图片，[placeholder] 是替换的可读文字。
+  const MarkdownExportImage.blocked(String this.placeholder) : src = null;
+
+  final String? src;
+  final String? placeholder;
+
+  bool get isAllowed => src != null;
+
+  /// 可用于 HTML 的地址；只有 [isAllowed] 为真时才非空。
+  String get source => src ?? '';
+
+  /// 替换文字；只有 [isAllowed] 为假时才非空。
+  String get label => placeholder ?? '';
+}
+
+/// 导出会话级资源解析器。
+///
+/// 普通导出不传这个接口，`renderBody` / `renderDocument` 保持既有离线策略：
+/// 图片走 [MarkdownResourcePolicy.exportImageSource]，链接走
+/// [MarkdownResourcePolicy.isExportableHref]。
+/// 跨进程预览（`md_snapshot_renderer.dart`）传入只看快照的实现。
+/// 实现方不得发请求，只做纯字符串与路径判定。
+abstract interface class MarkdownExportResourceResolver {
+  /// 图片：返回保留的地址或占位文字。
+  MarkdownExportImage resolveImage(String src, String alt);
+
+  /// 链接：返回要写进 `href` 的地址，null 或空串降级为纯文字。
+  String? resolveLinkHref(String href);
+
+  /// 链接降级为纯文字时附加的地址文字，null 表示不附加。
+  ///
+  /// 普通导出不传解析器，由 `_sanitize` 直接使用原地址，方便复制。
+  /// 跨进程预览必须返回 null，否则会把调用方的私有绝对路径带进产物。
+  String? linkFallbackText(String href);
+}
+
 /// 预览与导出共用的标题信息。
 class HeadingAnchor {
   const HeadingAnchor({
@@ -75,7 +116,14 @@ abstract final class MarkdownHtmlExporter {
   ///
   /// [baseDirectory] 是文档所在目录：相对本地图片会被解析成绝对 `file:` URI，
   /// 导出的 HTML 换目录打开也不会丢图；为 null 时保留相对路径（仍是本地引用）。
-  static String renderBody(String source, {String? baseDirectory}) {
+  ///
+  /// [resources] 是可选显式资源解析器。传入后图片地址与链接目标只由它决定，
+  /// 普通导出不传，行为与此前完全一致。
+  static String renderBody(
+    String source, {
+    String? baseDirectory,
+    MarkdownExportResourceResolver? resources,
+  }) {
     final body = MarkdownAnalysis.body(source);
     final nodes = MarkdownParser.parse(body, forHtml: true);
     final headings = assignHeadingIds(nodes, encodedHtml: true);
@@ -87,7 +135,9 @@ abstract final class MarkdownHtmlExporter {
         out.add(node);
       }
     }
-    var html = md.HtmlRenderer().render(_sanitize(out, baseDirectory));
+    var html = md.HtmlRenderer().render(
+      _sanitize(out, baseDirectory, resources),
+    );
     // ```mermaid 代码块保留源码，仅换个容器类名；没有脚本，浏览器里就是可读文本。
     html = html.replaceAllMapped(
       RegExp(r'<pre><code class="language-mermaid">([\s\S]*?)</code></pre>'),
@@ -122,12 +172,17 @@ abstract final class MarkdownHtmlExporter {
     required String title,
     bool dark = false,
     String? baseDirectory,
+    MarkdownExportResourceResolver? resources,
   }) {
     final fm = MarkdownAnalysis.frontMatter(source);
     final docTitle = fm?.entries['title']?.trim().isNotEmpty == true
         ? fm!.entries['title']!
         : title;
-    final body = renderBody(source, baseDirectory: baseDirectory);
+    final body = renderBody(
+      source,
+      baseDirectory: baseDirectory,
+      resources: resources,
+    );
     final escapedTitle = const HtmlEscape().convert(docTitle);
     final buffer = StringBuffer()
       ..writeln('<!DOCTYPE html>')
@@ -219,11 +274,15 @@ abstract final class MarkdownHtmlExporter {
   static final RegExp _safeStyle = RegExp(r'^[#a-zA-Z0-9%.,;:()\s\-/]*$');
 
   /// 深度清洗 AST，返回可以安全渲染的新节点列表（不修改入参）。
-  static List<md.Node> _sanitize(List<md.Node> nodes, String? baseDirectory) {
+  static List<md.Node> _sanitize(
+    List<md.Node> nodes,
+    String? baseDirectory,
+    MarkdownExportResourceResolver? resources,
+  ) {
     final out = <md.Node>[];
     for (final node in nodes) {
       if (node is md.Text) {
-        out.addAll(_sanitizeText(node.text, baseDirectory));
+        out.addAll(_sanitizeText(node.text, baseDirectory, resources));
         continue;
       }
       if (node is! md.Element) continue;
@@ -232,43 +291,52 @@ abstract final class MarkdownHtmlExporter {
       if (tag == 'img') {
         final src = node.attributes['src'] ?? '';
         final alt = node.attributes['alt'] ?? '';
-        final source = MarkdownResourcePolicy.exportImageSource(
-          src,
-          baseDirectory,
-        );
-        if (source == null) {
-          out.add(
-            md.Text(
-              MarkdownResourcePolicy.escapeText(
-                MarkdownResourcePolicy.blockedImageLabel(src, alt: alt),
-              ),
-            ),
-          );
+        final image = _resolveImage(src, alt, baseDirectory, resources);
+        if (!image.isAllowed) {
+          out.add(md.Text(MarkdownResourcePolicy.escapeText(image.label)));
           continue;
         }
         out.add(
-          _image(source, MarkdownResourcePolicy.decodeHtmlAttribute(alt), {
-            ...node.attributes,
-            if (node.attributes['title'] case final title?)
-              'title': MarkdownResourcePolicy.decodeHtmlAttribute(title),
-          }),
+          _image(
+            image.source,
+            MarkdownResourcePolicy.decodeHtmlAttribute(alt),
+            {
+              ...node.attributes,
+              if (node.attributes['title'] case final title?)
+                'title': MarkdownResourcePolicy.decodeHtmlAttribute(title),
+            },
+          ),
         );
         continue;
       }
       if (tag == 'a') {
         final href = node.attributes['href'] ?? '';
-        final children = _sanitize(node.children ?? const [], baseDirectory);
-        if (!MarkdownResourcePolicy.isExportableHref(href)) {
+        final children = _sanitize(
+          node.children ?? const [],
+          baseDirectory,
+          resources,
+        );
+        final target = resources == null
+            ? href
+            : resources.resolveLinkHref(href);
+        if (target == null ||
+            !MarkdownResourcePolicy.isExportableHref(target)) {
           // 严格离线：远程/自定义 scheme 不生成可点击链接，只留可复制纯文字。
           out.addAll(children);
-          final target = href.trim();
-          if (target.isNotEmpty && target != node.textContent.trim()) {
-            out.add(md.Text(MarkdownResourcePolicy.escapeText(' ($target)')));
+          final fallback = resources == null
+              ? href.trim()
+              : resources.linkFallbackText(href);
+          if (fallback != null &&
+              fallback.isNotEmpty &&
+              fallback != node.textContent.trim()) {
+            out.add(
+              md.Text(MarkdownResourcePolicy.escapeText(' ($fallback)')),
+            );
           }
           continue;
         }
         final link = md.Element('a', children);
-        link.attributes['href'] = MarkdownResourcePolicy.escapeAttribute(href);
+        link.attributes['href'] = MarkdownResourcePolicy.escapeAttribute(target);
         final cls = node.attributes['class'];
         if (cls != null && cls.isNotEmpty) {
           link.attributes['class'] = MarkdownResourcePolicy.escapeAttribute(
@@ -284,9 +352,29 @@ abstract final class MarkdownHtmlExporter {
         out.add(link);
         continue;
       }
-      out.add(_element(node, baseDirectory));
+      out.add(_element(node, baseDirectory, resources));
     }
     return out;
+  }
+
+  /// 会话级解析器存在时完全交由它决定；否则回到既有离线策略。
+  static MarkdownExportImage _resolveImage(
+    String src,
+    String alt,
+    String? baseDirectory,
+    MarkdownExportResourceResolver? resources,
+  ) {
+    if (resources != null) return resources.resolveImage(src, alt);
+    final source = MarkdownResourcePolicy.exportImageSource(
+      src,
+      baseDirectory,
+    );
+    if (source == null) {
+      return MarkdownExportImage.blocked(
+        MarkdownResourcePolicy.blockedImageLabel(src, alt: alt),
+      );
+    }
+    return MarkdownExportImage.allowed(source);
   }
 
   static md.Element _image(String src, String alt, Map<String, String> source) {
@@ -305,11 +393,15 @@ abstract final class MarkdownHtmlExporter {
   }
 
   /// 通用元素：只保留非活动属性，属性值统一转义。
-  static md.Element _element(md.Element node, String? baseDirectory) {
+  static md.Element _element(
+    md.Element node,
+    String? baseDirectory,
+    MarkdownExportResourceResolver? resources,
+  ) {
     final children = node.children;
     final copy = children == null
         ? md.Element.empty(node.tag)
-        : md.Element(node.tag, _sanitize(children, baseDirectory));
+        : md.Element(node.tag, _sanitize(children, baseDirectory, resources));
     node.attributes.forEach((key, value) {
       final name = key.toLowerCase();
       if (name.startsWith('on')) return; // 事件处理器
@@ -337,7 +429,11 @@ abstract final class MarkdownHtmlExporter {
 
   /// 原始 HTML 在 `encodeHtml: true` 下本应被转义，但 `InlineHtmlSyntax` 会原样透传，
   /// 所以这里再按白名单重建：允许的行内格式变成真元素，其余一律变成可见文字。
-  static List<md.Node> _sanitizeText(String text, String? baseDirectory) {
+  static List<md.Node> _sanitizeText(
+    String text,
+    String? baseDirectory,
+    MarkdownExportResourceResolver? resources,
+  ) {
     if (!text.contains('<')) return [md.Text(text)];
     final root = <md.Node>[];
     final open = <(String tag, List<md.Node> parent)>[];
@@ -378,14 +474,11 @@ abstract final class MarkdownHtmlExporter {
         final attrs = _attributes(match.group(3) ?? '');
         final src = attrs['src'] ?? '';
         final alt = attrs['alt'] ?? '';
-        final source = MarkdownResourcePolicy.exportImageSource(
-          src,
-          baseDirectory,
-        );
-        if (source == null) {
-          write(MarkdownResourcePolicy.blockedImageLabel(src, alt: alt));
+        final image = _resolveImage(src, alt, baseDirectory, resources);
+        if (image.isAllowed) {
+          stack.add(_image(image.source, alt, attrs));
         } else {
-          stack.add(_image(source, alt, attrs));
+          write(image.label);
         }
         continue;
       }
