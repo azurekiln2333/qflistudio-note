@@ -694,7 +694,9 @@ class OhosPipeline:
             ("hvigor-version.log", ["hvigorw", "-v"]),
             ("flutter-config.log", ["flutter", "config", "--enable-ohos"]),
         ):
-            code, tail = self.run(name, args, env=env, timeout=120)
+            # The first Flutter CLI call may build the tool and resolve its own dependencies.
+            timeout = 1800 if name == "flutter-config.log" else 120
+            code, tail = self.run(name, args, env=env, timeout=timeout)
             if code != 0:
                 raise self.command_error(name.replace(".log", ""), code, tail)
         self.set_compile_sdk_runner_only()

@@ -1,0 +1,10 @@
+linter:
+  rules:
+    avoid_dynamic_calls: true
+    avoid_print: true
+    cancel_subscriptions: true
+    close_sinks: true
+    discarded_futures: true
+    no_adjacent_strings_in_list: true
+    prefer_final_locals: true
+    unawaited_futures: true

@@ -1,0 +1,9 @@
+name: qfli_note_renderer
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.11.5 <4.0.0"
+
+dependencies:
+  markdown: 7.3.1
+  path: 1.9.1

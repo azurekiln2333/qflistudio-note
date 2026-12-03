@@ -215,3 +215,95 @@ Settle source focus before measuring a document command's undo boundary.
 Project preview links follow the same alias-import policy as the Open action.
 Read-only help previews own their anchor keys.
 Help links must not navigate the active document's preview by accident.
+
+## Immutable cross-app Markdown snapshots
+
+### 1. Scope / Trigger
+
+Applies to `md_snapshot_renderer.dart`, exporter resource callbacks and their
+future product/extension callers. The current adapter is pure Dart source. It
+does not establish Android process execution, OHOS receiver delivery or an
+available preview capability.
+
+### 2. Signatures
+
+- `MarkdownSnapshotRenderer.render(source:, entry:, admittedAssets:)` returns
+  `MarkdownSnapshotRender` with HTML, UTF-8 bytes, title, entry and used assets.
+- `MarkdownSnapshotRenderer.validateEntry` and `validatePath` reject invalid
+  snapshot paths with `ArgumentError` before rendering.
+- `MarkdownHtmlExporter.renderBody` and `renderDocument` accept an optional
+  `MarkdownExportResourceResolver`. Its image, link and link-fallback callbacks
+  apply to Markdown nodes and sanitized raw HTML. Omitting it preserves ordinary
+  local export behavior.
+
+### 3. Contracts
+
+Use the captured source verbatim, including empty and unsaved text. A nonblank
+frontmatter title wins; otherwise use the entry basename without its extension.
+The session adapter uses `dark=false`. Entry and inventory paths are canonical
+relative paths, at most 240 UTF-8 bytes and 64 components. Reject controls,
+colons, backslashes, empty/dot/parent segments and unpaired UTF-16 surrogates.
+
+The caller admits resource bytes and enforces the snapshot lease, size, MIME,
+ownership and no-follow rules. The renderer performs no IO. Resolve source image
+references against the entry's parent and split the raw reference on literal `/`.
+For each segment, encode non-ASCII runs with `Uri.encodeComponent`, then decode
+the segment once with `Uri.decodeComponent`. Both `Uri.decodeFull` and
+`Uri.decodeComponent` decode percent escapes; segment-wise handling preserves raw
+path boundaries. After decoding, reject separators, controls, colons and encoded
+dot segments. Reject malformed/truncated escapes and invalid UTF-8; never fall
+back to a whole-reference decode or the raw reference. Normalize only literal
+`.` / `..` within the snapshot root, then map only exact admitted canonical
+paths to `assets/<encoded segments>`. This keeps `img/%2500.png` mapped to the
+literal admitted filename `img/%00.png` without applying a second decoding pass.
+
+Retain safe fragment navigation and bounded raster data images. Missing or
+disallowed image targets produce placeholders. Resource callbacks must not append
+the blocked original URI to a fallback label. This is a resource-reference
+policy; user-authored prose and escaped code remain visible source content.
+The output inventory and byte list are immutable copies.
+
+If a standalone Android renderer is selected, product preview and extension
+preview must execute the same backend and byte-identical same-ABI runtime
+artifacts. Shared Dart sources alone are insufficient. Keep availability false
+until the actual platform and Next-UID gates pass.
+
+### 4. Validation & Error Matrix
+
+| Input | Required result |
+|---|---|
+| Invalid entry or admitted path | `ArgumentError`, no partial result |
+| `docs/a.md` references `../img/a.png`, admitted as `img/a.png` | `assets/img/a.png` |
+| Encoded filename `img/a%3Fb.png`, admitted as `img/a?b.png` | One decoding pass and encoded output segment |
+| Raw HTML `img/图%20一.png`, admitted as `img/图 一.png` | `assets/img/%E5%9B%BE%20%E4%B8%80.png` |
+| Malformed/truncated percent escape or invalid UTF-8 in a reference | Placeholder, no active resource URL |
+| `img/%2500.png`, admitted as literal `img/%00.png` | Literal percent filename, no second decoding |
+| Encoded slash, backslash, traversal, remote/file/absolute target or missing asset | Placeholder, no active resource URL |
+| Raw HTML image | Same resolver and escaping as a Markdown image |
+
+### 5. Good / Base / Bad Cases
+
+Good: an unsaved nested document maps its admitted image into the session route.
+Base: an empty source yields a complete light-theme HTML document and no assets.
+Bad: resolve an original workspace path, decode an admitted filename twice, or
+call the standalone backend and then display a separately rendered Flutter AST.
+
+### 6. Tests Required
+
+Run `markdown_snapshot_renderer_test.dart` and the existing export/offline tests
+on GitHub-hosted runners. Assert title precedence, authored HTML/anchor output,
+resource inventory, ordinary-export compatibility, raw HTML parity, bounded data
+images, path byte/component limits, surrogate rejection and reserved filenames.
+Runtime and package gates separately prove shared backend bytes, imported HTML,
+image bytes, process identity, cancellation and route expiry.
+
+### 7. Wrong vs Correct
+
+Wrong: decode the whole reference before checking path structure, or retain a
+malformed escape as a raw resource URL. `Uri.decodeFull` is not itself wrong;
+it also decodes percent escapes.
+
+Correct: split on literal `/`, encode non-ASCII runs in each segment with
+`Uri.encodeComponent`, then decode each segment once with `Uri.decodeComponent`.
+Reject invalid escapes/UTF-8 and encoded structural characters before path
+normalization, then look up the exact admitted path and encode output segments.
