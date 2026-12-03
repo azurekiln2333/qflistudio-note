@@ -1,4 +1,7 @@
+import com.android.build.api.dsl.ApplicationExtension
+import java.io.File
 import java.util.Properties
+import org.gradle.kotlin.dsl.configure
 
 plugins {
     id("com.android.application")
@@ -92,10 +95,10 @@ if (releaseRequested) {
 // gitignored in-tree jniLibs directory. Either way the bytes are produced by
 // the shared product runtime pipeline and are never generated here.
 val stagedRootOverride = providers.gradleProperty("toolchainPayloadRoot").orNull?.trim()
-val stagedRoot: java.io.File = if (stagedRootOverride.isNullOrEmpty()) {
+val stagedRoot: File = if (stagedRootOverride.isNullOrEmpty()) {
     payloadRoot.asFile
 } else {
-    val override = java.io.File(stagedRootOverride)
+    val override = File(stagedRootOverride)
     check(override.isAbsolute) { "-PtoolchainPayloadRoot must be an absolute path" }
     override
 }
@@ -110,8 +113,8 @@ val stagedRoot: java.io.File = if (stagedRootOverride.isNullOrEmpty()) {
 // the hosted package gate that reads the built APK, and they stay impossible
 // until a real runtime produces the payload.
 // ---------------------------------------------------------------------------
-val payloadFiles: Map<String, java.io.File> =
-    abis.associateWith { abi -> java.io.File(stagedRoot, "$abi/$driverName") }
+val payloadFiles: Map<String, File> =
+    abis.associateWith { abi -> File(stagedRoot, "$abi/$driverName") }
 
 fun payloadProblems(): List<String> = payloadFiles.flatMap { (abi, file) ->
     when {
@@ -151,7 +154,7 @@ val verifyToolchainPayloadStaged by tasks.registering {
 // ---------------------------------------------------------------------------
 // Container definition.
 // ---------------------------------------------------------------------------
-android {
+extensions.configure<ApplicationExtension> {
     namespace = extensionId
     compileSdk = pin("compile-sdk").toInt()
     buildToolsVersion = pin("build-tools")
