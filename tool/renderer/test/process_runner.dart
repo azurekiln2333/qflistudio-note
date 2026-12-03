@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../lib/backend_protocol.dart';
+import '../src/backend_protocol.dart';
 
 final class ChildResult {
   const ChildResult(this.code, this.output, this.error, this.inputError,

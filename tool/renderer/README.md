@@ -7,7 +7,7 @@ It establishes no Android execution, product integration or available capability
 
 ## Source and dependencies
 
-`lib/backend_protocol.dart` imports the existing snapshot renderer by relative
+`src/backend_protocol.dart` imports the existing snapshot renderer by relative
 path. Its complete Note source closure is the following files under
 `../../lib/markdown/`, used directly rather than copied:
 
@@ -85,7 +85,7 @@ workflow runs:
 
 ```sh
 dart pub get --enforce-lockfile
-dart analyze bin lib test
+dart analyze bin src test
 dart run test/backend_process_check.dart
 ```
 

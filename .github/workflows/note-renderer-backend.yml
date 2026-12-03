@@ -118,7 +118,7 @@ jobs:
         working-directory: tool/renderer
         run: |
           set -euo pipefail
-          dart analyze bin lib test 2>&1 | tee "$GITHUB_WORKSPACE/build/ci/renderer-backend/analyze.log"
+          dart analyze bin src test 2>&1 | tee "$GITHUB_WORKSPACE/build/ci/renderer-backend/analyze.log"
 
       - name: Compare Kernel subprocess with in-process renderer
         working-directory: tool/renderer

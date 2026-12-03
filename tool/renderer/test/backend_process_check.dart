@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../../../lib/markdown/md_snapshot_renderer.dart';
-import '../lib/backend_protocol.dart';
+import '../src/backend_protocol.dart';
 import 'corpus.dart';
 import 'process_runner.dart';
 

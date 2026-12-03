@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import '../lib/backend_protocol.dart';
+import '../src/backend_protocol.dart';
 
 Future<void> main() async {
   try {
