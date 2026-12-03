@@ -413,10 +413,19 @@ def check_payload_gate() -> None:
         if "val verifyToolchainPayloadStaged by tasks.registering" in line
     ]
     require(len(register) == 1, "module must register exactly one payload gate task")
-    android_block = [index for index, line in enumerate(lines) if line.strip() == "android {"]
-    require(bool(android_block), "module must configure the android extension")
+    android_extension_blocks = [
+        index for index, line in enumerate(lines)
+        if line.strip() == "android {"
+        or re.fullmatch(
+            r"extensions\.configure<ApplicationExtension>\s*\{", line.strip()
+        )
+    ]
     require(
-        register[0] < android_block[0],
+        len(android_extension_blocks) == 1,
+        "module must configure the android extension through exactly one recognized DSL block",
+    )
+    require(
+        register[0] < android_extension_blocks[0],
         "the payload gate must be registered before the android extension is configured",
     )
     require(
