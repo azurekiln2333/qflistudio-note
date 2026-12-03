@@ -41,3 +41,67 @@ The existing EntryAbility queues cold-start documents and DocumentBridge drains 
 ## Provenance
 
 Note rollout baseline 2cba0d0e5bc2c779ea6c6afdda698a5855566326 passed Cloud 46819628314, Native 46819833407, direct OHOS 46819843078 and Installer 46819850840. Contract ownership was acknowledged to the Next owner. These source findings precede producer, action, Next-UID, OHOS device and production signing evidence for the extension.
+
+## Internal backend feasibility boundary
+
+This is an implementation plan for a host-only feasibility experiment. It is not an accepted Next wire protocol, an Android runtime result, a product-preview routing decision, or a passed test.
+
+### Isolated pure-Dart package
+
+Build an isolated `tool/renderer` package with an entrypoint that imports exactly these five pure-Dart Note files: `lib/markdown/md_snapshot_renderer.dart`, `md_export.dart`, `md_analysis.dart`, `md_resource_policy.dart` and `md_syntax.dart`. Keep this as the transitive Note source closure; do not import Flutter, `dart:ui`, or widget preview code. Resolve `package:markdown` and `package:path` from the same reviewed Note lock inputs (`markdown 7.3.1`, `path 1.9.1`) and record the lock and source hashes. Do not resolve newer package versions for the probe.
+
+### Private backend framing proposal
+
+Use a local process pipe protocol for this experiment only. Prefix every frame payload with a four-byte big-endian unsigned length.
+
+1. Input frame one is UTF-8 JSON metadata, at most 2 MiB. Its exact object schema is `{schema: 1, entry: ..., admittedAssets: [...]}` with no additional keys and no more than 4096 admitted assets. Encode keys in the fixed order `schema`, `entry`, `admittedAssets` using the selected Dart runtime's exact `jsonEncode` spelling. On input, require valid UTF-8, parse the object, validate types/limits, then re-encode with that fixed field order and require byte-for-byte equality with the received payload. This byte-equality check rejects duplicate keys and noncanonical JSON forms, including alternate spellings. Reject unknown fields. This private canonical metadata check is not Next's request-envelope grammar and must not be described or reused as such.
+2. Input frame two is source UTF-8 bytes, at most 32 MiB. Decode strictly and require EOF immediately after the declared payload. Reject short reads, invalid UTF-8, missing second length, oversized lengths and trailing bytes.
+3. On any invalid input, emit zero stdout, one fixed stderr diagnostic, and a nonzero exit. Do not emit partial output.
+4. On success, emit two length-prefixed output frames: metadata then HTML. Bound their combined encoded output, including both four-byte length prefixes, to 128 MiB. Keep the output metadata private to this adapter; it does not define Next artifact/event fields.
+
+The experiment should drive `MarkdownSnapshotRenderer` from the owned source and admitted-asset snapshot, preserving the renderer's path and resource policy. Its output must not expose host-private paths or fetch external resources. The frame protocol only isolates the host backend experiment; it does not alter any frozen Android request, preview-ready, artifact, or OHOS contract.
+
+### Host-only comparison and evidence boundary
+
+Compare a Kernel-compiled CLI running in a child Dart VM with an in-process `MarkdownSnapshotRenderer.render` call in the parent checker. Use byte-identical source, entry, admitted assets, title/options and lock inputs. Compare exact HTML bytes, resolved title and admitted-asset mapping against the established Note corpus. Record command/input identities and output digests. A host match demonstrates only that the isolated renderer path can run and produce the expected corpus output. It does not prove Android runtime compatibility, Android process launch, Next-UID execution, product-preview routing through this backend, APK member identity, or release eligibility.
+
+### Product entrypoints and presentation integration gap
+
+The backend feasibility plan does not by itself route the in-app preview through the standalone renderer. Both current product surfaces still build Flutter `MarkdownPreview`: `lib/workspace/main_markdown_layout.dart:245-258` and `lib/workspace/workspace_layout.dart:530-543`. Their unsaved-source paths are already available: `main_markdown_editor.dart:189-216` reads the active controller text and refreshes `_previewText`; `markdown_workspace.dart:218-268` reads `controller.text` and publishes it to `previewSource`.
+
+The separate “Preview in browser” action is not an embedded presenter. `main_markdown_actions.dart:421-438` and `workspace_actions.dart:270-284` render temporary HTML, write a temp file and open it with an external URL opener. The current Note and Core dependency declarations provide no embedded HTML/WebView presenter dependency (`pubspec.yaml` in both repositories); the shared `UrlOpener` in `qflistudio-core/lib/services/local_web_server.dart:201-213` opens external applications and does not present HTML inside Note.
+
+Before `NOTE-RUNTIME-1` can pass, implementation must route both product entrypoints' unsaved source through the same standalone backend whose same-ABI runtime bytes ship in the product and extension, and present that backend's HTML within the product preview surface. Select and integrate an embedded HTML presenter (including its platform/package identity) as part of that implementation. Merely invoking the backend while continuing to show Flutter `MarkdownPreview`, or discarding its HTML, does not satisfy the same-backend identity contract. Until product routing, presentation, package-byte identity and corpus comparison all pass on hosted runners, the standalone-backend path remains unproved and preview stays unavailable.
+
+### Existing runtime probe limitations
+
+The probe at Note commit `424b82cfeb2d33d0a3eef2c5b5baf56372b7510a` is source/build feasibility evidence only. Its workflow pins Dart `fa8c1270c374c1346931583a17c3b7f278d3822d`, Flutter `ae9b586f34a8443573f82ef57c3bf914a908cbf7`, and amendment 3 `2ceb001003b4185b01544242116bb7fb0d07e1e4` (`.github/workflows/note-runtime-probe.yml:25-27`). It enables pinned Android dependencies and records NDK `source.properties` (`:153-163,181-212`). Dart source selects Android API 24 for the two target ABIs; that is a compile floor, not evidence of API 29 success or incompatibility (pinned Dart `build/config/android/config.gni:56-82`; saved `runtime-probe-inputs-addendum.md` refs D02/D05).
+
+The probe records ELF headers and `PT_LOAD` alignment, NDK source-properties text/hash, and direct `DT_NEEDED`/RUNPATH text (`tool/ci/probe_note_runtime.py:31-32,166-236,358-459`). It does not recursively resolve/hash the dynamic dependency closure or test API 29 loading. Its staged candidates are feasibility evidence; `runtimeAcceptance` and `consumerParity` remain false (`:529-583,665-684`). The three-day diagnostics retention is not durable same-ABI package provenance (`.github/workflows/note-runtime-probe.yml:246-253`). Obtain recursive dependency/provider evidence, a hosted API 29 Next-UID load/launch, and byte-identical backend/runtime member hashes from the actual Note product and extension packages before claiming runtime acceptance or standalone identity.
+
+### Preview listener review remains unfrozen
+
+Next's preview-HTTP draft successor `01b0ebb8072410beb109f78ed7e6be884ca35eaa` updates the predecessor draft `f13ef07`, but remains **unfrozen**. The continuous file-descriptor chain proof is open: Next must retain the actual bridge listening socket through view disposal and confirmed process/pipe cleanup; the proposed native launcher must retain a duplicate of the actual front listener through driver/exec to Nginx, with no release/rebind window. The proof still needs the selected Nginx build, CLOEXEC behavior across every exec, proof that the served socket is the reserved socket, Android FD handoff, worker-death handling and hostile-rebind coverage. Source-level inheritance alone does not close this gate. Do not use this draft as authority for implementation or advertise preview until the review freezes and the hosted proof passes.
+
+No host experiment or build is claimed as run by this plan.
+
+### Bounded Note-direct listener review
+
+Next proposal `53e79830f9032746acb39681e51278cc5592bb04`,
+`research/preview-native-listener-plan.md`, passed Note's bounded source review.
+Direct mode retains only the actual BRIDGE listener. Verified HTML import precedes
+the final live proof under the original monotonic startup deadline. The final
+generation, cancellation, process and view checks fence late readiness. Revoke
+denies document/proof access immediately while retaining the listener and leases
+through acknowledged view disposal and confirmed process-tree/pipe cleanup.
+Unconfirmed cleanup quarantines those resources; an explicit retry creates a
+new session, generation, tokens and listeners. No Note compatibility issue was
+found in this proposed order. The existing index.html and admitted-assets mapping
+is unchanged.
+
+Main sent this bounded PASS directly to Next `w6D:p1` through Herdr on
+2026-12-03. Independent review evidence is
+`E:/MyNewProjects/Temp/qflistudio-note-contract-review-20261202/native-listener-review.md`,
+SHA-256 `6e5a8925bfd34d25bb245bf7ac95010731875e191922b57391fdf0e5932b3c1a`.
+This is source review only. HTTP/startup remain unfrozen; the adopted authority
+remains `2ceb001003b4185b01544242116bb7fb0d07e1e4`.
