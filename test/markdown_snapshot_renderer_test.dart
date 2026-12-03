@@ -289,6 +289,95 @@ void main() {
   });
 
   group('快照渲染：资源映射', () {
+    test('保留字符的文件名按段解码一次，输出规范编码段', () {
+      // 快照里真实存在的文件名包含 `?` `#` `&` `+` `%`。
+      // `Uri.decodeFull` 与 `Uri.decodeComponent` 都会解码百分号转义。
+      // 先按 `/` 分段可保留结构边界，再解码各段中的保留字符文件名。
+      final cases = <(String ref, String admitted, String url)>[
+        ('img/a%3Fb.png', 'img/a?b.png', 'assets/img/a%3Fb.png'),
+        ('img/a%23b.png', 'img/a#b.png', 'assets/img/a%23b.png'),
+        ('img/a%26b.png', 'img/a&b.png', 'assets/img/a%26b.png'),
+        ('img/a%2Bb.png', 'img/a+b.png', 'assets/img/a%2Bb.png'),
+        ('img/a%2525b.png', 'img/a%25b.png', 'assets/img/a%2525b.png'),
+      ];
+      for (final (ref, admitted, url) in cases) {
+        final result = MarkdownSnapshotRenderer.render(
+          source: '![图]($ref)\n',
+          entry: 'doc.md',
+          admittedAssets: [admitted],
+        );
+        expect(result.assets.single.path, admitted, reason: ref);
+        expect(result.assets.single.url, url, reason: ref);
+        expect(result.html, contains('<img src="$url"'), reason: ref);
+      }
+    });
+
+    test('原始 HTML 的保留字符文件名同样只解码一次', () {
+      final result = MarkdownSnapshotRenderer.render(
+        source: '<img src="img/a%3Fb.png" alt="原始">\n',
+        entry: 'doc.md',
+        admittedAssets: const ['img/a?b.png'],
+      );
+      expect(result.assets.single.path, 'img/a?b.png');
+      expect(result.html, contains('<img src="assets/img/a%3Fb.png"'));
+    });
+
+    test('原始 HTML 混合 Unicode 与百分号转义的文件名可映射', () {
+      final result = MarkdownSnapshotRenderer.render(
+        source: '<img src="img/图%20一.png" alt="混合路径">\n',
+        entry: 'doc.md',
+        admittedAssets: const ['img/图 一.png'],
+      );
+      expect(result.assets.single.path, 'img/图 一.png');
+      expect(
+        result.html,
+        contains('<img src="assets/img/%E5%9B%BE%20%E4%B8%80.png"'),
+      );
+    });
+
+    test('原始 HTML 中非法转义与非法 UTF-8 都按不支持资源拒绝', () {
+      for (final src in const [
+        'img/a%.png', // 缺少十六进制数字
+        'img/a%2.png', // 截断转义
+        'img/%FF.png', // 非法 UTF-8 单字节
+        'img/%C3%28.png', // 非法 UTF-8 序列
+      ]) {
+        final result = MarkdownSnapshotRenderer.render(
+          source: '<img src="$src" alt="坏路径">\n',
+          entry: 'doc.md',
+          admittedAssets: const ['img/a.png'],
+        );
+        expect(result.html, isNot(contains('<img')), reason: src);
+        expect(result.assets, isEmpty, reason: src);
+        expect(
+          result.html,
+          contains(MarkdownSnapshotRenderer.outsideLabel(alt: '坏路径')),
+          reason: src,
+        );
+      }
+    });
+
+    test('逐段解码不把编码分隔符与点段解析成结构', () {
+      for (final src in const [
+        'img/a%2Fb.png',
+        'img/%2E%2E/a.png',
+        'img/a%2F..%2Fb.png',
+      ]) {
+        final result = MarkdownSnapshotRenderer.render(
+          source: '![图]($src)\n',
+          entry: 'doc.md',
+          admittedAssets: const ['img/a/b.png', 'img/a.png', 'a.png'],
+        );
+        expect(result.html, isNot(contains('<img')), reason: src);
+        expect(result.assets, isEmpty, reason: src);
+        expect(
+          result.html,
+          contains(MarkdownSnapshotRenderer.outsideLabel(alt: '图')),
+          reason: src,
+        );
+      }
+    });
+
     test('相对图片相对入口父目录解析成 assets/ 地址', () {
       final result = MarkdownSnapshotRenderer.render(
         source: '![图](pic.png)\n',
@@ -371,7 +460,7 @@ void main() {
         source: '![图](./../secret.png)\n',
         entry: 'doc.md',
       );
-      expect(result.html, isNot(contains('<img'));
+      expect(result.html, isNot(contains('<img')));
       expect(result.assets, isEmpty);
       expect(
         result.html,

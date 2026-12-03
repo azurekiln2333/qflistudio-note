@@ -1,10 +1,12 @@
 /// 跨进程预览的纯 Dart 渲染器：只读一份已登记的快照，不做任何 IO。
 ///
-/// 契约来源是 Next revision 1 amendment 2（`9e74ae678acf87573700161c38bc83e4aa09334f`），
-/// 即 §6.1 入口规则、§6.1.1 私有项目快照租约、§10 `Note Markdown preview`：
+/// 契约来源是 Next revision 1 amendment 3（`2ceb001003b4185b01544242116bb7fb0d07e1e4`）；
+/// amendment 2 的 §6.1 入口规则、§6.1.1 私有项目快照租约、§10
+/// `Note Markdown preview` 及其快照资源规则继续有效：
 /// - 输入是 Next 捕获的编辑器快照文本，未保存与空文档都要能渲染；
 /// - 入口是规范相对路径，只接受 `.md` / `.markdown`；
 /// - 资源清单由调用方登记，渲染器只做路径判定，不读文件；
+/// - 来源引用按 `/` 逐段解码一次，编码分隔符与编码点段一律拒绝；
 /// - 登记录入的栅格映射成相对 `index.html` 的 `assets/<逐段编码路径>`；
 /// - 缺失、越界、绝对、`file:`、网络引用一律换成不含原始地址的占位文字；
 /// - 标题取非空 frontmatter title，否则取入口文件名；`dark` 固定 false。
@@ -15,6 +17,11 @@
 ///
 /// 占位文字不携带原始引用。快照里的绝对路径、`file:` URI 与网络地址
 /// 都不能出现在产物里，否则就把调用方的私有路径带过了进程边界。
+///
+/// 解码后含 NUL 等控制字符的来源引用是「不支持的引用」，产出占位文字。
+/// 入口或登记清单里的字面量 NUL 是入参语义错误，在渲染副作用前抛
+/// [ArgumentError]。将来的驱动进程把后者映射为 correlated `bad_request`，
+/// 且必须在 `accepted` 之后发送；本文件不实现任何 wire 行为。
 library;
 
 import 'dart:convert';
@@ -29,6 +36,7 @@ final RegExp _control = RegExp(r'[\x00-\x1f\x7f]');
 final RegExp _scheme = RegExp(r'^[A-Za-z][A-Za-z0-9+.\-]*:');
 final RegExp _windowsDrive = RegExp(r'^[A-Za-z]:[\\/]');
 final RegExp _queryOrFragment = RegExp(r'[?#]');
+final RegExp _nonAsciiRun = RegExp(r'[^\x00-\x7F]+');
 
 /// 一次渲染里实际用到的快照资源。
 final class MarkdownSnapshotAssetUse {
@@ -111,6 +119,9 @@ abstract final class MarkdownSnapshotRenderer {
   /// 登记清单只收规范形式，`a/./b`、`a/../b`、`a//b` 都不合法。
   /// 来源引用比清单宽松：字面量 `.` 与 `..` 允许出现（见 `_localImage`），
   /// 归一后必须是清单里的规范路径。
+  ///
+  /// 字面量 NUL 等控制字符是入参语义错误，在渲染副作用前抛
+  /// [ArgumentError]；来源引用里编码出来的控制字符只是不被支持的引用。
   static String validatePath(String value, {required String what}) {
     if (value.isEmpty) {
       throw ArgumentError.value(value, what, '$what不能为空');
@@ -295,34 +306,29 @@ final class _SnapshotResourceResolver
         withoutFragment.startsWith(r'\')) {
       return outside;
     }
-    // 只解码一次：二次解码会让检查与结果看到不同的路径。
-    final decoded = _decodeOnce(withoutFragment);
-    if (decoded.contains('\\') ||
-        decoded.contains(':') ||
-        _control.hasMatch(decoded)) {
-      return outside;
-    }
-    // 绝对路径不是快照内引用，也不能交给路径拼接去改写。
-    if (p.posix.isAbsolute(decoded)) return outside;
-    // 解码不得改变分隔符数量，否则 `a%2F..%2Fb` 会绕过段检查。
-    if (_slashes(decoded) != _slashes(withoutFragment)) return outside;
-    // 来源引用允许字面量 `.` / `..`（作者手写的 `./pic.png`）；
-    // 编码出来的点段（`%2E%2E`）一律拒绝，否则检查与拼接会看到两个路径。
-    final rawSegments = withoutFragment.split('/');
-    final decodedSegments = decoded.split('/');
-    for (var i = 0; i < decodedSegments.length; i++) {
-      final segment = decodedSegments[i];
-      if (segment.isEmpty) return outside;
-      final raw = rawSegments[i];
-      if ((segment == '.' || segment == '..') && raw != segment) {
+    // 先按字面量 `/` 分段，再分别解码。整串解码会把 `%2F` 变成路径
+    // 分隔符；逐段处理才能拒绝编码结构字符，同时让 `%3F` 等转义命中
+    // 实际包含保留字符的快照文件名。
+    final decodedSegments = <String>[];
+    for (final raw in withoutFragment.split('/')) {
+      final decoded = _decodeSegment(raw);
+      // 编码出来的分隔符会改变路径结构，编码出来的点段会让检查与拼接
+      // 看到两个不同路径：两者都按快照外地址拒绝。
+      if (decoded == null ||
+          decoded.isEmpty ||
+          decoded.contains('/') ||
+          decoded.contains('\\') ||
+          decoded.contains(':') ||
+          _control.hasMatch(decoded) ||
+          ((decoded == '.' || decoded == '..') && raw != decoded)) {
         return outside;
       }
+      decodedSegments.add(decoded);
     }
-    // 上述检查已覆盖 classify 的全部非本地分支：空串、控制字符、反斜杠/UNC、
-    // 冒号（含任意 scheme 与 `data:`）、以及绝对/协议相对的前导斜杠。
-    // 因此这里不再调 `classify`：它自带百分号解码，会造成第二次解码。
-    // 归一后必须仍是快照根内的规范相对路径。
-    final resolved = p.posix.normalize('$entryParent/$decoded');
+    // 字面量 `.` / `..` 保留：作者手写的 `./pic.png` 归一后在根内即可。
+    final resolved = p.posix.normalize(
+      '$entryParent/${decodedSegments.join('/')}',
+    );
     if (p.posix.isAbsolute(resolved) ||
         resolved == '.' ||
         resolved == '..' ||
@@ -362,14 +368,25 @@ final class _SnapshotResourceResolver
     return url;
   }
 
-  static int _slashes(String value) => '/'.allMatches(value).length;
-
-  static String _decodeOnce(String value) {
-    if (!value.contains('%')) return value;
+  /// 解码一个来源路径段，且只解码一次。
+  ///
+  /// 返回 null 表示转义非法、或解码结果不是合法 UTF-8，调用方按快照外地址处理。
+  /// `Uri.decodeFull` 和 `Uri.decodeComponent` 都会解码百分号转义。
+  /// 先分段可保留编码分隔符的结构信息。若段内同时含 Unicode 与转义，
+  /// 标准解码器要求非 ASCII 字符先编码；这里只编码非 ASCII 连续片段。
+  static String? _decodeSegment(String segment) {
+    if (MarkdownSnapshotRenderer._hasUnpairedSurrogate(segment)) return null;
+    if (!segment.contains('%')) return segment;
+    final asciiCompatible = segment.replaceAllMapped(
+      _nonAsciiRun,
+      (match) => Uri.encodeComponent(match[0]!),
+    );
     try {
-      return Uri.decodeFull(value);
-    } catch (_) {
-      return value;
+      return Uri.decodeComponent(asciiCompatible);
+    } on ArgumentError {
+      return null; // 非法或截断的转义
+    } on FormatException {
+      return null; // 解码字节不是合法 UTF-8
     }
   }
 }
