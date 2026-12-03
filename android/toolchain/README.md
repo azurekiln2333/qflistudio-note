@@ -39,10 +39,11 @@ evidence for each value.
 | min SDK | `29` |
 | Java bytecode | `17` |
 
-The frozen contract is `2ceb001003b4185b01544242116bb7fb0d07e1e4` (design blob
-`8117175f49c174d190b340e29d4851a4bc8dba34`), amendment 3, atop amendment 2
-`9e74ae678acf87573700161c38bc83e4aa09334f` and amendment 1
-`a22773e89f6a04bfcb3006342c10da84fd1217cb`. The static checker asserts that
+The frozen contract is `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` (design blob
+`9ea3fe76c25afe3e007d338c06b15d4dd84892fc`), amendment 4, preserving amendments
+1–3. It requires decoded engine, archive and artifact IDs to be opaque exact
+visible-ASCII identities of 1–64 characters. The scaffold implements none of
+those codecs and continues to advertise no actions. The static checker asserts that
 exact commit, so the scaffold cannot drift off the frozen contract unnoticed.
 
 The build reads no `local.properties`, no `flutter.sdk` and no product project

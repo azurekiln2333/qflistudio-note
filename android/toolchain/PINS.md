@@ -24,7 +24,7 @@ would arrive with its quotes attached and fail the in-build pin assertions.
 | min SDK | `29` | Extension is loaded by Next's API 29 probe; contract requires API 29, 35+, and x86_64 16 KiB coverage |
 | ABIs | `arm64-v8a,x86_64` | Contract §13.1 universal package; one APK, no splits |
 | Driver | `libqfli_toolchain.so` | Contract §13.1 driver basename |
-| Contract | `2ceb001003b4185b01544242116bb7fb0d07e1e4` | Amendment 3 (canonical codec, query modes, compiled driver ABI, semantic NUL), design blob `8117175f49c174d190b340e29d4851a4bc8dba34`; atop amendment 2 `9e74ae678acf87573700161c38bc83e4aa09334f` and amendment 1 `a22773e89f6a04bfcb3006342c10da84fd1217cb` |
+| Contract | `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` | Amendment 4 (decoded opaque ASCII identities), design blob `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`; preserves amendments 1–3, including amendment 3 `2ceb001003b4185b01544242116bb7fb0d07e1e4` |
 | Extension ID | `com.azurekiln.qfli.note.toolchain` | Contract §13.1: product id plus `.toolchain` |
 | Payload root | `src/main/jniLibs` | Gitignored staging path inside this module (`.gitignore:*.so`). The directory is created by the producer, so it may be absent until stages run |
 | Version | `0.0.0-scaffold` | Scaffold marker. An `assemble`, `bundle` or `install` task whose name contains `release` requires `-PtoolchainVersion` and `-PtoolchainVersionCode` |
@@ -38,12 +38,21 @@ runtime's own receipt, not asserted by this scaffold. Do not add an NDK pin from
 another repository's Gradle file: a foreign NDK version is not evidence for our
 Dart-built runtime.
 
-## What amendment 3 does not add here
+## What amendments 3 and 4 do not add here
 
 Amendment 3 adds recursive canonical JSON escaping with exact byte/digest
 vectors, required nonempty unique statement and script `queryModes`, compiled
 driver ABI equality during preaccept lease validation, and rejection of escaped
 NUL in semantic request strings. Hosted acceptance rows A42–A44 cover them.
+
+Amendment 4 requires the complete decoded `ActionDescriptor.engine`, `Archive.id`
+and artifact `id` to match `[\x21-\x7e]{1,64}`. These are opaque exact identities,
+including punctuation, never sources of paths, URIs or shell commands. Decode
+escapes before counting. Do not trim, case-fold or require an alphanumeric prefix.
+Named path grammars, canonical escaping and closed schemas remain unchanged.
+Hosted A45 applies when an owning codec is implemented. This scaffold has no
+engine, archive-ID or delivered-artifact parser, so pin adoption adds no unused
+token helper and no claim that A45 has run.
 
 None of this gives the scaffold a capability. The container still advertises
 `actions=[]` and `commands={}`, because the backend is not green and no action can
