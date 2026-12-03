@@ -128,8 +128,8 @@ PIE launch, same-ABI packaged identity or Next-UID acceptance.
 
 The runtime workflow builds the Android VM and application Kernel from pinned
 inputs. Its x86_64 job then invokes `tool/ci/check_note_android_process.py` on
-API 29 and API 35 with an observed 16 KiB page size. Each invocation checks the
-same-job staged file hashes, emulator identity, C01–C08/BOM01 framed responses,
+API 29 with observed 4 KiB pages and API 35 with observed 16 KiB pages. Each
+invocation checks the same-job staged file hashes, emulator identity, C01–C08/BOM01 framed responses,
 literal corpus assertions, and cancellation/reaping while stdin remains open.
 Results and bounded diagnostics live in `android-shell-<profile>/report.json`
 under the runtime evidence directory. The workflow retains per-file SHA-256
