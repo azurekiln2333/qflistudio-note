@@ -226,6 +226,10 @@ def check_source(dart_root: Path, evidence: Path) -> dict:
     ndk = dart_root / "third_party/android_tools/ndk/source.properties"
     if not ndk.is_file():
         fail("Android NDK is absent from the pinned dependency checkout")
+    note_checkout_ref = note_ref(evidence)
+    checkout = json.loads(
+        (evidence / "note-checkout.json").read_text(encoding="utf-8")
+    )
     identity = {
         "dartRef": resolved,
         "dartVersion": ".".join(
@@ -236,7 +240,14 @@ def check_source(dart_root: Path, evidence: Path) -> dict:
         "flutterRef": FLUTTER_REF,
         "noteBaseline": NOTE_BASELINE,
         "noteBaselineKind": "historical-renderer-source-baseline",
-        "noteCheckoutRef": note_ref(evidence),
+        "noteCheckoutRef": note_checkout_ref,
+        "githubSha": checkout["githubSha"],
+        "githubRef": checkout["githubRef"],
+        "githubEventName": checkout["githubEventName"],
+        "pullRequestHeadSha": checkout["pullRequestHeadSha"],
+        "workflowRunId": checkout["workflowRunId"],
+        "workflowRunAttempt": checkout["workflowRunAttempt"],
+        "workflowJob": checkout["workflowJob"],
         "nextContractRef": NEXT_CONTRACT,
         "ndkSourceProperties": ndk.read_text(encoding="utf-8", errors="replace").splitlines(),
         "ndkSourcePropertiesSha256": sha256(ndk),
@@ -642,6 +653,7 @@ def compile_renderer(
         "noteCheckoutRef": identity["noteCheckoutRef"],
         "workflowRunId": os.environ.get("GITHUB_RUN_ID", ""),
         "workflowRunAttempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+        "workflowJob": os.environ.get("GITHUB_JOB", ""),
         "command": [str(part) for part in command], "workingDirectory": str(renderer),
         "inputs": inputs, "hostInputsEvidence": "renderer-host-inputs.json",
         "kind": "renderer-kernel", "runtimeAcceptance": False, "consumerParity": False,
@@ -711,6 +723,33 @@ def stage(
             }
         )
     files.sort(key=lambda item: item["stagedPath"])
+    file_identity_log = {
+        "schemaVersion": 1,
+        "status": "feasibility-evidence",
+        "abi": abi,
+        "noteCheckoutRef": identity["noteCheckoutRef"],
+        "githubSha": identity["githubSha"],
+        "githubRef": identity["githubRef"],
+        "githubEventName": identity["githubEventName"],
+        "pullRequestHeadSha": identity["pullRequestHeadSha"],
+        "workflowRunId": identity["workflowRunId"],
+        "workflowRunAttempt": identity["workflowRunAttempt"],
+        "workflowJob": identity["workflowJob"],
+        "files": [
+            {
+                "path": item["stagedPath"],
+                "kind": item["kind"],
+                "abi": item["abi"],
+                "bytes": item["bytes"],
+                "sha256": item["sha256"],
+            }
+            for item in files
+        ],
+    }
+    (evidence / ("staged-files-%s.json" % abi)).write_text(
+        json.dumps(file_identity_log, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(file_identity_log, sort_keys=True))
     manifest = {
         "schemaVersion": 1,
         "status": "feasibility-evidence",
@@ -723,12 +762,16 @@ def stage(
         ),
         "contractRef": NEXT_CONTRACT,
         "dartRef": identity["dartRef"],
+        "noteCheckoutRef": identity["noteCheckoutRef"],
         "abi": abi,
         "files": files,
+        "stagedFileIdentityEvidence": "staged-files-%s.json" % abi,
         "unstaged": unstaged,
         "rendererCompilationEvidence": "renderer-kernel-%s.json" % abi,
         "createdAt": elapsed(),
         "workflowRun": os.environ.get("GITHUB_RUN_ID", ""),
+        "workflowRunAttempt": identity["workflowRunAttempt"],
+        "workflowJob": identity["workflowJob"],
     }
     path = stage_root / ("provenance-%s.json" % abi)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -850,6 +893,10 @@ def main() -> int:
         "schemaVersion": 1,
         "abi": abi,
         "dartRef": identity["dartRef"],
+        "noteCheckoutRef": identity["noteCheckoutRef"],
+        "workflowRunId": identity["workflowRunId"],
+        "workflowRunAttempt": identity["workflowRunAttempt"],
+        "workflowJob": identity["workflowJob"],
         "minimumPageAlignment": MIN_PAGE_ALIGNMENT,
         "sourceIntendedAlignment": SOURCE_INTENDED_ALIGNMENT,
         "artifacts": records,

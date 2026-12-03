@@ -1,7 +1,8 @@
-name: Note runtime probe (feasibility evidence only)
+name: Note runtime probe + Android shell UID (draft)
 
 # Scope: source-build the pinned Dart 3.14.0 Android runtime for arm64-v8a and
-# x86_64 and record real ELF evidence on a GitHub-hosted Linux runner.
+# x86_64 and record real ELF evidence on a GitHub-hosted Linux runner. The x64
+# row also attempts shell-UID execution on API 29 and a verified 16 KiB image.
 #
 # This workflow is NOT a release path. It produces no signed or unsigned
 # installer, no candidate archive, no release manifest entry and no runtime
@@ -13,6 +14,7 @@ on:
     paths:
       - .github/workflows/note-runtime-probe.yml
       - tool/ci/probe_note_runtime.py
+      - tool/ci/check_note_android_process.py
       - 'tool/renderer/**'
       - 'lib/markdown/**'
 
@@ -234,6 +236,63 @@ jobs:
             --evidence build/ci/runtime-probe/evidence \
             --arch "$ARCH"
 
+      - name: Enable KVM for the hosted emulator
+        if: ${{ matrix.arch == 'x64' }}
+        working-directory: .
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm
+
+      # Each action invocation owns one disposable emulator and finishes before
+      # the next image starts. The supervisor records the installed image
+      # package/revision and uses
+      # identity-bound cleanup for its run-owned device process and directory.
+      - name: Probe API 29 shell-UID runtime
+        if: ${{ matrix.arch == 'x64' }}
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 29
+          system-image-api-level: 29
+          target: google_apis
+          arch: x86_64
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          avd-name: note-api29
+          force-avd-creation: true
+          script: >-
+            cd "$GITHUB_WORKSPACE/work/qflistudio-note" && python3 tool/ci/check_note_android_process.py
+            --evidence "$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence"
+            --host-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk"
+            --expected-api 29
+            --expected-page-size 4096
+            --image-package 'system-images;android-29;google_apis;x86_64'
+
+      - name: Probe API 35 16 KiB shell-UID runtime
+        if: ${{ matrix.arch == 'x64' }}
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          system-image-api-level: 35
+          target: google_apis_ps16k
+          arch: x86_64
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          avd-name: note-api35-16kb
+          force-avd-creation: true
+          script: >-
+            cd "$GITHUB_WORKSPACE/work/qflistudio-note" && python3 tool/ci/check_note_android_process.py
+            --evidence "$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence"
+            --host-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk"
+            --expected-api 35
+            --expected-page-size 16384
+            --image-package 'system-images;android-35;google_apis_ps16k;x86_64'
+
       - name: Write job summary
         if: ${{ always() }}
         run: |
@@ -244,8 +303,8 @@ jobs:
             echo "- Flutter selection: \`$FLUTTER_REF\`"
             echo "- Contract: \`$NEXT_CONTRACT_REF\`"
             echo ""
-            echo "Feasibility evidence only. No runtime execution, preview or packaging claim."
-            echo "Renderer JIT Kernel uses the pinned source compiler and ABI platform input; target execution remains unproved."
+            echo "Build feasibility evidence is separate from runtime acceptance."
+            echo "Android evidence covers shell UID 2000 only; it does not prove Next UID, APK loading, product/extension parity or release eligibility."
           } >> "$GITHUB_STEP_SUMMARY"
           shopt -s nullglob
           for file in build/ci/runtime-probe/evidence/summary-*.json; do
