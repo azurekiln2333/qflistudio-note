@@ -1,0 +1,254 @@
+name: Note runtime probe (feasibility evidence only)
+
+# Scope: source-build the pinned Dart 3.14.0 Android runtime for arm64-v8a and
+# x86_64 and record real ELF evidence on a GitHub-hosted Linux runner.
+#
+# This workflow is NOT a release path. It produces no signed or unsigned
+# installer, no candidate archive, no release manifest entry and no runtime
+# acceptance claim. Build or ELF failures fail the job.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/note-runtime-probe.yml
+      - tool/ci/probe_note_runtime.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: note-runtime-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DART_REF: fa8c1270c374c1346931583a17c3b7f278d3822d
+  FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+  NEXT_CONTRACT_REF: 2ceb001003b4185b01544242116bb7fb0d07e1e4
+  # depot_tools is pinned to one immutable commit; DEPOT_TOOLS_UPDATE=0 stops
+  # every self-update path from moving it afterwards.
+  DEPOT_TOOLS_REF: 46b5f069accc4e06df93ef943b3c7490be50058f
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+
+jobs:
+  probe:
+    name: Build Dart runtime (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            abi: arm64-v8a
+          - arch: x64
+            abi: x86_64
+    env:
+      ARCH: ${{ matrix.arch }}
+      ABI: ${{ matrix.abi }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: work/qflistudio-note
+    steps:
+      - name: Check out Note
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: work/qflistudio-note
+          persist-credentials: false
+
+      - name: Record hosted runner identity
+        run: |
+          set -euo pipefail
+          mkdir -p build/ci/runtime-probe/evidence
+          {
+            printf 'runner_os=%s\n' "$RUNNER_OS"
+            printf 'runner_arch=%s\n' "$RUNNER_ARCH"
+            printf 'runner_image=%s\n' "${ImageOS:-unknown}"
+            printf 'runner_version=%s\n' "${ImageVersion:-unknown}"
+            printf 'dart_ref=%s\n' "$DART_REF"
+            printf 'depot_tools_ref=%s\n' "$DEPOT_TOOLS_REF"
+          } | tee build/ci/runtime-probe/evidence/runner.txt
+          uname -a | tee -a build/ci/runtime-probe/evidence/runner.txt
+          df -h "$PWD" | tee -a build/ci/runtime-probe/evidence/runner.txt
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Install host utilities
+        working-directory: .
+        run: |
+          set -euo pipefail
+          # Only host utilities are installed. The C/C++ compiler and Ninja come
+          # from the pinned Dart checkouts at buildtools/linux-x64/clang and
+          # buildtools/ninja, materialized by `gclient sync`. No distro clang,
+          # distro ninja or NDK is substituted for those pinned inputs.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            binutils curl file git python3 unzip xz-utils zip
+          for tool in curl git python3 readelf; do
+            command -v "$tool" >/dev/null || { echo "Missing host utility: $tool" >&2; exit 1; }
+          done
+
+      - name: Record host utility versions
+        working-directory: .
+        run: |
+          set -euo pipefail
+          evidence=work/qflistudio-note/build/ci/runtime-probe/evidence
+          {
+            readelf --version | head -n 1
+            git --version
+            python3 --version
+          } | tee "$evidence/host-tools.txt"
+
+      - name: Materialize pinned depot_tools
+        working-directory: .
+        run: |
+          set -euo pipefail
+          if [ -e work/dart/depot_tools ]; then
+            echo "Refusing to reuse an existing depot_tools checkout." >&2
+            exit 1
+          fi
+          mkdir -p work/dart/depot_tools
+          cd work/dart/depot_tools
+          # The gitiles archive endpoint serves the tree of exactly one commit.
+          # No branch and no moving HEAD is read; the archive checksum is
+          # recorded so the downloaded tree is reproducible evidence.
+          archive="$RUNNER_TEMP/depot_tools-$DEPOT_TOOLS_REF.tar.gz"
+          curl --fail --silent --show-error --location \
+            "https://chromium.googlesource.com/chromium/tools/depot_tools/+archive/$DEPOT_TOOLS_REF.tar.gz" \
+            --output "$archive"
+          test -s "$archive"
+          tar -xzf "$archive" --directory .
+          test -f gclient.py
+          test -f fetch.py
+          evidence="$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence"
+          {
+            echo "depot_tools_ref=$DEPOT_TOOLS_REF"
+            echo "depot_tools_archive_sha256=$(sha256sum "$archive" | cut -d' ' -f1)"
+            echo "depot_tools_source=https://chromium.googlesource.com/chromium/tools/depot_tools/+archive"
+          } | tee "$evidence/depot-tools.txt"
+
+      - name: Write the pinned gclient configuration
+        working-directory: work/dart
+        run: |
+          set -euo pipefail
+          # Evidence for the shape below, at depot_tools
+          # 46b5f069accc4e06df93ef943b3c7490be50058f:
+          #   gclient.py:2694-2719  SetConfig forwards only name, url,
+          #                         protocol_override, managed, custom_deps,
+          #                         custom_vars, custom_hooks, deps_file.
+          #                         A solution-level `revision` key is silently
+          #                         ignored, so it is not used as a pin.
+          #   gclient.py:2964-2986 _EnforceRevisions applies `-r <name>@<rev>`.
+          #   gclient.py:1572-1573 an unmanaged solution with no override is
+          #                         checked out as "unmanaged" and left alone.
+          # The pin comes from `gclient sync -r sdk@$DART_REF`. Nothing here
+          # names a branch, so no solution content is fetched before the pin.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          content = '''solutions = [
+            {
+              "name": "sdk",
+              "url": "https://dart.googlesource.com/sdk.git",
+              "deps_file": "DEPS",
+              "managed": False,
+              "custom_deps": {},
+              "custom_vars": {"download_android_deps": True},
+            },
+          ]
+          '''
+          Path(".gclient").write_text(content, encoding="utf-8")
+          print(Path(".gclient").read_text(encoding="utf-8"))
+          PY
+
+      - name: Sync the pinned Dart checkout and dependencies
+        working-directory: work/dart
+        run: |
+          set -euo pipefail
+          export PATH="$PWD/depot_tools:$PATH"
+          export DEPOT_TOOLS_UPDATE=0
+          evidence="$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence"
+          # Fresh directory. The explicit solution revision pins the first and
+          # only content fetch, so no branch state precedes it. No --reset, no
+          # --force and no --delete_unversioned_trees: this job never deletes
+          # files it did not create in this same run.
+          if ! gclient sync --revision "sdk@$DART_REF" --no-history --nohooks \
+              2>&1 | tee "$evidence/gclient-sync-shallow.log"; then
+            echo "Shallow pinned sync failed; retrying with full history." | tee -a "$evidence/gclient-sync-shallow.log"
+            gclient sync --revision "sdk@$DART_REF" --nohooks \
+              2>&1 | tee "$evidence/gclient-sync-full.log"
+          fi
+          test "$(git -C sdk rev-parse HEAD)" = "$DART_REF"
+          # DEPS hooks generate package_config.json, sdk/version and buildtools.
+          gclient runhooks 2>&1 | tee "$evidence/gclient-runhooks.log"
+          test "$(git -C sdk rev-parse HEAD)" = "$DART_REF"
+
+      - name: Verify pinned build inputs
+        working-directory: work/dart
+        run: |
+          set -euo pipefail
+          cd sdk
+          for required in \
+            buildtools/gn \
+            buildtools/ninja/ninja \
+            buildtools/linux-x64/clang/bin/clang \
+            third_party/android_tools/ndk/source.properties \
+            .dart_tool/package_config.json \
+            sdk/lib/libraries.json; do
+            test -e "$required" || { echo "Missing pinned build input: $required" >&2; exit 1; }
+          done
+          evidence="$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence"
+          {
+            echo "dart_head=$(git rev-parse HEAD)"
+            buildtools/linux-x64/clang/bin/clang --version
+            buildtools/ninja/ninja --version
+            buildtools/gn --version
+            cat third_party/android_tools/ndk/source.properties
+          } | tee "$evidence/pinned-tools.txt"
+
+      - name: Build runtime and record ELF evidence
+        working-directory: work/qflistudio-note
+        run: |
+          set -euo pipefail
+          python tool/ci/probe_note_runtime.py \
+            --dart-root "$GITHUB_WORKSPACE/work/dart/sdk" \
+            --evidence build/ci/runtime-probe/evidence \
+            --arch "$ARCH"
+
+      - name: Write job summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo "### Note runtime probe: $ABI"
+            echo ""
+            echo "- Dart source: \`$DART_REF\`"
+            echo "- Flutter selection: \`$FLUTTER_REF\`"
+            echo "- Contract: \`$NEXT_CONTRACT_REF\`"
+            echo ""
+            echo "Feasibility evidence only. No runtime execution, preview or packaging claim."
+          } >> "$GITHUB_STEP_SUMMARY"
+          shopt -s nullglob
+          for file in build/ci/runtime-probe/evidence/summary-*.json; do
+            {
+              echo ""
+              echo '```json'
+              cat "$file"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload probe diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qflistudio-note-runtime-probe-${{ matrix.abi }}-diagnostics
+          path: work/qflistudio-note/build/ci/runtime-probe/evidence/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
