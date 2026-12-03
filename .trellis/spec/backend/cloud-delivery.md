@@ -281,3 +281,76 @@ production installer.
 
 Correct: dispatch the repository workflow on GitHub, read its logs/API results,
 record the immutable run evidence, and label the IPA signing limitation explicitly.
+
+## 8. Standalone Note runtime process evidence
+
+### Scope and trigger
+
+`note-runtime-probe.yml` builds the pinned Android Dart VM and renderer Kernel.
+Its x86_64 row also runs `check_note_android_process.py` on two hosted emulators.
+This gate measures execution as Android shell UID 2000. Arm64 remains build-only.
+Keep product integration, installed APK execution, Next UID, same-ABI product and
+extension identity, and release eligibility as separate acceptance gates.
+
+### Command
+
+From the Note checkout on a GitHub-hosted Linux runner:
+
+```sh
+python3 tool/ci/check_note_android_process.py \
+  --evidence "$PWD/build/ci/runtime-probe/evidence" \
+  --host-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk" \
+  --expected-api 35 --expected-page-size 16384 \
+  --image-package 'system-images;android-35;google_apis_ps16k;x86_64'
+```
+
+The other reviewed profile uses API 29, page size 4096, and
+`system-images;android-29;google_apis;x86_64`. Run each action with a distinct AVD
+name and one folded YAML script command. The emulator action splits literal
+multiline scripts into separate commands, so shell continuations cannot join them.
+
+### Inputs and evidence
+
+Bind the runtime, Kernel, ELF inspection, compiler inputs and source records to
+the actual checkout, run ID, attempt, job and ABI. Keep the PR head distinct from
+the synthetic checkout. Read only same-job staged subjects and verify their
+individual sizes and SHA-256 values before and after execution. Artifact archive
+digests do not replace these file hashes.
+
+Require `GITHUB_ACTIONS=true`, `RUNNER_ENVIRONMENT=github-hosted`, and Linux before
+creating output or starting processes. Validate the installed image's exact
+`package.xml` identity and tags. The `google_apis_ps16k` directory is not a tag:
+its metadata declares `page_size_16kb`. Also require live `getconf PAGE_SIZE`,
+API, ABI, UID and boot identity; selecting an image name alone is insufficient.
+
+### Validation and errors
+
+| Condition | Result |
+| --- | --- |
+| Wrong image, API, ABI, page size, UID or source identity | Fail before accepting execution evidence |
+| Missing or unequal staged runtime/Kernel hash | Fail without substituting a host binary |
+| Missing corpus case or differing framed response | Fail the execution gate |
+| Output overflow, deadline, interrupted transport or unconfirmed cleanup | Fail and preserve bounded diagnostics |
+| Shell execution succeeds | Record only the observed shell-UID execution scope |
+
+### Good, base and bad cases
+
+Good: both emulator profiles execute the same-job x86_64 subjects, all required
+corpus responses match the host oracle, and cancellation confirms process and
+pipe cleanup. Base: arm64 ELF and Kernel build evidence is available without an
+arm64 execution claim. Bad: report shell execution as Next-UID or APK acceptance.
+
+### Hosted assertions
+
+Compare C01–C08 and BOM01 metadata and HTML bytes without normalization. Check
+the literal corpus expectations as well as byte parity. Hold a complete request
+open without EOF, then cancel and confirm the real child was waited/reaped and
+the transport closed. Keep PID/start identity checks and bounded cleanup on
+success, failure and cancellation. Do not erase device staging before owned
+processes and pipes have been accounted for.
+
+### Wrong and correct
+
+Wrong: infer 16 KiB execution from ELF alignment or the SDK package directory.
+Correct: retain ELF evidence separately and record the live 16384-byte page size
+with successful process results on the selected emulator.

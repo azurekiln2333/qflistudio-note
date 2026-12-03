@@ -123,3 +123,18 @@ a three-second cleanup budget before the checker fails; unconfirmed cleanup fail
 the checker instead of returning a timeout result. Captured output stays bounded.
 Host Kernel parity does not prove Android Kernel/AOT loading,
 PIE launch, same-ABI packaged identity or Next-UID acceptance.
+
+## Hosted Android process probe
+
+The runtime workflow builds the Android VM and application Kernel from pinned
+inputs. Its x86_64 job then invokes `tool/ci/check_note_android_process.py` on
+API 29 and API 35 with an observed 16 KiB page size. Each invocation checks the
+same-job staged file hashes, emulator identity, C01–C08/BOM01 framed responses,
+literal corpus assertions, and cancellation/reaping while stdin remains open.
+Results and bounded diagnostics live in `android-shell-<profile>/report.json`
+under the runtime evidence directory. The workflow retains per-file SHA-256
+values separately from the Actions artifact archive digest.
+
+This probe runs through ADB as shell UID 2000. Arm64 is build-only. Product and
+extension APK identity, execution under Next UID, and advertised preview remain
+separate gates. A successful shell probe does not set those acceptance fields.
