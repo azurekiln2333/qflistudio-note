@@ -119,14 +119,35 @@ abstract final class MarkdownHtmlExporter {
   ///
   /// [resources] 是可选显式资源解析器。传入后图片地址与链接目标只由它决定，
   /// 普通导出不传，行为与此前完全一致。
+  /// [maxGeneratedTocEntries] 限制顶层目录生成的总链接数。
+  /// null 表示不限。
+  /// 超限时在创建目录节点前抛出 [ArgumentError]，不截断目录。
   static String renderBody(
     String source, {
     String? baseDirectory,
     MarkdownExportResourceResolver? resources,
+    int? maxGeneratedTocEntries,
   }) {
+    if (maxGeneratedTocEntries != null && maxGeneratedTocEntries < 0) {
+      throw ArgumentError.value(
+        maxGeneratedTocEntries,
+        'maxGeneratedTocEntries',
+        'TOC 项上限不能小于零',
+      );
+    }
     final body = MarkdownAnalysis.body(source);
     final nodes = MarkdownParser.parse(body, forHtml: true);
     final headings = assignHeadingIds(nodes, encodedHtml: true);
+    if (maxGeneratedTocEntries != null && headings.isNotEmpty) {
+      final tocMarkers = nodes.where(isTocParagraph).length;
+      if (tocMarkers > maxGeneratedTocEntries ~/ headings.length) {
+        throw ArgumentError.value(
+          maxGeneratedTocEntries,
+          'maxGeneratedTocEntries',
+          '生成的 TOC 项超过上限',
+        );
+      }
+    }
     final out = <md.Node>[];
     for (final node in nodes) {
       if (isTocParagraph(node)) {
@@ -173,6 +194,7 @@ abstract final class MarkdownHtmlExporter {
     bool dark = false,
     String? baseDirectory,
     MarkdownExportResourceResolver? resources,
+    int? maxGeneratedTocEntries,
   }) {
     final fm = MarkdownAnalysis.frontMatter(source);
     final docTitle = fm?.entries['title']?.trim().isNotEmpty == true
@@ -182,6 +204,7 @@ abstract final class MarkdownHtmlExporter {
       source,
       baseDirectory: baseDirectory,
       resources: resources,
+      maxGeneratedTocEntries: maxGeneratedTocEntries,
     );
     final escapedTitle = const HtmlEscape().convert(docTitle);
     final buffer = StringBuffer()

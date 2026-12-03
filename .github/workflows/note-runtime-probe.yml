@@ -13,6 +13,8 @@ on:
     paths:
       - .github/workflows/note-runtime-probe.yml
       - tool/ci/probe_note_runtime.py
+      - 'tool/renderer/**'
+      - 'lib/markdown/**'
 
 permissions:
   contents: read
@@ -24,6 +26,7 @@ concurrency:
 env:
   DART_REF: fa8c1270c374c1346931583a17c3b7f278d3822d
   FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+  FLUTTER_VERSION: '3.50.1'
   NEXT_CONTRACT_REF: 2ceb001003b4185b01544242116bb7fb0d07e1e4
   # depot_tools is pinned to one immutable commit; DEPOT_TOOLS_UPDATE=0 stops
   # every self-update path from moving it afterwards.
@@ -78,6 +81,15 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
+
+      # Flutter supplies only the pinned host Dart SDK for the source compiler.
+      # This job does not build the Flutter product or resolve Core dependencies.
+      - name: Set up pinned host Dart SDK through Flutter
+        uses: subosito/flutter-action@395322a6cded4e9ed503aebd4cc1965625f8e59a # v2.20.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: false
 
       - name: Install host utilities
         working-directory: .
@@ -212,12 +224,13 @@ jobs:
             cat third_party/android_tools/ndk/source.properties
           } | tee "$evidence/pinned-tools.txt"
 
-      - name: Build runtime and record ELF evidence
+      - name: Build runtime and compile renderer Kernel
         working-directory: work/qflistudio-note
         run: |
           set -euo pipefail
           python tool/ci/probe_note_runtime.py \
             --dart-root "$GITHUB_WORKSPACE/work/dart/sdk" \
+            --host-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk" \
             --evidence build/ci/runtime-probe/evidence \
             --arch "$ARCH"
 
@@ -232,6 +245,7 @@ jobs:
             echo "- Contract: \`$NEXT_CONTRACT_REF\`"
             echo ""
             echo "Feasibility evidence only. No runtime execution, preview or packaging claim."
+            echo "Renderer JIT Kernel uses the pinned source compiler and ABI platform input; target execution remains unproved."
           } >> "$GITHUB_STEP_SUMMARY"
           shopt -s nullglob
           for file in build/ci/runtime-probe/evidence/summary-*.json; do

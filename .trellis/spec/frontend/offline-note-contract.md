@@ -263,6 +263,16 @@ the blocked original URI to a fallback label. This is a resource-reference
 policy; user-authored prose and escaped code remain visible source content.
 The output inventory and byte list are immutable copies.
 
+Snapshot rendering limits generated table-of-contents entries to 65,536.
+`MarkdownHtmlExporter.renderBody` and `renderDocument` accept the optional
+`maxGeneratedTocEntries` budget. Ordinary exports leave it null and preserve
+their existing behavior. After parsing and assigning headings, count the same
+top-level TOC markers that the exporter expands. Reject when the marker count
+exceeds `budget ~/ headingCount`, before allocating any generated TOC nodes.
+An overrun throws `ArgumentError` and returns no partial document. This bounds
+the identified marker-by-heading expansion; the separate backend frame cap
+does not bound parsing, HTML encoding or total process memory.
+
 If a standalone Android renderer is selected, product preview and extension
 preview must execute the same backend and byte-identical same-ABI runtime
 artifacts. Shared Dart sources alone are insufficient. Keep availability false
@@ -280,6 +290,8 @@ until the actual platform and Next-UID gates pass.
 | `img/%2500.png`, admitted as literal `img/%00.png` | Literal percent filename, no second decoding |
 | Encoded slash, backslash, traversal, remote/file/absolute target or missing asset | Placeholder, no active resource URL |
 | Raw HTML image | Same resolver and escaping as a Markdown image |
+| Generated TOC entry count equals the configured budget | Exact ordinary-export bytes |
+| Generated TOC entry count exceeds the configured budget | `ArgumentError` before TOC generation, no truncated document |
 
 ### 5. Good / Base / Bad Cases
 
@@ -294,6 +306,10 @@ Run `markdown_snapshot_renderer_test.dart` and the existing export/offline tests
 on GitHub-hosted runners. Assert title precedence, authored HTML/anchor output,
 resource inventory, ordinary-export compatibility, raw HTML parity, bounded data
 images, path byte/component limits, surrogate rejection and reserved filenames.
+For a budget of 128 entries, eight TOC markers and 16 headings must preserve
+ordinary-export bytes. Eight markers and 17 headings must reject the render.
+The hosted backend checker sends 2,048 markers and 2,048 headings and requires
+fixed stderr with empty stdout, preventing a return to quadratic TOC allocation.
 Runtime and package gates separately prove shared backend bytes, imported HTML,
 image bytes, process identity, cancellation and route expiry.
 

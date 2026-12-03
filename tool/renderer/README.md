@@ -63,7 +63,14 @@ Success exits 0 with empty stderr and exactly two frames, followed by EOF:
 2. UTF-8 HTML bytes from `MarkdownSnapshotRenderer.render` without normalization.
 
 The total output, including both four-byte prefixes, is at most 128 MiB. The
-complete response is prepared and size-checked before the first stdout write.
+snapshot renderer also preflights generated TOC entries before creating TOC
+nodes. It allows at most 65,536 generated links across all top-level `[TOC]`
+markers and rejects the complete render above that budget. Ordinary exporter
+calls remain unlimited unless they supply a budget. This limits the specific
+markers-times-headings expansion; it does not bound all rendering memory or
+change the wire output cap. The complete accepted response is still prepared
+and size-checked before the first stdout write.
+
 Input/path/render preparation failures exit 2 with zero stdout and exactly:
 
 ```text
@@ -97,9 +104,13 @@ corpus expectations to both the in-process result and subprocess result.
 
 Negative subprocess cases cover malformed/truncated frames, trailing bytes,
 oversize declarations without large payloads, strict UTF-8, metadata duplicates,
-noncanonical spellings, invalid types and rejected paths. Parser-only boundary
-cases accept exact metadata/source/inventory caps; output-size arithmetic checks
-include both prefixes without allocating a 128 MiB result. Parser assertions
+noncanonical spellings, invalid types, rejected paths, and a compact 2048-marker
+by 2048-heading request that must fail with fixed stderr and zero stdout. The
+snapshot tests prove the 128-entry TOC boundary: eight markers by sixteen
+headings matches ordinary export bytes; eight by seventeen rejects the whole
+render. Parser-only boundary cases accept exact metadata/source/inventory caps;
+output-size arithmetic checks include both prefixes without allocating a 128 MiB
+result. Parser assertions
 verify exact preservation of leading and repeated U+FEFF characters; a separate
 BOM-prefixed corpus case compares rendered subprocess output. Empty input chunks
 and a complete request held open without EOF are also covered.
