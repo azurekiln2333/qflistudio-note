@@ -12,15 +12,26 @@
   "assignee": "project",
   "createdAt": "2026-12-02",
   "completedAt": null,
-  "branch": "feat/note-toolchain-preview",
+  "branch": "feat/note-renderer-runtime",
   "base_branch": "main",
   "worktree_path": null,
   "commit": null,
-  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/2",
+  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/3",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
   "notes": "",
-  "meta": {}
+  "meta": {
+    "pull_request_history": [
+      {
+        "number": 2,
+        "url": "https://github.com/azurekiln2333/qflistudio-note/pull/2",
+        "branch": "feat/note-toolchain-preview",
+        "state": "merged",
+        "merge_commit": "e82f467bef80f3b70c782c873c1841d463a78ae2",
+        "successful_checks": 27
+      }
+    ]
+  }
 }
