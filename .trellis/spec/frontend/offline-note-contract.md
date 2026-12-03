@@ -246,11 +246,16 @@ colons, backslashes, empty/dot/parent segments and unpaired UTF-16 surrogates.
 
 The caller admits resource bytes and enforces the snapshot lease, size, MIME,
 ownership and no-follow rules. The renderer performs no IO. Resolve source image
-references against the entry's parent, decode each source path segment once and
-map only admitted canonical paths to `assets/<encoded segments>`. Literal `.`
-and `..` in a source reference can normalize within the snapshot root. Encoded
-separators and encoded traversal segments are rejected. Never run a second
-percent-decoding policy over the decoded filename.
+references against the entry's parent and split the raw reference on literal `/`.
+For each segment, encode non-ASCII runs with `Uri.encodeComponent`, then decode
+the segment once with `Uri.decodeComponent`. Both `Uri.decodeFull` and
+`Uri.decodeComponent` decode percent escapes; segment-wise handling preserves raw
+path boundaries. After decoding, reject separators, controls, colons and encoded
+dot segments. Reject malformed/truncated escapes and invalid UTF-8; never fall
+back to a whole-reference decode or the raw reference. Normalize only literal
+`.` / `..` within the snapshot root, then map only exact admitted canonical
+paths to `assets/<encoded segments>`. This keeps `img/%2500.png` mapped to the
+literal admitted filename `img/%00.png` without applying a second decoding pass.
 
 Retain safe fragment navigation and bounded raster data images. Missing or
 disallowed image targets produce placeholders. Resource callbacks must not append
@@ -270,6 +275,8 @@ until the actual platform and Next-UID gates pass.
 | Invalid entry or admitted path | `ArgumentError`, no partial result |
 | `docs/a.md` references `../img/a.png`, admitted as `img/a.png` | `assets/img/a.png` |
 | Encoded filename `img/a%3Fb.png`, admitted as `img/a?b.png` | One decoding pass and encoded output segment |
+| Raw HTML `img/图%20一.png`, admitted as `img/图 一.png` | `assets/img/%E5%9B%BE%20%E4%B8%80.png` |
+| Malformed/truncated percent escape or invalid UTF-8 in a reference | Placeholder, no active resource URL |
 | `img/%2500.png`, admitted as literal `img/%00.png` | Literal percent filename, no second decoding |
 | Encoded slash, backslash, traversal, remote/file/absolute target or missing asset | Placeholder, no active resource URL |
 | Raw HTML image | Same resolver and escaping as a Markdown image |
@@ -292,7 +299,11 @@ image bytes, process identity, cancellation and route expiry.
 
 ### 7. Wrong vs Correct
 
-Wrong: use `Uri.decodeFull` as a filename decoder or classify a decoded path with
-another percent-decoding policy. Correct: decode individual source segments
-once, validate them, normalize within the snapshot, then look up the exact
-admitted path and encode its output segments.
+Wrong: decode the whole reference before checking path structure, or retain a
+malformed escape as a raw resource URL. `Uri.decodeFull` is not itself wrong;
+it also decodes percent escapes.
+
+Correct: split on literal `/`, encode non-ASCII runs in each segment with
+`Uri.encodeComponent`, then decode each segment once with `Uri.decodeComponent`.
+Reject invalid escapes/UTF-8 and encoded structural characters before path
+normalization, then look up the exact admitted path and encode output segments.
