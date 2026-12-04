@@ -196,6 +196,7 @@
 !/tasks/12-02-cross-app-toolchains/research/runtime-source-identity.md
 !/tasks/12-02-cross-app-toolchains/research/hosted-probe-fixes.md
 !/tasks/12-02-cross-app-toolchains/research/core-s3-adoption.md
+!/tasks/12-02-cross-app-toolchains/research/android-shell-green.md
 
 # Explicit runtime holds override every allowlist above.
 .developer
