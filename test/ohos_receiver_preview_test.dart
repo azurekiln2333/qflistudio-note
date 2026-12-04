@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -12,6 +13,59 @@ const _pixel =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
 
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
+
+Future<void> _expectDecodedImages(
+  WidgetTester tester,
+  List<Image> images,
+) async {
+  await tester.runAsync(() async {
+    for (final image in images) {
+      final decoded = Completer<ImageInfo>();
+      final stream = image.image.resolve(ImageConfiguration.empty);
+      final listener = ImageStreamListener(
+        (info, _) {
+          if (decoded.isCompleted) {
+            info.dispose();
+          } else {
+            decoded.complete(info);
+          }
+        },
+        onError: (Object error, StackTrace? stackTrace) {
+          if (!decoded.isCompleted) {
+            decoded.completeError(error, stackTrace);
+          }
+        },
+      );
+      ImageInfo? info;
+      stream.addListener(listener);
+      try {
+        info = await decoded.future.timeout(const Duration(seconds: 5));
+        expect(info.image.width, 1);
+        expect(info.image.height, 1);
+      } finally {
+        stream.removeListener(listener);
+        info?.dispose();
+      }
+    }
+  });
+  await tester.pump();
+  for (final image in images) {
+    final frame = tester.widget<RawImage>(
+      find.descendant(
+        of: find.byWidget(image),
+        matching: find.byType(RawImage),
+      ),
+    );
+    expect(frame.image, isNotNull, reason: image.semanticLabel);
+    expect(frame.image!.width, 1);
+    expect(frame.image!.height, 1);
+    expect(
+      PaintingBinding.instance.imageCache.statusForKey(image.image).untracked,
+      isFalse,
+      reason: image.semanticLabel,
+    );
+  }
+}
 
 void main() {
   testWidgets('renders copied Unicode source and only its admitted images', (
@@ -61,6 +115,7 @@ void main() {
       expect(image.image, isA<MemoryImage>());
       expect((image.image as MemoryImage).bytes, base64Decode(_pixel));
     }
+    await _expectDecodedImages(tester, images);
     for (final alt in [
       'unlisted',
       'outside',
@@ -74,7 +129,7 @@ void main() {
     }
 
     // A second session with the same entry name cannot reuse the first image.
-    final old = images.first.image;
+    final oldProviders = images.map((image) => image.image).toSet();
     await tester.pumpWidget(
       _host(
         OhosReceiverPreview(
@@ -85,10 +140,41 @@ void main() {
     );
     expect(find.byType(Image), findsNothing);
     expect(find.text('second'), findsOneWidget);
-    expect(
-      PaintingBinding.instance.imageCache.statusForKey(old).untracked,
-      isTrue,
+    for (final provider in oldProviders) {
+      expect(
+        PaintingBinding.instance.imageCache.statusForKey(provider).untracked,
+        isTrue,
+      );
+    }
+  });
+
+  testWidgets('disposal evicts decoded session images', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        OhosReceiverPreview(
+          entry: _entry,
+          files: {
+            _entry: utf8.encode(
+              '![local](../images/pixel.png)\n\n'
+              '![inline](data:image/png;base64,$_pixel)',
+            ),
+            'images/pixel.png': base64Decode(_pixel),
+          },
+        ),
+      ),
     );
+    final images = tester.widgetList<Image>(find.byType(Image)).toList();
+    expect(images, hasLength(2));
+    await _expectDecodedImages(tester, images);
+    final providers = images.map((image) => image.image).toSet();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    for (final provider in providers) {
+      expect(
+        PaintingBinding.instance.imageCache.statusForKey(provider).untracked,
+        isTrue,
+      );
+    }
   });
 
   testWidgets('empty entry stays empty and never opens an editor', (tester) async {
