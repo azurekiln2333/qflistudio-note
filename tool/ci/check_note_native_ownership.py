@@ -462,10 +462,14 @@ def instrumentation_proof(output: bytes) -> dict:
             continuation = None
         elif continuation is not None:
             destination, key = continuation
-            require(key == "stream" or not line.strip(), "Multiline proof/nonstream status is invalid")
+            require(key in {"stream", "stack"} or not line.strip(), "Multiline proof/nonstream status is invalid")
             destination[key] += "\n" + line
         else:
             require(not line.strip(), "Unexpected instrumentation transcript line")
+    for fields, code in statuses:
+        if "qfliOwnershipDiagnostic" in fields or code < 0:
+            detail = fields.get("qfliOwnershipDiagnostic") or fields.get("stack") or fields.get("stream", "")
+            raise Failure(f"Instrumentation status {code}: {detail[:8192]}")
     require(not current and final_codes == [-1], "Instrumentation did not finish successfully")
     require(set(results) == {"stream"} and re.search(r"(?m)^OK \(1 test\)\s*$", results["stream"]),
             "Instrumentation must report OK (1 test)")
@@ -571,8 +575,13 @@ class Device:
         lines = self.text(["pm", "path", package], label + "-path").splitlines()
         require(len(lines) == 1 and lines[0].startswith("package:"), "Expected one installed base APK: " + package)
         path = lines[0][8:]
-        require(re.fullmatch(r"/data/app/[A-Za-z0-9_+=./-]+/base\.apk", path)
-                and not any(part in (".", "..") for part in path.split("/")), "Unexpected installed APK path")
+        # PackageManager adds a randomized ~~ parent on newer Android versions.
+        location = PurePosixPath(path)
+        components = location.parts
+        require(str(location) == path and components[:3] == ("/", "data", "app")
+                and components[-1] == "base.apk" and len(components) in (5, 6)
+                and all(part not in (".", "..") and re.fullmatch(r"[A-Za-z0-9_+=.~\-]+", part)
+                        for part in components[3:-1]), "Unexpected installed APK path: " + path)
         digest = self.text(["sha256sum", path], label + "-sha256").split()
         require(len(digest) == 2 and digest == [expected["sha256"], path], "Installed APK differs from supplied APK")
         return path
