@@ -39,7 +39,7 @@ All Core file references in this section are at `97cad7ed134f6f9f3f1dae00a1a4a51
 
 Do not use `collect` as an Android snapshot fallback, as unsaved-editor capture, or as proof of complete admitted image/dependency capture. The new Core snapshot APIs freeze overlays only. Next still owns complete filesystem verification/materialization, aggregate 32 MiB/4096-file limits, no-follow confinement and lease retention through process/stream cleanup. Note's internal preview snapshot instead accepts already-admitted source/resource bytes and performs no implicit filesystem collection. OHOS retains its distinct 256 KiB/64-file ceiling.
 
-## Note adoption work still pending
+## Adoption plan at the original source review
 
 No pin, workflow, generated receiver or product route is changed by this record.
 
@@ -73,7 +73,7 @@ Implement in dependency order: snapshot and its test, backend client and its tes
 
 The chunk adds no UI route, WebView/browser presenter, HTTP listener/token/proof route, OS receiver, actual process transport, dependency pin, package payload or capability advertisement. It does not change the exporter, existing backend protocol or product preview owners. Product routing and same-ABI packaged identity remain later same-renderer integration work, not claims made by this plan.
 
-## Remaining gates
+## Remaining gates at the original source review
 
 - Core source delivery/acceptance is complete; Note Core dependency and receiver adoption are not complete.
 - The reviewed green Next implementation/Next-UID harness, uploader and verifier pins remain missing. API29/actual-16KiB Next-UID launch, installed native-directory loading, private snapshot lifetime and authenticated release handoff remain open.
@@ -81,3 +81,35 @@ The chunk adds no UI route, WebView/browser presenter, HTTP listener/token/proof
 - Same-backend product presentation, byte-identical product/extension runtime packaging, OHOS OS identity/grants/preview lifetime, signing and release acceptance remain separate. Preserve unavailable profiles and fixed identity assertions until their actual gates pass.
 
 This record was prepared from source/Git objects and the accepted receipt only. No new build, test, lint, analyzer, install, generator, workflow dispatch, CI polling, artifact download or product execution was performed.
+
+## Note merge checkpoint, December 4, 2026
+
+| Change | PR head | Merge commit on main | Successful PR checks |
+| --- | --- | --- | --- |
+| #4 Android shell UID probe | `1d57267c304817c29a53174e800c975451d2219f` | `55ea85186170609e6e1347247dc3f431bd3a0b8e` | 27 checks in 7 workflows |
+| #6 Core S3 pin | `5ce91891fa967b781666a309455ca2c978edbbc6` | `7fe3c85198187256529eb4d8cf7d742175fc2b68` | 24 checks in 5 workflows |
+
+PR #4 passed backend parity 47315715761, OHOS 47315715762, Cloud validation
+47315715892, scaffold 47315715764, runtime 47315715860, Native 47315715777
+and Installers 47315715766. The runtime exercised x86_64 at shell UID 2000.
+PR #6 passed Cloud validation 47314924198, OHOS 47314924281, scaffold
+47314924195, Native 47314924150 and Installers 47314924203. Its six pin
+updates cover Cloud validation, Native, two installer settings and two OHOS
+settings. All use Core `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`.
+
+On the #6 merge SHA, Native run 47332399139 attempt 1 failed in Android job
+145039106079. Maven Central returned HTTP 429 for the Kotlin 2.2.20 BOM. A
+failed-job rerun was requested. PR #8 head
+`46c24e3b600fbb701f23a55c97083966fb94ad6e` passed Cloud validation
+47344630671. Jobs 145080992861 and 145080992865 compared the committed
+receiver tree with Core on Windows and Ubuntu. Full main and receiver
+integration gates remain open.
+
+Core accepted Note's request to expose `StrictJsonNull` from the public
+`package:qfli_toolchain/qfli_toolchain.dart` barrel. The SDK-only external
+consumer will distinguish required explicit nulls in `frontConfigPath`,
+`frontHost`, `frontPort`, `frontHealthPath` and `frontToken` from missing
+fields and wrong values. It will exercise lexical integer validation at the
+accepted-to-bad_request boundary. Program arguments use the existing
+`envelope.validateSemantics` API. The standalone package still requires a
+green Core merge pin before adoption.
