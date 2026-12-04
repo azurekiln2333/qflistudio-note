@@ -942,7 +942,10 @@ def prepare_device(adb: Adb, sdk: Path, image_package: str,
               if len(line.split()) >= 2 and line.split()[1] == "device"]
     require(online == [adb.serial], "one dedicated online emulator is required")
     code, features, err = adb.call(["features"])
-    require(code == 0 and not err and "shell_v2" in features.decode("ascii").strip().split(","),
+    # The CLI prints one feature per line, not the wire protocol's CSV list.
+    feature_names = features.decode("ascii").splitlines()
+    print("ADB negotiated features: %r (exit %d)" % (feature_names, code), flush=True)
+    require(code == 0 and not err and "shell_v2" in feature_names,
             "shell protocol v2 with remote exit status is required")
     values = {key: adb.text(command) for key, command in {
         "api": "getprop ro.build.version.sdk", "abi": "getprop ro.product.cpu.abi",
@@ -1023,6 +1026,10 @@ def calibrate_transport(adb: Adb) -> None:
             proc.force_local_reap()
         else:
             proc.dispose()
+    # A successful cat only proves exit zero; require a real nonzero status too.
+    code, stdout, stderr = adb.call(["shell", "-T", "-e", "none", "-n", "exit 37"])
+    require(code == 37 and not stdout and not stderr,
+            "ADB shell-v2 remote nonzero exit status calibration failed")
 
 
 def push_subjects(adb: Adb, root: str, inputs: dict, rows: list[dict], out: Path) -> None:
