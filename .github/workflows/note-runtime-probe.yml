@@ -240,7 +240,10 @@ jobs:
       # the next image starts. The supervisor records the installed image
       # package/revision and uses
       # identity-bound cleanup for its run-owned device process and directory.
+      # Tolerate startup failure only when no checker marker exists; the
+      # always-run follow-up enforces checker and post-checker action failures.
       - name: Probe API 29 shell-UID runtime
+        id: probe_api29
         if: ${{ matrix.arch == 'x64' }}
         continue-on-error: true
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -255,14 +258,18 @@ jobs:
           avd-name: note-api29
           force-avd-creation: true
           script: >-
+            bash -c 'status="$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence/checker-api29.status";
+            printf "started\n" > "$status" || exit 1; rc=0;
             cd "$GITHUB_WORKSPACE/work/qflistudio-note" && python3 tool/ci/check_note_android_process.py
             --evidence "$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence"
             --host-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk"
             --expected-api 29
             --expected-page-size 4096
-            --image-package 'system-images;android-29;google_apis;x86_64'
+            --image-package "system-images;android-29;google_apis;x86_64" || rc=$?;
+            printf "%s\n" "$rc" > "$status" || exit 1; exit "$rc"'
 
       - name: Probe API 35 16 KiB shell-UID runtime
+        id: probe_api35
         if: ${{ matrix.arch == 'x64' }}
         continue-on-error: true
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -277,12 +284,47 @@ jobs:
           avd-name: note-api35-16kb
           force-avd-creation: true
           script: >-
+            bash -c 'status="$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence/checker-api35-16kb.status";
+            printf "started\n" > "$status" || exit 1; rc=0;
             cd "$GITHUB_WORKSPACE/work/qflistudio-note" && python3 tool/ci/check_note_android_process.py
             --evidence "$GITHUB_WORKSPACE/work/qflistudio-note/build/ci/runtime-probe/evidence"
             --host-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk"
             --expected-api 35
             --expected-page-size 16384
-            --image-package 'system-images;android-35;google_apis_ps16k;x86_64'
+            --image-package "system-images;android-35;google_apis_ps16k;x86_64" || rc=$?;
+            printf "%s\n" "$rc" > "$status" || exit 1; exit "$rc"'
+
+      - name: Enforce Android checker results
+        if: ${{ always() && matrix.arch == 'x64' }}
+        env:
+          API29_OUTCOME: ${{ steps.probe_api29.outcome }}
+          API35_OUTCOME: ${{ steps.probe_api35.outcome }}
+        run: |
+          failed=0
+          for profile in api29 api35-16kb; do
+            if [ "$profile" = api29 ]; then
+              outcome="$API29_OUTCOME"
+            else
+              outcome="$API35_OUTCOME"
+            fi
+            marker="build/ci/runtime-probe/evidence/checker-$profile.status"
+            if [ ! -e "$marker" ] && [ "$outcome" = failure ]; then
+              echo "- $profile: infra-unavailable (startup failed before checker; no execution evidence)." >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            checker_status=missing
+            if [ -f "$marker" ]; then
+              checker_status=$(<"$marker")
+            fi
+            if [ "$checker_status" = 0 ] && [ "$outcome" = success ]; then
+              echo "- $profile: shell-uid-feasibility-passed (not runtime acceptance)." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$profile checker/action failure (checker: $checker_status; action: $outcome)."
+              echo "- $profile: failed (checker: $checker_status; action: $outcome)." >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+          done
+          exit "$failed"
 
       - name: Write job summary
         if: ${{ always() }}
