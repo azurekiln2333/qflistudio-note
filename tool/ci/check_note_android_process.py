@@ -357,8 +357,8 @@ Future<void> main(List<String> args) async {
 '''
 
 
-# A real supervisor retains the child and calls wait. Explicit <&0 matters:
-# otherwise an asynchronous POSIX shell command may receive /dev/null as stdin.
+# A real supervisor retains the child and calls wait. Save the input in the
+# parent: mksh replaces background stdin with /dev/null before child redirections.
 # All bookkeeping uses files, never the backend's binary stdout/stderr channel.
 REMOTE_SUPERVISOR = r'''#!/system/bin/sh
 set -u
@@ -394,8 +394,10 @@ while [ ! -f "$root/control/$caseid.go" ]; do
   sleep 0.05
 done
 [ ! -f "$root/control/$caseid.abort" ] || exit 125
-"$root/dartvm" "$root/backend.dill" <&0 &
+exec 3<&0 || exit 126
+"$root/dartvm" "$root/backend.dill" <&3 3<&- &
 child=$!
+exec 3<&-
 child_start=$(start_of "$child" 2>/dev/null) || child_start=0
 printf '%s %s\n' "$child" "$child_start" > "$root/control/$caseid.child.tmp"
 mv "$root/control/$caseid.child.tmp" "$root/control/$caseid.child" || :

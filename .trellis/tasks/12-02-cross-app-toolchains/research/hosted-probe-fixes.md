@@ -172,3 +172,18 @@ VM as observed before sending any request. The request is sent only after
 `start()` returns, so a completed corpus cannot explain that branch. Retain the
 identity-bound wait evidence and fail startup instead of accepting it as launch
 proof. Fresh hosted results must identify the runtime failure before repair.
+
+### Preserve Android mksh background input
+
+Independent source review identified a launcher defect in `<&0 &`. At AOSP mksh
+commit `2e46594a0b7f5014d1a6751020dabe80e576c954`, `src/exec.c:275-281` marks
+background execution, `:71-73` enters `exchild`, and `src/jobs.c:578-591`
+replaces background stdin with `/dev/null` before `:607` reenters `execute`.
+The child's explicit redirections are applied later at `src/exec.c:143-158`.
+Thus `<&0` copies the substituted descriptor, not the original ADB input.
+
+Save the input descriptor in the parent before background execution. The child
+duplicates it onto stdin and closes its extra descriptor; the parent closes its
+copy after retaining `$!`. The process tree, wait identity and output pipes stay
+unchanged. This corrects the source-proven input loss; fresh hosted VM diagnostics
+and the unchanged binary/EOF/cancel controls must establish the runtime outcome.

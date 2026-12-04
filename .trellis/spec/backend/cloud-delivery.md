@@ -389,6 +389,12 @@ records. A VM that exits before request transmission is a startup failure, even
 when its supervisor supplies an identity-bound wait record; it is not observed
 successful launch or fast corpus completion.
 
+For Android mksh background launches, preserve the original input in the parent
+with `exec 3<&0`, launch the child with `<&3 3<&- &`, save `$!`, then close the
+parent's descriptor 3. `<&0 &` is insufficient: mksh redirects background stdin
+to `/dev/null` before applying the child's explicit redirections. Preserve the
+single supervised VM, binary stdout/stderr and existing wait/reap identity.
+
 ### Wrong and correct
 
 Wrong: infer 16 KiB execution from ELF alignment or the SDK package directory.
