@@ -100,6 +100,12 @@ Cross-directory relative imports can reach the existing pure files at a source l
 
 ## Next step and unchanged gates
 
+Core acknowledged this distribution request on December 4, 2026. Its bounded
+review is considering a Core-owned exact Git-blob export with a real pure-Dart
+pubspec and deterministic manifest/check parity. No supported distribution or
+new accepted green implementation pin has been delivered. Note keeps its current
+source boundary until that reviewed route is available.
+
 The concrete next step is a minimal distribution request covering the public request/lease/option-accessor surface, immutable source identity and hosted pure-Dart consumer checks. Choose whether capability decoding is needed in the driver or remains a hosted packaging step; do not pull the seven-file/crypto union into the renderer without that need.
 
 Core source acceptance and Note's application dependency pin are distinct from adopting a standalone codec distribution. A Note pin-only change does not modify the isolated renderer's package graph. Core's source receipt does not prove a real Note driver, Note-owned A46 admission paths, Next-UID execution, product/extension byte identity or cleanup.
