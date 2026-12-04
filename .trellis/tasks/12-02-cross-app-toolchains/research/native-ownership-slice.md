@@ -63,6 +63,42 @@ with the native result plus `targetPackage`, `targetUid`, `installedPath`,
 `installedSha256`, `api`, and `abi`. The hosted checker must also require the
 instrumentation test's actual success, not just a marker string.
 
+### Exact proof interface
+
+`qfliOwnershipProof` has exactly `schema` (integer 1), `scope` (the literal
+`note-uid-native-ownership`), `native` (the complete native result object),
+`targetPackage`, `targetUid`, `installedPath`, `installedSha256`, `api` and `abi`.
+The package/path/hash/ABI fields are strings. Both UID and API are integers.
+Hash the built PIE, its sole `lib/x86_64/libqfli_note_ownership_probe.so` member
+in the target debug APK, and the installed target file; require all three hashes
+equal. The test APK must have no probe member. Exclude the probe from the release
+source sets. Bind the expected instrumentation argument to the built PIE hash.
+
+The native `observations` object contains the following fixed nested objects.
+PIDs, PGIDs, session IDs, wait codes, signal numbers, errno values, read counts
+and elapsed milliseconds are JSON integers. Start ticks are positive decimal
+strings. `termAcknowledged` and `pinnedAtGroupKill` are booleans.
+
+- `probeStartTicks`, `elapsedMs`.
+- `leader`: `pid`, `startTicks`, `pgid`, `sid`, `waitidCode`, `waitidStatus`,
+  `waitStatus`, `pinnedAtGroupKill`. The group leader exits 23, with CLD_EXITED
+  code 1, status 23 and raw wait status 5888. Its PGID equals its PID and its
+  unreaped identity is still pinned at the group KILL.
+- `groupChild`, `escapedChild`: each has `pid`, `startTicks`, `pgid`, `sid`,
+  `adoptedBy`, `termAcknowledged`, `termSignal`, `killSignal`, `waitidCode`,
+  `waitidStatus`, `waitStatus`. The former retains the leader's PGID/SID. The
+  latter leads a separate session and group. Both report their actual probe
+  parent PID, acknowledge TERM 15 and exit by KILL 9 (CLD_KILLED 2, status 9,
+  raw wait status 9). All four process IDs are positive and distinct.
+- `childCensus`: `afterRootExit` contains exactly the three fixture PIDs in any
+  order, `afterCleanup` is empty.
+- `heldPipes`: `stdoutRead`, `stdoutErrno`, `stderrRead`, `stderrErrno`,
+  `stdoutBytes`, `stderrBytes`. Both reads return -1 with EAGAIN 11 after four
+  bytes per stream while the escaped child still owns the writers.
+- `finalPipes`: `stdoutRead` and `stderrRead` are both 0. `finalWait`: `return`
+  is -1 and `errno` is ECHILD 10. The checker requires these observations plus
+  the successful booleans and installed UID/hash bindings.
+
 ## Hosted acceptance
 
 Pin official Flutter/Core inputs consistently with current main. Build with one
