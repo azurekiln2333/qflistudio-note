@@ -78,3 +78,47 @@ pull-request workflows before they can be used as evidence. No runtime
 acceptance, Next-UID proof, renderer parity, OHOS device acceptance, profile
 availability, candidate release, or production signing claim follows from the
 runs or corrections recorded here.
+
+## December 4: PR #4 startup and gate correction
+
+PR #4 head `3c5cad0d97b751376b611a422687b7b0ba65609b` had seven
+successful workflow conclusions: Cloud `47242051846`, scaffold `47242051452`,
+backend parity `47242051581`, runtime `47242051379`, OHOS `47242051480`,
+Native `47242051406`, and installers `47242051589` (13 successful jobs).
+These conclusions do not prove Android execution: the emulator actions used
+blanket `continue-on-error`, and both emulator startup attempts failed.
+
+Commit `3ce8d9d5377115c949d9da3771cb189621aec508` added per-profile checker
+markers and aggregate enforcement. Runtime run `47272330024`, attempt 1,
+x64 job `144837680690`, used synthetic checkout
+`fafad140fcabf1df903d87da5237dc1c0415a2da`. Its full job log was read through
+the GitHub API without downloading an artifact. Both emulator launches supplied
+`-no-accel` and the action appended `-accel off`. Emulator 37.3.10 reported
+that software CPU emulation is unsupported, exited, and the action subsequently
+timed out waiting for boot. The log records both action outcomes as `failure`.
+The aggregate step still exempted absent markers as infrastructure failure, so
+the workflow concluded success without executing either Android corpus.
+
+Independent source review found that absent markers also result from wrapper
+syntax errors or inability to create the first marker. Remove that exemption.
+Both original action outcomes must be `success`, and both completed checker
+markers must contain `0`. Retain per-action tolerance only to attempt both
+profiles before the mandatory aggregate step. Preserve always-run diagnostics.
+Restore hosted KVM setup, wait for udev, distinguish absent/wrong-type/access
+failures, and remove software-acceleration flags. These corrections need fresh
+exact-head hosted evidence; the previous successful run is not an execution pass.
+
+The earlier KVM preflight at head `4a4bf29326a99530376cda6a90bf2d5a985cf9aa`
+failed in runtime run `47202707366`, attempts 1 and 2, jobs `144598429420`
+and `144669721959`. It did not record device type or access diagnostics, so those
+logs do not identify which prerequisite failed. The new preflight supplies that
+evidence instead of increasing emulator boot timeouts.
+
+Note adopted exact Next amendment 5
+`67b384e0be946af43796852ceb920f15ee0b5c42`, design blob
+`40c81bc0e2da3c9339ecaab8c0069627d92c637a`, in commit
+`7feb15f12cbc9b831f8c303a704264c75bc60342`. Independent source review passed
+the 12-file pin/planning change. A46 remains pending at the real wire boundary.
+Core S3, Next-UID, three-surface product routing, same-ABI package identity,
+OHOS receiver and release acceptance remain open. Keep the task in progress and
+the profiles unavailable.

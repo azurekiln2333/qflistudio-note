@@ -325,8 +325,26 @@ API, ABI, UID and boot identity; selecting an image name alone is insufficient.
 
 ### Validation and errors
 
+The two emulator actions may use `continue-on-error` only to collect both
+profiles before a mandatory aggregate step. That step runs with `always()` and
+must require each action's original `outcome == success` and its checker marker
+to contain `0`. Do not use the adjusted action conclusion. Each wrapper writes
+`started` before invoking the checker, then records its exit code. A missing or
+incomplete marker, any nonzero exit, or a failed action after checker success
+fails the job. Marker absence cannot distinguish an emulator startup failure
+from shell parsing or marker IO failure. Preserve summary and diagnostics upload
+under `always()` after aggregate failure.
+
+The hosted x64 preflight must verify that `/dev/kvm` is a character device and
+the runner has read and write access after the udev rule and `udevadm settle`.
+Record existence, type and permissions so a missing device is distinct from an
+access failure. Do not replace this prerequisite with `-no-accel`: emulator
+37.3.10 rejected software CPU emulation in run `47272330024`, then the action
+waited for a device that never booted.
+
 | Condition | Result |
 | --- | --- |
+| Missing/inaccessible KVM, emulator startup failure or missing checker marker | Fail the job and retain diagnostics; no execution evidence |
 | Wrong image, API, ABI, page size, UID or source identity | Fail before accepting execution evidence |
 | Missing or unequal staged runtime/Kernel hash | Fail without substituting a host binary |
 | Missing corpus case or differing framed response | Fail the execution gate |
@@ -341,6 +359,11 @@ pipe cleanup. Base: arm64 ELF and Kernel build evidence is available without an
 arm64 execution claim. Bad: report shell execution as Next-UID or APK acceptance.
 
 ### Hosted assertions
+
+Require both profiles' original action outcomes and completed checker markers.
+Keep failed-start, started-without-exit, checker nonzero and post-checker action
+failure as rejected gate cases. A successful workflow alone cannot retroactively
+prove execution for older runs with suppressed startup failures.
 
 Compare C01–C08 and BOM01 metadata and HTML bytes without normalization. Check
 the literal corpus expectations as well as byte parity. Hold a complete request

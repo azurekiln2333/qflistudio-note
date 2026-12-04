@@ -79,6 +79,32 @@ jobs:
           uname -a | tee -a build/ci/runtime-probe/evidence/runner.txt
           df -h "$PWD" | tee -a build/ci/runtime-probe/evidence/runner.txt
 
+      - name: Enable and diagnose hosted KVM
+        if: ${{ matrix.arch == 'x64' }}
+        working-directory: .
+        run: |
+          set -euxo pipefail
+          id
+          ls -l /dev/kvm || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::/dev/kvm is missing"
+            exit 1
+          fi
+          stat -c '%F %a %U:%G %n' /dev/kvm
+          if [ ! -c /dev/kvm ]; then
+            echo "::error::/dev/kvm is not a character device"
+            exit 1
+          fi
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo "::error::/dev/kvm exists but runner lacks read/write access"
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -240,8 +266,8 @@ jobs:
       # the next image starts. The supervisor records the installed image
       # package/revision and uses
       # identity-bound cleanup for its run-owned device process and directory.
-      # Tolerate startup failure only when no checker marker exists; the
-      # always-run follow-up enforces checker and post-checker action failures.
+      # Continue after an action failure only to collect both profiles.
+      # The always-run follow-up requires outcome == success and checker marker 0.
       - name: Probe API 29 shell-UID runtime
         id: probe_api29
         if: ${{ matrix.arch == 'x64' }}
@@ -253,7 +279,8 @@ jobs:
           target: google_apis
           arch: x86_64
           emulator-boot-timeout: 600
-          emulator-options: -no-window -no-accel -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -accel on -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-linux-hw-accel: false
           disable-animations: true
           avd-name: note-api29
           force-avd-creation: true
@@ -279,7 +306,8 @@ jobs:
           target: google_apis_ps16k
           arch: x86_64
           emulator-boot-timeout: 600
-          emulator-options: -no-window -no-accel -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -accel on -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-linux-hw-accel: false
           disable-animations: true
           avd-name: note-api35-16kb
           force-avd-creation: true
@@ -308,10 +336,6 @@ jobs:
               outcome="$API35_OUTCOME"
             fi
             marker="build/ci/runtime-probe/evidence/checker-$profile.status"
-            if [ ! -e "$marker" ] && [ "$outcome" = failure ]; then
-              echo "- $profile: infra-unavailable (startup failed before checker; no execution evidence)." >> "$GITHUB_STEP_SUMMARY"
-              continue
-            fi
             checker_status=missing
             if [ -f "$marker" ]; then
               checker_status=$(<"$marker")
