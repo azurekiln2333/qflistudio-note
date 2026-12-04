@@ -12,17 +12,65 @@
   "assignee": "project",
   "createdAt": "2026-12-02",
   "completedAt": null,
-  "branch": "feat/note-android-process",
+  "branch": "feat/note-preview-coordinator",
   "base_branch": "main",
-  "worktree_path": "E:/MyNewProjects/Temp/qflistudio-note-android-process-20261204",
+  "worktree_path": "E:/MyNewProjects/Temp/qflistudio-note-preview-coordinator-20261204",
   "commit": null,
-  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/4",
+  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/5",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "PR #4 merged the Android shell UID probe after 27 successful checks. PR #6 adopted the accepted Core S3 revision in six workflow settings after 24 successful checks. See research/core-s3-adoption.md for separate main runs and PR #8 receiver-source checks. The standalone Dart distribution awaits a green Core main pin. Product and device acceptance remain open.",
   "meta": {
+    "contract_authority": {
+      "revision": 1,
+      "amendment": 5,
+      "commit": "67b384e0be946af43796852ceb920f15ee0b5c42",
+      "design_blob": "40c81bc0e2da3c9339ecaab8c0069627d92c637a"
+    },
+    "core_s3_delivery": {
+      "state": "delivered_accepted",
+      "implementation_merge": "97cad7ed134f6f9f3f1dae00a1a4a51586b4a524",
+      "receipt_commit": "0fff0893c8faee2d2a6f72d5c703d5d9acdbe74a",
+      "receipt_blob": "2adbaa469ba2178c3a903ff133572d4a7ddf1ad5",
+      "receipt_path": ".trellis/tasks/12-03-cross-app-toolchains/research/accepted-merge-receipt.md",
+      "note_consumer_pin_adoption": "merged_pr_6",
+      "note_consumer_pin_merge": "7fe3c85198187256529eb4d8cf7d742175fc2b68",
+      "note_receiver_adoption": "source_checks_passed_pr_8_open"
+    },
+    "checkpoint_kind": "dated_source_checkpoint",
+    "checkpoint_date": "2026-12-04",
+    "checkpoint_basis": "Main-delivered source identities at the checkpoint date; no new GitHub observation. These are fixed dated source checkpoints, not moving branch tips, synthetic checkouts or merge SHAs. Documentation-only commits do not advance them or require self-referential SHA updates. Earlier CI results remain attached to their own source heads and attempts.",
+    "pull_request_checkpoints": [
+      {
+        "number": 4,
+        "url": "https://github.com/azurekiln2333/qflistudio-note/pull/4",
+        "branch": "feat/note-android-process",
+        "head_commit": "1d57267c304817c29a53174e800c975451d2219f",
+        "scope": "Android shell-UID runtime probe",
+        "disposition": "merged",
+        "merge_commit": "55ea85186170609e6e1347247dc3f431bd3a0b8e"
+      },
+      {
+        "number": 5,
+        "url": "https://github.com/azurekiln2333/qflistudio-note/pull/5",
+        "branch": "feat/note-preview-coordinator",
+        "head_commit": "63820cb51d7ff50932484639b15e75f8f396f343",
+        "scope": "Note-private snapshot/backend coordinator and received probe fixes",
+        "disposition": "pending",
+        "merge_commit": null
+      },
+      {
+        "number": 6,
+        "url": "https://github.com/azurekiln2333/qflistudio-note/pull/6",
+        "branch": "feat/note-core-s3",
+        "head_commit": "5ce91891fa967b781666a309455ca2c978edbbc6",
+        "scope": "Consumer workflow Core pin adoption",
+        "disposition": "merged",
+        "merge_commit": "7fe3c85198187256529eb4d8cf7d742175fc2b68"
+      }
+    ],
     "pull_request_history": [
       {
         "number": 2,
@@ -40,6 +88,24 @@
         "head_commit": "6ad5b30466875c5d9eb0d13beeb5f0ad74f7c9a2",
         "merge_commit": "5084f45a89a69775ab5d99f478fc5718fd50e36b",
         "successful_checks": 27
+      },
+      {
+        "number": 4,
+        "url": "https://github.com/azurekiln2333/qflistudio-note/pull/4",
+        "branch": "feat/note-android-process",
+        "state": "merged",
+        "head_commit": "1d57267c304817c29a53174e800c975451d2219f",
+        "merge_commit": "55ea85186170609e6e1347247dc3f431bd3a0b8e",
+        "successful_checks": 27
+      },
+      {
+        "number": 6,
+        "url": "https://github.com/azurekiln2333/qflistudio-note/pull/6",
+        "branch": "feat/note-core-s3",
+        "state": "merged",
+        "head_commit": "5ce91891fa967b781666a309455ca2c978edbbc6",
+        "merge_commit": "7fe3c85198187256529eb4d8cf7d742175fc2b68",
+        "successful_checks": 24
       }
     ]
   }
