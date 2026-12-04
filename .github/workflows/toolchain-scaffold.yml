@@ -25,9 +25,9 @@ env:
   # Official Gradle 9.5.0 binary-only ZIP digest from
   # https://gradle.org/release-checksums/ ; also pinned in the wrapper properties.
   TOOLCHAIN_GRADLE_SHA256: '553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746'
-  # Frozen Next contract: amendment 3, design blob
-  # 8117175f49c174d190b340e29d4851a4bc8dba34.
-  TOOLCHAIN_CONTRACT_SHA: '2ceb001003b4185b01544242116bb7fb0d07e1e4'
+  # Frozen Next contract: amendment 5, design blob
+  # 40c81bc0e2da3c9339ecaab8c0069627d92c637a.
+  TOOLCHAIN_CONTRACT_SHA: '67b384e0be946af43796852ceb920f15ee0b5c42'
   TOOLCHAIN_JDK: '21.0.13+9.0.LTS'
   ANDROID_COMPILE_SDK: '36'
   ANDROID_BUILD_TOOLS: '36.0.0'

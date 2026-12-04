@@ -39,11 +39,15 @@ evidence for each value.
 | min SDK | `29` |
 | Java bytecode | `17` |
 
-The frozen contract is `2ceb001003b4185b01544242116bb7fb0d07e1e4` (design blob
-`8117175f49c174d190b340e29d4851a4bc8dba34`), amendment 3, atop amendment 2
-`9e74ae678acf87573700161c38bc83e4aa09334f` and amendment 1
-`a22773e89f6a04bfcb3006342c10da84fd1217cb`. The static checker asserts that
-exact commit, so the scaffold cannot drift off the frozen contract unnoticed.
+The frozen contract is `67b384e0be946af43796852ceb920f15ee0b5c42` (design blob
+`40c81bc0e2da3c9339ecaab8c0069627d92c637a`), amendment 5, preserving amendments
+1–4. Amendment 4's opaque engine/archive/artifact identities stay unchanged.
+Amendment 5 requires request and echoed lease `packageName` to fullmatch the
+decoded ASCII segment grammar with 3..223 UTF-8 bytes. The scaffold implements
+neither those codecs nor a request/lease parser and continues to advertise no
+actions. Fixed product/extension identity assertions remain exact. Pin adoption
+adds no unused validator and establishes no A46 or Core/Next acceptance. The
+static checker asserts the exact receipt, so active pins cannot drift silently.
 
 The build reads no `local.properties`, no `flutter.sdk` and no product project
 state. It declares no `ndkVersion` and compiles no native code, so it needs no

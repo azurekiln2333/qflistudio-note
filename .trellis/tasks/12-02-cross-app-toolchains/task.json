@@ -12,11 +12,11 @@
   "assignee": "project",
   "createdAt": "2026-12-02",
   "completedAt": null,
-  "branch": "feat/note-renderer-runtime",
+  "branch": "feat/note-android-process",
   "base_branch": "main",
-  "worktree_path": null,
+  "worktree_path": "E:/MyNewProjects/Temp/qflistudio-note-android-process-20261204",
   "commit": null,
-  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/3",
+  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/4",
   "subtasks": [],
   "children": [],
   "parent": null,
@@ -30,6 +30,15 @@
         "branch": "feat/note-toolchain-preview",
         "state": "merged",
         "merge_commit": "e82f467bef80f3b70c782c873c1841d463a78ae2",
+        "successful_checks": 27
+      },
+      {
+        "number": 3,
+        "url": "https://github.com/azurekiln2333/qflistudio-note/pull/3",
+        "branch": "feat/note-renderer-runtime",
+        "state": "merged",
+        "head_commit": "6ad5b30466875c5d9eb0d13beeb5f0ad74f7c9a2",
+        "merge_commit": "5084f45a89a69775ab5d99f478fc5718fd50e36b",
         "successful_checks": 27
       }
     ]
