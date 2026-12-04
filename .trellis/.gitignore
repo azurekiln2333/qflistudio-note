@@ -195,6 +195,8 @@
 !/tasks/12-02-cross-app-toolchains/research/producer-and-renderer.md
 !/tasks/12-02-cross-app-toolchains/research/runtime-source-identity.md
 !/tasks/12-02-cross-app-toolchains/research/hosted-probe-fixes.md
+!/tasks/12-02-cross-app-toolchains/research/core-distribution-receipt.md
+!/tasks/12-02-cross-app-toolchains/research/pr4-closeout.md
 
 # Explicit runtime holds override every allowlist above.
 .developer
