@@ -123,7 +123,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: azurekiln2333/qflistudio-core
-          ref: ${{ inputs.core_ref || '8e031313ffc8d531c5a6b4d131f721f35da04c86' }}
+          ref: ${{ inputs.core_ref || '97cad7ed134f6f9f3f1dae00a1a4a51586b4a524' }}
           path: QFLIProjects/qflistudio-core
           fetch-depth: 1
           persist-credentials: false
@@ -144,7 +144,7 @@ jobs:
         working-directory: QFLIProjects/qflistudio-note
         env:
           NOTE_REF: ${{ inputs.note_ref || github.sha }}
-          CORE_REF: ${{ inputs.core_ref || '8e031313ffc8d531c5a6b4d131f721f35da04c86' }}
+          CORE_REF: ${{ inputs.core_ref || '97cad7ed134f6f9f3f1dae00a1a4a51586b4a524' }}
           FLUTTER_REF: ${{ inputs.flutter_ref || 'adaf911c35c9136a7d18fc424d714c9ec7724e60' }}
           FLUTTER_VERSION: ${{ inputs.flutter_version || '3.41.10-ohos-1.0.1' }}
           ENGINE_REVISION: ${{ inputs.engine_revision || '42d3d75a56efe1a2e9902f52dc8006099c45d937' }}
