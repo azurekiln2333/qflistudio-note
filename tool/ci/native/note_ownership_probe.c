@@ -137,9 +137,12 @@ static _Noreturn void fixture_leader(Probe *p) {
     _exit(23);
 }
 
-static bool read_proc(const char *path, char *buffer, size_t capacity) {
+static bool read_proc(const char *path, char *buffer, size_t capacity,
+                      const char **failed_operation) {
+    if (failed_operation) *failed_operation = "open";
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     if (fd < 0) return false;
+    if (failed_operation) *failed_operation = "read";
     size_t used = 0;
     ssize_t n = 0;
     while (used < capacity - 1) {
@@ -147,17 +150,21 @@ static bool read_proc(const char *path, char *buffer, size_t capacity) {
         if (n <= 0) break;
         used += (size_t)n;
     }
-    int saved = errno;
+    int saved = n < 0 ? errno : 0;
     close(fd);
     buffer[used] = '\0';
-    errno = used == capacity - 1 ? EOVERFLOW : saved;
+    if (used == capacity - 1) {
+        saved = EOVERFLOW;
+        if (failed_operation) *failed_operation = "size-limit";
+    }
+    errno = saved;
     return n == 0 && used < capacity - 1;
 }
 
 static bool identity(pid_t pid, Identity *id) {
     char path[64], data[2048];
     snprintf(path, sizeof(path), "/proc/%d/stat", pid);
-    if (!read_proc(path, data, sizeof(data))) return false;
+    if (!read_proc(path, data, sizeof(data), NULL)) return false;
     // Field 2 is parenthesized and may contain spaces and closing parentheses.
     char *end_name = strrchr(data, ')');
     if (!end_name) return false;
@@ -185,10 +192,23 @@ static bool identity(pid_t pid, Identity *id) {
 }
 
 // This single-threaded process owns only the three fixed fixture processes.
-static int child_census(pid_t result[NPROCS]) {
+static int child_census(pid_t result[NPROCS], const char *phase, int expected) {
     char path[96], data[128];
     snprintf(path, sizeof(path), "/proc/self/task/%d/children", getpid());
-    if (!read_proc(path, data, sizeof(data))) return -1;
+    const char *operation = NULL;
+    if (!read_proc(path, data, sizeof(data), &operation)) {
+        int saved = errno;
+        const char *status = "proc-io-failure";
+        if (!strcmp(operation, "open")) {
+            if (saved == ENOENT || saved == ENOTDIR) status = "proc-file-unavailable";
+            else if (saved == EACCES || saved == EPERM) status = "proc-file-inaccessible";
+        }
+        if (phase) fprintf(stderr,
+            "ownership census phase=%s operation=%s path=%s status=%s errno=%d\n",
+            phase, operation, path, status, saved);
+        errno = saved;
+        return -1;
+    }
     int count = 0;
     char *s = data;
     while (*s) {
@@ -196,10 +216,22 @@ static int child_census(pid_t result[NPROCS]) {
         char *end;
         errno = 0;
         long pid = strtol(s, &end, 10);
-        if (errno || end == s || pid <= 0 || pid > INT_MAX || count == NPROCS) return -1;
+        if (errno || end == s || pid <= 0 || pid > INT_MAX || count == NPROCS) {
+            int saved = errno ? errno : (count == NPROCS ? EOVERFLOW : EPROTO);
+            if (phase) fprintf(stderr,
+                "ownership census phase=%s operation=parse path=%s "
+                "status=invalid-child-list errno=%d\n", phase, path, saved);
+            errno = saved;
+            return -1;
+        }
         result[count++] = (pid_t)pid;
         s = end;
     }
+    if (phase && count != expected) fprintf(stderr,
+        "ownership census phase=%s operation=count path=%s "
+        "status=child-count-mismatch expected=%d observed=%d errno=0\n",
+        phase, path, expected, count);
+    errno = 0;
     return count;
 }
 
@@ -300,6 +332,10 @@ static bool measure(Probe *p) {
     REQUIRE(prctl(PR_SET_CHILD_SUBREAPER, 1L, 0L, 0L, 0L) == 0);
     int enabled = 0;
     REQUIRE(prctl(PR_GET_CHILD_SUBREAPER, &enabled, 0L, 0L, 0L) == 0 && enabled == 1);
+    // Fail unsupported census access before creating any fixture or pipe. This
+    // must read the real proc file; an absent file is not an empty child list.
+    pid_t preflight_census[NPROCS];
+    REQUIRE(child_census(preflight_census, "preflight", 0) == 0);
     REQUIRE(pipe2(p->events, O_CLOEXEC | O_NONBLOCK) == 0);
     REQUIRE(pipe2(p->release, O_CLOEXEC | O_NONBLOCK) == 0);
     REQUIRE(pipe2(p->output, O_CLOEXEC | O_NONBLOCK) == 0);
@@ -324,7 +360,7 @@ static bool measure(Probe *p) {
     REQUIRE(write(p->release[1], "X", 1) == 1);
     close_fd(&p->release[1]);
     REQUIRE(await_exit(&p->children[LEADER], deadline));
-    REQUIRE(child_census(p->census) == NPROCS);
+    REQUIRE(child_census(p->census, "after-root-exit", NPROCS) == NPROCS);
     for (int role = LEADER; role <= ESCAPED_CHILD; ++role) {
         Child *c = &p->children[role];
         REQUIRE(c->initial.pid == p->census[0] || c->initial.pid == p->census[1] ||
@@ -358,7 +394,7 @@ static bool measure(Probe *p) {
     p->final_read[1] = (int)read(p->error[0], &extra, 1);
     REQUIRE(p->final_read[0] == 0 && p->final_read[1] == 0);
     pid_t final_census[NPROCS];
-    REQUIRE(child_census(final_census) == 0);
+    REQUIRE(child_census(final_census, "after-cleanup", 0) == 0);
     int status;
     errno = 0;
     p->final_wait = waitpid(-1, &status, WNOHANG);
@@ -385,7 +421,7 @@ static void cleanup(Probe *p) {
         // immediately before each signal, even for PIDs already partly reaped.
         for (int i = 0; i < NPROCS; ++i) kill_if_owned(p->children[i].initial.pid);
         pid_t ids[NPROCS];
-        int n = child_census(ids);
+        int n = child_census(ids, NULL, -1);
         for (int i = 0; i < n; ++i) kill_if_owned(ids[i]);
         (void)poll(NULL, 0, budget < 10 ? budget : 10);
     }
