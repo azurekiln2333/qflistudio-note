@@ -4,12 +4,12 @@ The rollout prerequisite passed. Code and workflow changes use a feature branch 
 
 ## Phase 0: close dependencies before protocol code
 
-1. Wait for Core's reviewed, green merged implementation SHA and read its public Note catalog, codec, receiver adapter, and generation interfaces.
-2. Wait for Next's reviewed, green merged implementation SHA and working hosted Next-UID harness.
+1. Core S3 source delivery is complete: accepted merge `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`, receipt `0fff0893c8faee2d2a6f72d5c703d5d9acdbe74a` / blob `2adbaa469ba2178c3a903ff133572d4a7ddf1ad5`, accepted Core run `47254204593` and consumer run `47254204633`. Verified public APIs and adoption steps are in `research/core-s3-adoption.md`. Note has not adopted the dependency pin or receiver; do not invent adoption or rewrite prior evidence.
+2. Next's reviewed green implementation/Next-UID harness, uploader and verifier pins remain missing. Preserve those integration/release gates.
 3. Completed: read and ACK Next revision 1 amendments 2–4. Amendment 2 is `9e74ae678acf87573700161c38bc83e4aa09334f` (design blob `e791debc8f9518009ba3b412461cce8ca1244cae`). Amendment 3 is `2ceb001003b4185b01544242116bb7fb0d07e1e4` (design blob `8117175f49c174d190b340e29d4851a4bc8dba34`). The amendment 4 receipt is `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` (design blob `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`). The current authority is amendment 5, `67b384e0be946af43796852ceb920f15ee0b5c42` (design blob `40c81bc0e2da3c9339ecaab8c0069627d92c637a`). This adoption updates active pins and planning only; it supplies no new owner ACK or hosted acceptance. Apply amendment 5's decoded packageName grammar with separate identity, correlation and semantic stages at the real wire boundary. Preserve amendment 4's decoded opaque identity grammar without changing schema or named path rules. Apply amendment 2's Android request grammar, canonical entry/lease rules and private snapshot lease. Apply amendment 3's canonical string spelling with the normative vectors, the `queryModes` descriptor rule, compiled-driver ABI equality and semantic escaped-NUL ordering. Preserve amendment 1's Note capability, Android preview handoff, OHOS receiver and release-record contracts. Preview HTTP ownership is still a draft at `f13ef07` and owns no route here. Any later wire or capability change requires another reviewed freeze receipt.
 4. Consume the separate native-renderer feasibility result. Choose an implementation only if it satisfies the frozen process boundary and parity gates. Otherwise leave the feature blocked and unadvertised.
 
-Apply each dependency at its own boundary. Independent wrapper/package work and Note-owned source adapters may proceed against the published amendments. Core integration needs the delivered green Core S3 SHA. Runtime acceptance needs the actual Next implementation, private snapshot lease, and green Next-UID harness pins.
+Apply each dependency at its own boundary. Independent wrapper/package work and Note-owned source adapters may proceed against the published amendments. Core integration must consume the delivered accepted S3 merge through Note's still-pending dependency/receiver adoption. Runtime acceptance needs the actual Next implementation, private snapshot lease, and green Next-UID harness pins.
 
 ## Phase 1: independent Android scaffolding
 
@@ -28,6 +28,16 @@ Generate the capability document with amendment 3 canonical string spelling and 
 If a standalone renderer backend is selected, build it as the single preview implementation for both the Android product preview and the extension. Package the same backend and byte-identical arm64-v8a/x86_64 runtime artifacts in each APK, and route the product preview through that backend's HTML instead of the Flutter-embedded renderer. Keep the Flutter editor/UI if needed. Reusing Dart sources or matching a Dart version is not proof. Record runtime source, build inputs and per-ABI hashes in both package inventories before advertising preview.
 
 If semantics cannot be matched, record the unsupported subset and keep preview unavailable. Do not publish a partial capability as full Markdown preview.
+
+### Approved next chunk: internal preview coordinator
+
+Keep the approved chunk to exactly six new files: three source files and three tests, with no additional framing/result/session source files.
+
+1. `lib/preview/note_preview_snapshot.dart` plus `test/note_preview_snapshot_test.dart`: immutable admitted source/resource bytes, path/aggregate bounds, empty input and BOM preservation, and mutation isolation.
+2. `lib/preview/note_backend_client.dart` plus `test/note_backend_client_test.dart`: existing private request/response framing, bounded capture, validated result and injectable transport/run contracts with separate completion and confirmed cleanup. Cover exact bytes, malformed/trailing frames, metadata/resource mismatch and operation failures.
+3. `lib/preview/note_preview_coordinator.dart` plus `test/note_preview_coordinator_test.dart`: generation-owned document/session state and cancellation/cleanup coordination. Cover replacement/cancel/deadline/dispose races, late handles/results, no stale publication, document revocation and retained ownership after unconfirmed cleanup.
+
+This chunk is already within the approved same-renderer scope and adds no approval gate. Use deterministic fake backend operations as unit controls only. Reuse canonical paths and existing framing; never fall back to legacy collect, original workspace reads or a second renderer. Add no route, presenter, listener, concrete process/OS transport, workflow, pin, package or available profile in this chunk. Run the three focused test files, existing snapshot renderer tests, private backend corpus and applicable regressions on GitHub-hosted runners only; local checks remain forbidden.
 
 ## Phase 3: Core and Next Android integration
 
@@ -55,7 +65,7 @@ Next revision 1 amendment 5 retains cases A37–A45 and adds A46 for decoded lea
 
 ## Phase 4: independent OHOS receiver integration
 
-After the Core receiver framework is green and pinned, add a distinct exported receiver Ability and the Note-specific adapter. Generate synchronized resources from that exact Core source and verify bytes/provenance in CI. Preserve EntryAbility, its document handlers, and DocumentBridge's pending-document queue; add regression coverage for cold/warm external document opens alongside receiver dispatch.
+The Core receiver framework is delivered and accepted, but Note has not synchronized it or adopted the dependency pin. Consume exact merge `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524` using the hosted sync/check sequence and real ports in `research/core-s3-adoption.md`, then add a distinct exported receiver Ability and the Note-specific adapter. Generate synchronized resources from that exact Core source and verify bytes/provenance in CI. Preserve EntryAbility, its document handlers, and DocumentBridge's pending-document queue; add regression coverage for cold/warm external document opens alongside receiver dispatch.
 
 Run hosted source/protocol checks and applicable OHOS acceptance through repository workflows. Advertise the OHOS profile only after the real renderer, receiver, grants, and final result pass the contract gates. Do not route receiver Wants through the existing document-open queue.
 
@@ -71,4 +81,4 @@ After merge, leave main as the only branch, close the PR, and move any merged wo
 
 ## Deferred when prerequisites fail
 
-A missing green Core S3 or Next implementation/Next-UID pin, a newly discovered contract conflict, or an infeasible renderer blocks the affected integration and release. The wire questions resolved by amendments 1–5 remain fixed. Keep unproved profiles unavailable and record exact missing proof. A rejected-action-only package does not satisfy this task's preview goal.
+Core S3 source is delivered and accepted. Missing Note Core/receiver adoption, Next implementation/Next-UID harness/uploader/verifier pins, a newly discovered contract conflict or an infeasible renderer blocks the affected integration and release, not the approved internal coordinator chunk. The wire questions resolved by amendments 1–5 remain fixed. Keep unproved profiles unavailable and record exact missing proof. A rejected-action-only package does not satisfy this task's preview goal.
