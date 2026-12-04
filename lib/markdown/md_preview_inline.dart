@@ -256,16 +256,19 @@ class _InlineRenderer {
     GestureRecognizer? link,
     double? width,
   }) {
+    final onTap = link is TapGestureRecognizer ? link.onTap : null;
     return WidgetSpan(
       alignment: PlaceholderAlignment.bottom,
-      child: _PreviewImage(
-        src: src,
-        alt: alt,
-        baseDirectory: state.widget.baseDirectory,
-        width: width,
-        fallbackStyle: style,
-        onTap: link is TapGestureRecognizer ? link.onTap : null,
-      ),
+      child:
+          state.widget.imageBuilder?.call(src, alt, width, onTap) ??
+          _PreviewImage(
+            src: src,
+            alt: alt,
+            baseDirectory: state.widget.baseDirectory,
+            width: width,
+            fallbackStyle: style,
+            onTap: onTap,
+          ),
     );
   }
 }
