@@ -382,6 +382,13 @@ the transport closed. Keep PID/start identity checks and bounded cleanup on
 success, failure and cancellation. Do not erase device staging before owned
 processes and pipes have been accounted for.
 
+Record failed-case stdout/stderr size, hash and at most 4096 trailing bytes from
+the closed fixed-corpus captures before raising the final gate error. Separate
+failure-time ADB status/observed byte counts from cleanup-time wait and exit
+records. A VM that exits before request transmission is a startup failure, even
+when its supervisor supplies an identity-bound wait record; it is not observed
+successful launch or fast corpus completion.
+
 ### Wrong and correct
 
 Wrong: infer 16 KiB execution from ELF alignment or the SDK package directory.

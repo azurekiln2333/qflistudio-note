@@ -606,9 +606,8 @@ class RemoteCase:
             cancelled()
             live = self.adb.process(self.child)
             if live is None:
-                # Very small corpora may finish between ADB control roundtrips.
-                # The supervisor's identity-bound wait record is then the launch
-                # evidence; a successful byte-exact result and exit check follow.
+                # No request is sent until start() returns. A completed child
+                # therefore proves early exit, not a successful short render.
                 terminal = self.adb.marker(self.root, self.case, "exit", timeout=1.0)
                 if terminal:
                     fields = terminal.split()
@@ -616,8 +615,7 @@ class RemoteCase:
                             and [int(fields[0]), int(fields[1])] == [self.child.pid, self.child.start],
                             "completed VM identity lacks supervisor wait evidence")
                     self.completed_before_live_sample = True
-                    self.observed_vm = True
-                    return
+                    raise ProbeError("VM exited before request was sent (wait exit=%r)" % fields[2][:32])
                 self.pipes.step(0.05)
                 require(self.pipes.p.poll() is None, "backend exited before launch identity was recorded")
                 continue
@@ -718,6 +716,7 @@ class RemoteCase:
         deadline = self.pipes.started + 45.0
         successful_io = False
         error: str | None = None
+        failure_observation: dict | None = None
         try:
             self.start(deadline)
             self.pipes.send(request, close=not cancel_control)
@@ -747,6 +746,9 @@ class RemoteCase:
             successful_io = True
         except BaseException as failure:
             error = str(failure)
+            failure_observation = {"localAdbPollReturnCode": self.pipes.p.poll(),
+                                   "stdoutBytesObserved": self.pipes.out.count,
+                                   "stderrBytesObserved": self.pipes.err.count}
         finally:
             cleanup = self.cleanup(cancel_control or not successful_io)
         result = {"id": self.case, "observedShellUidVm": self.observed_vm,
@@ -756,7 +758,26 @@ class RemoteCase:
                   "stdout": identity(self.directory / "stdout.bin", False),
                   "stderr": identity(self.directory / "stderr.bin", False), "cleanup": cleanup,
                   "cancelControl": cancel_control, "error": error}
+        if failure_observation is not None:
+            result["failureObservation"] = failure_observation
         write_json(self.directory / "result.json", result)
+        if not (successful_io and self.observed_vm and cleanup["confirmed"]) \
+                or (cancel_control and cleanup.get("adbExitCode") == 0):
+            # This probe runs only the fixed repository corpus, never user input.
+            # Log closed captures, not request bytes; retain the original binaries.
+            diagnostic = {"kind": "note-android-case-failure", "id": self.case,
+                          "cancelControl": cancel_control, "error": error,
+                          "failureObservation": failure_observation,
+                          "completedBeforeLiveProcSample": self.completed_before_live_sample,
+                          "cleanup": cleanup}
+            for name in ("stdout", "stderr"):
+                record = result[name]
+                with Path(record["path"]).open("rb") as stream:
+                    stream.seek(max(0, record["bytes"] - 4096))
+                    tail = stream.read(4096)
+                diagnostic[name] = {**record, "tailBytes": len(tail),
+                                    "tailUtf8": tail.decode("utf-8", "replace")}
+            print(json.dumps(diagnostic, sort_keys=True, separators=(",", ":")), flush=True)
         require(successful_io and self.observed_vm and cleanup["confirmed"],
                 error or cleanup.get("error", "Android execution/cleanup did not pass"))
         if cancel_control:

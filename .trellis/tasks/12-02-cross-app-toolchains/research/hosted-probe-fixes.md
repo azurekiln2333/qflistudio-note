@@ -151,3 +151,24 @@ pre-rejection diagnostics. Keep actual command syntax/output contracts in the
 cloud-delivery spec. Keep mandatory aggregate checks and calibrations separate
 from mere workflow conclusions. No corpus, product, Next-UID or release pass
 follows from either failed run.
+
+### Preserve the first real Android process failure
+
+Head `25ac8a7bdb527bb93c8524696355a0c23a950dcb`, runtime run `47301301543`,
+x64 job `144933231335`, used checkout `7eb9d928b09e5c68d40694e1d148aa1d6b28816d`.
+Both profiles returned emulator-version exit 0. The API 29 cancellation control
+then reported output before EOF; API 35 reported process exit before EOF. Neither
+message identified the underlying VM diagnostic because case captures remained
+only in the uploaded evidence. Both gates correctly failed, with no corpus pass.
+
+Emit bounded tails from the closed fixed-corpus stdout/stderr captures after
+cleanup and before rejecting the case. Keep size/hash records and the original
+binary evidence. Record the local ADB exit status and observed byte counts at
+failure separately from cleanup's later wait/exit results. These diagnostics do
+not change EOF, cancellation, process identity or cleanup acceptance.
+
+Static review also found that the launch fallback could mark an already-exited
+VM as observed before sending any request. The request is sent only after
+`start()` returns, so a completed corpus cannot explain that branch. Retain the
+identity-bound wait evidence and fail startup instead of accepting it as launch
+proof. Fresh hosted results must identify the runtime failure before repair.
