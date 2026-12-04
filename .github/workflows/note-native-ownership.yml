@@ -1,0 +1,500 @@
+name: Note installed-UID native ownership
+
+# Debug-only mechanism feasibility. This is not the renderer, Next-UID,
+# product/extension parity, public transport or release acceptance gate.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/note-native-ownership.yml'
+      - 'tool/ci/check_note_native_ownership.py'
+      - 'tool/ci/native/note_ownership_probe.c'
+      - 'tool/ci/prepare_core.py'
+      - 'tool/ci/prepare_native.py'
+      - 'android/**'
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.trellis/tasks/12-02-cross-app-toolchains/research/native-ownership-slice.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: note-native-ownership-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CORE_REF: 97cad7ed134f6f9f3f1dae00a1a4a51586b4a524
+  FLUTTER_VERSION: '3.50.1'
+  FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
+  # This NDK builds the probe only. Keep the product's Flutter SDK/NDK defaults.
+  ANDROID_NDK_VERSION: '28.2.13676358'
+  ANDROID_BUILD_TOOLS: '36.0.0'
+  CI: 'true'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  ownership:
+    name: Installed Note UID (API29 and actual 16 KiB)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+        working-directory: QFLIProjects/qflistudio-note
+    env:
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+      NOTE_ROOT: ${{ github.workspace }}/QFLIProjects/qflistudio-note
+      EVIDENCE_ROOT: ${{ github.workspace }}/QFLIProjects/qflistudio-note/build/ci/native-ownership/evidence
+      PROBE_PATH: ${{ github.workspace }}/QFLIProjects/qflistudio-note/build/ci/native-ownership/probe/note_ownership_probe
+      TARGET_APK: ${{ github.workspace }}/QFLIProjects/qflistudio-note/build/app/outputs/apk/debug/app-debug.apk
+      TEST_APK: ${{ github.workspace }}/QFLIProjects/qflistudio-note/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+    steps:
+      - name: Check out Note
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: QFLIProjects/qflistudio-note
+          persist-credentials: false
+
+      - name: Check out immutable shared Core
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: ${{ env.CORE_REF }}
+          path: QFLIProjects/qflistudio-core
+          persist-credentials: false
+
+      - name: Require hosted Linux and record exact source inputs
+        id: source
+        env:
+          NOTE_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$NOTE_RUNNER_ENVIRONMENT" = github-hosted
+          printf 'NOTE_RUNNER_ENVIRONMENT=%s\n' "$NOTE_RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          mkdir -p "$EVIDENCE_ROOT"
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+
+          root = Path.cwd()
+          checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          assert checkout == os.environ["GITHUB_SHA"], "Checkout differs from the event SHA"
+          head = os.environ["PR_HEAD_SHA"]
+          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              assert re.fullmatch(r"[0-9a-f]{40}", head), "Missing PR head identity"
+          core = subprocess.check_output(["git", "-C", "../qflistudio-core", "rev-parse", "HEAD"], text=True).strip()
+          assert core == os.environ["CORE_REF"], "Unexpected Core revision"
+          sources = [
+              ".github/workflows/note-native-ownership.yml",
+              "tool/ci/native/note_ownership_probe.c",
+              "tool/ci/check_note_native_ownership.py",
+              "tool/ci/prepare_core.py", "tool/ci/prepare_native.py",
+              "android/app/src/androidTest/java/com/azurekiln/qfli/note/NativeOwnershipTest.java",
+              "android/app/src/androidTest/AndroidManifest.xml", "android/app/src/debug/AndroidManifest.xml",
+              "android/app/build.gradle.kts", "android/build.gradle.kts",
+              "android/settings.gradle.kts", "android/gradle/wrapper/gradle-wrapper.properties",
+              "pubspec.yaml",
+              ".trellis/tasks/12-02-cross-app-toolchains/research/native-ownership-slice.md",
+          ]
+          inventory = {}
+          for relative in sources:
+              path = root / relative
+              assert path.is_file() and not path.is_symlink(), "Missing/linked source: " + relative
+              data = path.read_bytes()
+              committed = subprocess.check_output(["git", "show", "HEAD:" + relative])
+              assert data == committed, "Source differs from the checkout: " + relative
+              inventory[relative] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+          report = {
+              "schemaVersion": 1, "scope": "note-uid-native-ownership",
+              "checkoutSha": checkout, "eventSha": os.environ["GITHUB_SHA"],
+              "pullRequestHeadSha": head or None, "coreSha": core,
+              "flutterSha": os.environ["FLUTTER_REF"],
+              "runId": os.environ["GITHUB_RUN_ID"], "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "job": os.environ["GITHUB_JOB"], "eventName": os.environ["GITHUB_EVENT_NAME"],
+              "runnerEnvironment": os.environ["NOTE_RUNNER_ENVIRONMENT"],
+              "runnerImage": os.environ.get("ImageOS"), "runnerImageVersion": os.environ.get("ImageVersion"),
+              "probeBuildApi": 29, "probeBuildAbi": "x86_64",
+              "ndkVersion": os.environ["ANDROID_NDK_VERSION"],
+              "buildToolsVersion": os.environ["ANDROID_BUILD_TOOLS"],
+              "signing": "Ephemeral debug signing only; no production signing material",
+              "sourceFiles": inventory,
+          }
+          output = Path(os.environ["EVIDENCE_ROOT"]) / "source-identity.json"
+          output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(output.read_text(encoding="utf-8"))
+          PY
+          uname -a | tee "$EVIDENCE_ROOT/runner.txt"
+          df -h "$PWD" | tee -a "$EVIDENCE_ROOT/runner.txt"
+
+      - name: Enable and require hosted KVM
+        id: kvm
+        run: |
+          set -euo pipefail
+          {
+            id
+            if [ -e /dev/kvm ]; then
+              ls -l /dev/kvm
+            else
+              echo '/dev/kvm is missing before hosted udev setup'
+            fi
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+              | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo udevadm settle
+            test -c /dev/kvm
+            stat -c '%F %a %U:%G %n' /dev/kvm
+            test -r /dev/kvm
+            test -w /dev/kvm
+          } 2>&1 | tee "$EVIDENCE_ROOT/kvm.log"
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Set up Android JDK
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '21.0.13+9.0.LTS'
+
+      - name: Set up pinned official Flutter
+        uses: subosito/flutter-action@395322a6cded4e9ed503aebd4cc1965625f8e59a # v2.20.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: false
+
+      - name: Install and identify the pinned probe NDK and ZIP alignment tool
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$sdk_root"
+          test -d "$sdk_root"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          export ANDROID_HOME="$sdk_root" ANDROID_SDK_ROOT="$sdk_root"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk_root" "$sdk_root" >> "$GITHUB_ENV"
+          "$sdkmanager" --sdk_root="$sdk_root" --install \
+            "ndk;$ANDROID_NDK_VERSION" "build-tools;$ANDROID_BUILD_TOOLS" \
+            2>&1 | tee "$EVIDENCE_ROOT/sdk-install.log"
+          ndk_root="$sdk_root/ndk/$ANDROID_NDK_VERSION"
+          ndk_bin="$ndk_root/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$ndk_bin/x86_64-linux-android29-clang"
+          test -x "$ndk_bin/llvm-readelf"
+          test -x "$sdk_root/build-tools/$ANDROID_BUILD_TOOLS/zipalign"
+          python3 - "$ndk_root/source.properties" <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+
+          properties = dict(line.split("=", 1) for line in Path(sys.argv[1]).read_text().splitlines() if "=" in line)
+          properties = {key.strip(): value.strip() for key, value in properties.items()}
+          assert properties["Pkg.Revision"] == os.environ["ANDROID_NDK_VERSION"], "NDK package revision mismatch"
+          PY
+          printf 'NDK_BIN=%s\n' "$ndk_bin" >> "$GITHUB_ENV"
+          printf '%s\n' "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          cp "$ndk_root/source.properties" "$EVIDENCE_ROOT/ndk-source.properties"
+          cp "$ndk_root/package.xml" "$EVIDENCE_ROOT/ndk-package.xml"
+          cp "$sdk_root/build-tools/$ANDROID_BUILD_TOOLS/source.properties" "$EVIDENCE_ROOT/build-tools-source.properties"
+          "$ndk_bin/x86_64-linux-android29-clang" --version | tee "$EVIDENCE_ROOT/clang-version.txt"
+          "$ndk_bin/llvm-readelf" --version | tee "$EVIDENCE_ROOT/readelf-version.txt"
+          "$sdkmanager" --sdk_root="$sdk_root" --list_installed > "$EVIDENCE_ROOT/sdk-before-emulators.txt"
+
+      - name: Verify Flutter and prepare the real Android product build
+        run: |
+          set -euo pipefail
+          flutter --version --machine > "$EVIDENCE_ROOT/flutter-version.json"
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = json.loads((Path(os.environ["EVIDENCE_ROOT"]) / "flutter-version.json").read_text())
+          assert version["frameworkRevision"] == os.environ["FLUTTER_REF"], "Unexpected Flutter revision"
+          PY
+          {
+            printf 'JAVA_HOME=%s\n' "$JAVA_HOME"
+            "$JAVA_HOME/bin/java" -XshowSettings:properties -version
+            flutter config --jdk-dir="$JAVA_HOME"
+            flutter config --list
+          } 2>&1 | tee "$EVIDENCE_ROOT/android-runtime.log"
+          python3 tool/ci/prepare_core.py prepare --evidence "$EVIDENCE_ROOT"
+          flutter precache --android 2>&1 | tee "$EVIDENCE_ROOT/flutter-precache.log"
+          flutter pub get 2>&1 | tee "$EVIDENCE_ROOT/pub-get.log"
+          python3 tool/ci/prepare_core.py verify --evidence "$EVIDENCE_ROOT"
+          python3 tool/ci/prepare_native.py android 2>&1 | tee "$EVIDENCE_ROOT/prepare-native.log"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          # Gradle is invoked directly, so supply the ignored local SDK pointers
+          # normally written by Flutter's build command. Retain generated values.
+          properties = Path("android/local.properties")
+          existing = properties.read_text(encoding="utf-8") if properties.is_file() else ""
+          values = dict(line.split("=", 1) for line in existing.splitlines() if "=" in line and not line.lstrip().startswith("#"))
+          required = {"sdk.dir": os.environ["ANDROID_SDK_ROOT"], "flutter.sdk": os.environ["FLUTTER_ROOT"]}
+          for key, value in required.items():
+              assert values.get(key, value) == value, "Generated SDK pointer differs: " + key
+          missing = [key + "=" + value for key, value in required.items() if key not in values]
+          if missing:
+              properties.write_text(existing.rstrip("\n") + "\n" + "\n".join(missing) + "\n", encoding="utf-8")
+          PY
+
+      - name: Compile the actual API29 x86_64 executable PIE and stage debug bytes
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$PROBE_PATH")" android/app/src/debug/jniLibs/x86_64
+          test ! -e "$PROBE_PATH"
+          staged=android/app/src/debug/jniLibs/x86_64/libqfli_note_ownership_probe.so
+          test ! -e "$staged"
+          command=(
+            "$NDK_BIN/x86_64-linux-android29-clang"
+            -std=c11 -O2 -g -Wall -Wextra -Werror -fPIE -pie
+            -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+            -Wl,--build-id=sha1
+            tool/ci/native/note_ownership_probe.c -o "$PROBE_PATH"
+          )
+          printf '%q ' "${command[@]}" > "$EVIDENCE_ROOT/probe-compile-command.txt"
+          printf '\n' >> "$EVIDENCE_ROOT/probe-compile-command.txt"
+          "${command[@]}" 2>&1 | tee "$EVIDENCE_ROOT/probe-compile.log"
+          test -s "$PROBE_PATH"
+          install -m 0755 "$PROBE_PATH" "$staged"
+          cmp "$PROBE_PATH" "$staged"
+          sha256sum tool/ci/native/note_ownership_probe.c "$NDK_BIN/clang" "$PROBE_PATH" "$staged" \
+            | tee "$EVIDENCE_ROOT/probe-build-sha256.txt"
+          "$NDK_BIN/llvm-readelf" --wide --file-header --program-headers --notes --dynamic "$PROBE_PATH" \
+            | tee "$EVIDENCE_ROOT/probe-elf.txt"
+          grep -Eq 'INTERP' "$EVIDENCE_ROOT/probe-elf.txt"
+          grep -F 'Requesting program interpreter: /system/bin/linker64' "$EVIDENCE_ROOT/probe-elf.txt"
+
+      - name: Build real debug target and instrumentation APKs with Gradle
+        working-directory: QFLIProjects/qflistudio-note/android
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --no-build-cache --stacktrace --console=plain \
+            -PnoteNativeOwnershipProbe=true \
+            -Ptarget-platform=android-x64 -Ptarget=lib/main.dart -Pbuild-mode=debug \
+            :app:assembleDebug :app:assembleDebugAndroidTest \
+            2>&1 | tee "$EVIDENCE_ROOT/gradle-debug-apks.log"
+          test -s "$TARGET_APK"
+          test -s "$TEST_APK"
+
+      - name: Require unique product payload, exact bytes and final APK ZIP alignment
+        id: payload
+        run: |
+          set -euo pipefail
+          python3 tool/ci/prepare_core.py verify --evidence "$EVIDENCE_ROOT"
+          "$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$TARGET_APK" \
+            2>&1 | tee "$EVIDENCE_ROOT/zipalign-target.log"
+          "$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$TEST_APK" \
+            2>&1 | tee "$EVIDENCE_ROOT/zipalign-test.log"
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import zipfile
+
+          evidence = Path(os.environ["EVIDENCE_ROOT"])
+          source = json.loads((evidence / "source-identity.json").read_text())
+          for relative, identity in source["sourceFiles"].items():
+              data = Path(relative).read_bytes()
+              assert len(data) == identity["bytes"] and hashlib.sha256(data).hexdigest() == identity["sha256"], "Source changed: " + relative
+          probe = Path(os.environ["PROBE_PATH"]).read_bytes()
+          staged = Path("android/app/src/debug/jniLibs/x86_64/libqfli_note_ownership_probe.so")
+          assert staged.read_bytes() == probe, "Debug staged bytes changed"
+          name = "libqfli_note_ownership_probe.so"
+          member_name = "lib/x86_64/" + name
+          with zipfile.ZipFile(os.environ["TARGET_APK"]) as archive:
+              members = [row for row in archive.infolist() if row.filename.replace("\\", "/").rstrip("/").split("/")[-1] == name]
+              assert len(members) == 1 and members[0].filename == member_name, "Missing/ambiguous product probe member"
+              member = members[0]
+              assert member.file_size == len(probe) and archive.read(member) == probe, "Product member differs from built PIE"
+              payload = {"name": member_name, "bytes": member.file_size,
+                         "sha256": hashlib.sha256(probe).hexdigest(), "compression": member.compress_type}
+          with zipfile.ZipFile(os.environ["TEST_APK"]) as archive:
+              assert not any(row.filename.replace("\\", "/").rstrip("/").split("/")[-1] == name for row in archive.infolist()), "Test APK contains the probe"
+          inputs = {}
+          for key, variable in (("probe", "PROBE_PATH"), ("targetApk", "TARGET_APK"), ("testApk", "TEST_APK")):
+              path = Path(os.environ[variable])
+              digest = hashlib.sha256()
+              with path.open("rb") as stream:
+                  for block in iter(lambda: stream.read(65536), b""):
+                      digest.update(block)
+              inputs[key] = {"path": str(path), "bytes": path.stat().st_size, "sha256": digest.hexdigest()}
+          report = {"schemaVersion": 1, "inputs": inputs, "targetMember": payload,
+                    "testProbeMembers": 0, "zipAlignment": "zipalign -c -P 16 -v 4 on both final APKs"}
+          (evidence / "payload-identity.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+      # Explicit status conditions allow the second profile after a first-profile
+      # failure. Neither action suppresses failures. Each single-line wrapper
+      # records started -> actual checker exit and returns that same exit status.
+      # The checker alone installs APKs and invokes the installed instrumentation.
+      - name: Check installed Note UID on API29 (4096-byte pages)
+        id: api29
+        if: ${{ !cancelled() && steps.payload.outcome == 'success' && steps.kvm.outcome == 'success' }}
+        timeout-minutes: 25
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 29
+          system-image-api-level: 29
+          target: google_apis
+          arch: x86_64
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -accel on -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-linux-hw-accel: false
+          disable-animations: true
+          avd-name: note-ownership-api29
+          force-avd-creation: true
+          script: >-
+            bash -c 'set -euo pipefail;
+            marker="$EVIDENCE_ROOT/checker-api29.status";
+            printf "started\n" > "$marker";
+            cd "$NOTE_ROOT";
+            if python3 tool/ci/check_note_native_ownership.py
+            --probe "$PROBE_PATH" --target-apk "$TARGET_APK" --test-apk "$TEST_APK"
+            --expected-api 29 --expected-page-size 4096 --evidence "$EVIDENCE_ROOT/api29";
+            then rc=0; else rc=$?; fi;
+            printf "%s\n" "$rc" > "$marker"; exit "$rc"'
+
+      - name: Check installed Note UID on API35 (actual 16384-byte pages)
+        id: api35
+        if: ${{ !cancelled() && steps.payload.outcome == 'success' && steps.kvm.outcome == 'success' }}
+        timeout-minutes: 25
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          system-image-api-level: 35
+          target: google_apis_ps16k
+          arch: x86_64
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -accel on -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-linux-hw-accel: false
+          disable-animations: true
+          avd-name: note-ownership-api35-16kb
+          force-avd-creation: true
+          script: >-
+            bash -c 'set -euo pipefail;
+            marker="$EVIDENCE_ROOT/checker-api35-16kb.status";
+            printf "started\n" > "$marker";
+            cd "$NOTE_ROOT";
+            if python3 tool/ci/check_note_native_ownership.py
+            --probe "$PROBE_PATH" --target-apk "$TARGET_APK" --test-apk "$TEST_APK"
+            --expected-api 35 --expected-page-size 16384 --evidence "$EVIDENCE_ROOT/api35-16kb";
+            then rc=0; else rc=$?; fi;
+            printf "%s\n" "$rc" > "$marker"; exit "$rc"'
+
+      - name: Require both original action outcomes and completed checker evidence
+        if: ${{ always() }}
+        env:
+          API29_OUTCOME: ${{ steps.api29.outcome }}
+          API29_CONCLUSION: ${{ steps.api29.conclusion }}
+          API35_OUTCOME: ${{ steps.api35.outcome }}
+          API35_CONCLUSION: ${{ steps.api35.conclusion }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          evidence = Path(os.environ["EVIDENCE_ROOT"])
+          payload = json.loads((evidence / "payload-identity.json").read_text()) if (evidence / "payload-identity.json").is_file() else None
+          rows = []
+          for profile, api, pages, prefix in (("api29", 29, 4096, "API29"), ("api35-16kb", 35, 16384, "API35")):
+              row = {"profile": profile, "actionOutcome": os.environ[prefix + "_OUTCOME"],
+                     "actionConclusion": os.environ[prefix + "_CONCLUSION"], "passed": False}
+              try:
+                  marker = (evidence / ("checker-" + profile + ".status")).read_bytes()
+                  row["checkerMarker"] = marker.decode("ascii", "strict")
+                  assert marker == b"0\n", "Missing/incomplete/nonzero checker completion"
+                  assert row["actionOutcome"] == row["actionConclusion"] == "success", "Emulator action did not succeed"
+                  report = json.loads((evidence / profile / "native-ownership-result.json").read_text())
+                  assert report["status"] == "passed" and report["nativeOwnershipFeasibility"] is True, "Checker has no passing native result"
+                  assert report["scope"] == "note-uid-native-ownership", "Wrong result scope"
+                  assert report["expectedApi"] == api and report["expectedPageSize"] == pages, "Wrong result profile"
+                  assert payload is not None and report["inputs"] == payload["inputs"], "Checker inputs differ from built/verified APKs"
+                  hosted = report["hosted"]
+                  assert hosted["githubSha"] == os.environ["GITHUB_SHA"], "Result belongs to another revision"
+                  assert hosted["pullRequestHeadSha"] == (os.environ["PR_HEAD_SHA"] or None), "PR head mismatch"
+                  for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB"):
+                      assert hosted[key] == os.environ[key], "Result belongs to another run/attempt/job"
+                  row["passed"] = True
+              except (AssertionError, OSError, ValueError, KeyError, TypeError) as error:
+                  row["error"] = str(error)
+                  print("::error::" + profile + ": " + str(error))
+              rows.append(row)
+          evidence.mkdir(parents=True, exist_ok=True)
+          result = {"scope": "note-uid-native-ownership", "profiles": rows,
+                    "passed": all(row["passed"] for row in rows),
+                    "signing": "Ephemeral debug signing only",
+                    "rendererAcceptance": False, "nextUidAcceptance": False,
+                    "productExtensionParity": False, "releaseAcceptance": False}
+          (evidence / "workflow-gate.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write("### Installed Note-UID native ownership\n\n")
+              for row in rows:
+                  summary.write("- {profile}: {status}; emulator action: {actionOutcome}.\n".format(
+                      **row, status="passed" if row["passed"] else "failed"))
+              summary.write("\nDebug-only native mechanism feasibility. No renderer, Next UID, product/extension parity, public transport, OHOS or release acceptance.\n")
+          raise SystemExit(0 if result["passed"] else 1)
+          PY
+
+      - name: Preserve installed image and AVD metadata
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+
+          evidence = Path(os.environ["EVIDENCE_ROOT"]) / "emulator-metadata"
+          evidence.mkdir(parents=True, exist_ok=True)
+          sdk = Path(os.environ.get("ANDROID_SDK_ROOT") or os.environ["ANDROID_HOME"])
+          avds = Path.home() / ".android/avd"
+          for profile, api, target, avd in (
+              ("api29", 29, "google_apis", "note-ownership-api29"),
+              ("api35-16kb", 35, "google_apis_ps16k", "note-ownership-api35-16kb"),
+          ):
+              inputs = {
+                  "package.xml": sdk / "system-images" / ("android-" + str(api)) / target / "x86_64/package.xml",
+                  "source.properties": sdk / "system-images" / ("android-" + str(api)) / target / "x86_64/source.properties",
+                  "config.ini": avds / (avd + ".avd/config.ini"),
+              }
+              for name, source in inputs.items():
+                  if source.is_file():
+                      assert source.stat().st_size <= 1024 * 1024, "Oversized emulator metadata"
+                      shutil.copyfile(source, evidence / (profile + "-" + name))
+          PY
+
+      - name: Upload debug-only probe, APKs and failure diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: qflistudio-note-native-ownership-${{ github.run_id }}-${{ github.run_attempt }}-diagnostics
+          path: |
+            QFLIProjects/qflistudio-note/build/ci/native-ownership/
+            QFLIProjects/qflistudio-note/build/app/outputs/apk/debug/app-debug.apk
+            QFLIProjects/qflistudio-note/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
