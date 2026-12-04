@@ -24,7 +24,7 @@ would arrive with its quotes attached and fail the in-build pin assertions.
 | min SDK | `29` | Extension is loaded by Next's API 29 probe; contract requires API 29, 35+, and x86_64 16 KiB coverage |
 | ABIs | `arm64-v8a,x86_64` | Contract §13.1 universal package; one APK, no splits |
 | Driver | `libqfli_toolchain.so` | Contract §13.1 driver basename |
-| Contract | `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` | Amendment 4 (decoded opaque ASCII identities), design blob `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`; preserves amendments 1–3, including amendment 3 `2ceb001003b4185b01544242116bb7fb0d07e1e4` |
+| Contract | `67b384e0be946af43796852ceb920f15ee0b5c42` | Amendment 5 (decoded lease packageName grammar), design blob `40c81bc0e2da3c9339ecaab8c0069627d92c637a`; preserves amendments 1–4, including amendment 4 `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` |
 | Extension ID | `com.azurekiln.qfli.note.toolchain` | Contract §13.1: product id plus `.toolchain` |
 | Payload root | `src/main/jniLibs` | Gitignored staging path inside this module (`.gitignore:*.so`). The directory is created by the producer, so it may be absent until stages run |
 | Version | `0.0.0-scaffold` | Scaffold marker. An `assemble`, `bundle` or `install` task whose name contains `release` requires `-PtoolchainVersion` and `-PtoolchainVersionCode` |
@@ -38,7 +38,7 @@ runtime's own receipt, not asserted by this scaffold. Do not add an NDK pin from
 another repository's Gradle file: a foreign NDK version is not evidence for our
 Dart-built runtime.
 
-## What amendments 3 and 4 do not add here
+## What amendments 3–5 do not add here
 
 Amendment 3 adds recursive canonical JSON escaping with exact byte/digest
 vectors, required nonempty unique statement and script `queryModes`, compiled
@@ -53,6 +53,15 @@ Named path grammars, canonical escaping and closed schemas remain unchanged.
 Hosted A45 applies when an owning codec is implemented. This scaffold has no
 engine, archive-ID or delivered-artifact parser, so pin adoption adds no unused
 token helper and no claim that A45 has run.
+
+Amendment 5 defines request and echoed lease `packageName` as a complete decoded
+fullmatch of `[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+`, with 3..223
+UTF-8 bytes after JSON decoding. It keeps syntax validation separate from Next's
+catalog/installed-identity checks and host/Core event correlation. The scaffold
+has no request/lease or `accepted` event codec. Its fixed product and extension
+identity assertions remain exact. Add hosted A46 with the real protocol boundary,
+not an unused validator; neither pin adoption nor the shell-UID renderer corpus
+establishes A46, Core S3 or Next-UID acceptance.
 
 None of this gives the scaffold a capability. The container still advertises
 `actions=[]` and `commands={}`, because the backend is not green and no action can

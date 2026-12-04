@@ -29,7 +29,7 @@ env:
   DART_REF: fa8c1270c374c1346931583a17c3b7f278d3822d
   FLUTTER_REF: ae9b586f34a8443573f82ef57c3bf914a908cbf7
   FLUTTER_VERSION: '3.50.1'
-  NEXT_CONTRACT_REF: bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd
+  NEXT_CONTRACT_REF: 67b384e0be946af43796852ceb920f15ee0b5c42
   # depot_tools is pinned to one immutable commit; DEPOT_TOOLS_UPDATE=0 stops
   # every self-update path from moving it afterwards.
   DEPOT_TOOLS_REF: 46b5f069accc4e06df93ef943b3c7490be50058f

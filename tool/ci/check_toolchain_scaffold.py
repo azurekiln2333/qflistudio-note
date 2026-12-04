@@ -36,11 +36,11 @@ ROOT_NAME = "qfli-note-toolchain"
 # and verifies this exact digest before executing Gradle.
 GRADLE_BIN_SHA256 = "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746"
 
-# Frozen Next contract: amendment 4 (decoded opaque ASCII identities),
-# design blob 9ea3fe76c25afe3e007d338c06b15d4dd84892fc.
+# Frozen Next contract: amendment 5 (decoded lease packageName grammar),
+# design blob 40c81bc0e2da3c9339ecaab8c0069627d92c637a.
 # A scaffold that silently drifts off the frozen contract is worse than no
 # scaffold, so the pin is asserted here as an exact value, not only as a shape.
-CONTRACT_SHA = "bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd"
+CONTRACT_SHA = "67b384e0be946af43796852ceb920f15ee0b5c42"
 
 PIN_KEYS = (
     "extension-root",
