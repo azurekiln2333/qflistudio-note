@@ -146,3 +146,43 @@ Wrong: persist `READ | WRITE` unconditionally. Correct: mask provider-returned f
 
 Wrong: hide online UI while leaving a callable browser/login handler. Correct:
 refuse at the native channel boundary and test that no online side effect ran.
+
+## Cross-app receiver input-release gate
+
+### Scope and signatures
+
+This gate applies to the separate OHOS toolchain receiver, not the existing
+document-open queue. At accepted Core S3 `97cad7ed`,
+`ReceiverProjectStage.release(): Promise<boolean>` must await actual temporary
+input cleanup without cancellation. The receiver host stops the runtime, awaits
+release, then attempts the correlated terminal. Unconfirmed cleanup retains
+registry and lease ownership. See the immutable identities in
+`../../tasks/12-02-cross-app-toolchains/research/core-distribution-receipt.md`.
+
+### Contract and error cases
+
+| Observation | Required outcome |
+| --- | --- |
+| Initial public Want read succeeds | Establish initial access only |
+| FD closed or Ability destroyed | Do not infer input grant release |
+| Persisted grant revoked | Do not infer temporary Want grant release |
+| Input release returns false or is unconfirmed | Retain failure, registry and lease ownership |
+| Output expires after 900000 ms | Apply only to output artifacts |
+| Actual input release and correlated terminal are independently observed | Evaluate the remaining platform gates |
+
+### Cases and required assertions
+
+Base case: copied admitted Markdown bytes can be rendered by an internal view
+while the receiver profile remains unavailable. Good route evidence must show
+an initial successful open, then a denied fresh open on the same still-existing
+URI under the same recipient identity, then delivered correlated terminal.
+Cover ordinary-app API18/24 as applicable and stop/failure paths. Bad case:
+deleting the source file to cause the denied open proves no permission change.
+
+Next owns the SDK/lifecycle receipt or a reviewed amendment that defines who
+releases, observes and reports, including lost-terminal handling. Mock host
+tests, successful HAP compilation and source synchronization do not establish
+these OS observations. Keep the receiver unavailable until adoption.
+
+Wrong: return release=true after FD close and report confirmedStop. Correct:
+wait for the adopted actual-release route; retain ownership when unconfirmed.
