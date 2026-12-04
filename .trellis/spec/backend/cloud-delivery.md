@@ -382,6 +382,19 @@ the transport closed. Keep PID/start identity checks and bounded cleanup on
 success, failure and cancellation. Do not erase device staging before owned
 processes and pipes have been accounted for.
 
+Record failed-case stdout/stderr size, hash and at most 4096 trailing bytes from
+the closed fixed-corpus captures before raising the final gate error. Separate
+failure-time ADB status/observed byte counts from cleanup-time wait and exit
+records. A VM that exits before request transmission is a startup failure, even
+when its supervisor supplies an identity-bound wait record; it is not observed
+successful launch or fast corpus completion.
+
+For Android mksh background launches, preserve the original input in the parent
+with `exec 3<&0`, launch the child with `<&3 3<&- &`, save `$!`, then close the
+parent's descriptor 3. `<&0 &` is insufficient: mksh redirects background stdin
+to `/dev/null` before applying the child's explicit redirections. Preserve the
+single supervised VM, binary stdout/stderr and existing wait/reap identity.
+
 ### Wrong and correct
 
 Wrong: infer 16 KiB execution from ELF alignment or the SDK package directory.

@@ -151,3 +151,39 @@ pre-rejection diagnostics. Keep actual command syntax/output contracts in the
 cloud-delivery spec. Keep mandatory aggregate checks and calibrations separate
 from mere workflow conclusions. No corpus, product, Next-UID or release pass
 follows from either failed run.
+
+### Preserve the first real Android process failure
+
+Head `25ac8a7bdb527bb93c8524696355a0c23a950dcb`, runtime run `47301301543`,
+x64 job `144933231335`, used checkout `7eb9d928b09e5c68d40694e1d148aa1d6b28816d`.
+Both profiles returned emulator-version exit 0. The API 29 cancellation control
+then reported output before EOF; API 35 reported process exit before EOF. Neither
+message identified the underlying VM diagnostic because case captures remained
+only in the uploaded evidence. Both gates correctly failed, with no corpus pass.
+
+Emit bounded tails from the closed fixed-corpus stdout/stderr captures after
+cleanup and before rejecting the case. Keep size/hash records and the original
+binary evidence. Record the local ADB exit status and observed byte counts at
+failure separately from cleanup's later wait/exit results. These diagnostics do
+not change EOF, cancellation, process identity or cleanup acceptance.
+
+Static review also found that the launch fallback could mark an already-exited
+VM as observed before sending any request. The request is sent only after
+`start()` returns, so a completed corpus cannot explain that branch. Retain the
+identity-bound wait evidence and fail startup instead of accepting it as launch
+proof. Fresh hosted results must identify the runtime failure before repair.
+
+### Preserve Android mksh background input
+
+Independent source review identified a launcher defect in `<&0 &`. At AOSP mksh
+commit `2e46594a0b7f5014d1a6751020dabe80e576c954`, `src/exec.c:275-281` marks
+background execution, `:71-73` enters `exchild`, and `src/jobs.c:578-591`
+replaces background stdin with `/dev/null` before `:607` reenters `execute`.
+The child's explicit redirections are applied later at `src/exec.c:143-158`.
+Thus `<&0` copies the substituted descriptor, not the original ADB input.
+
+Save the input descriptor in the parent before background execution. The child
+duplicates it onto stdin and closes its extra descriptor; the parent closes its
+copy after retaining `$!`. The process tree, wait identity and output pipes stay
+unchanged. This corrects the source-proven input loss; fresh hosted VM diagnostics
+and the unchanged binary/EOF/cancel controls must establish the runtime outcome.
