@@ -26,6 +26,8 @@ It is not the renderer or an extension driver. No feature becomes available.
   NDK build, debug/test APK build, installation and API29/actual16KiB execution.
 - `tool/ci/check_note_native_ownership.py`: hosted-only instrumentation invocation
   and strict result/evidence check. Download no artifact to a local checkout.
+- `tool/ci/test_note_native_ownership.py`: hosted checker rejection regressions.
+  Authored proof fixtures establish checker behavior, not Android execution.
 
 ## Shared component interface
 
@@ -90,8 +92,22 @@ strings. `termAcknowledged` and `pinnedAtGroupKill` are booleans.
   latter leads a separate session and group. Both report their actual probe
   parent PID, acknowledge TERM 15 and exit by KILL 9 (CLD_KILLED 2, status 9,
   raw wait status 9). All four process IDs are positive and distinct.
-- `childCensus`: `afterRootExit` contains exactly the three fixture PIDs in any
-  order, `afterCleanup` is empty.
+- `childCensus`: exact keys `method` (`proc-numeric-pid-ppid`), `claim`
+  (`fixed-three-fixtures`), `universalCompleteness` (false), six stage objects,
+  `preflightWait` and `beforeAdoptionWaits`. Stage names are `preflight`,
+  `beforeRootExit`, `afterRootExit`, `beforeTerm`, `beforeKill` and
+  `afterCleanup`. Each stage contains exactly `matchedPids`,
+  `directoryReadComplete`, `selfObserved`, `numericEntries`, `parsedStats`
+  and `skippedStats`. The latter counts `enoent`, `esrch`, `eacces` and
+  `eperm` only. Numeric entries equal parsed stats plus those skipped counts.
+  Both stage booleans must be true. `preflight` and `afterCleanup` match no
+  PIDs. `beforeRootExit` matches only the leader. The other three stages must
+  match exactly the three independently known fixture PIDs, in any order.
+- `childCensus.preflightWait` contains `return:-1` and `errno:10` from a
+  non-reaping P_ALL WNOWAIT check before fork. `beforeAdoptionWaits` contains
+  exactly two objects with `pid`, `return:-1` and `errno:10` for the two
+  leaves while their live parent is still the leader. No signal is sent in
+  this negative control. Same UID and ancestry do not imply wait ownership.
 - `heldPipes`: `stdoutRead`, `stdoutErrno`, `stderrRead`, `stderrErrno`,
   `stdoutBytes`, `stderrBytes`. Both reads return -1 with EAGAIN 11 after four
   bytes per stream while the escaped child still owns the writers.
@@ -114,3 +130,37 @@ completed checker marker for each profile. Preserve diagnostics on failure.
 Scope is installed Note-UID native mechanism feasibility only: no actual renderer,
 Next UID, product/extension byte identity, public transport, HTTP, OHOS or release
 acceptance. Arm64 execution is outside this first slice.
+
+## Bounded census revision
+
+Run `47363348082` at PR head
+`ee5ad9e3d26813bdfcba092033017ec60df2c2cd` failed before pipe creation or
+fork. API29 reported `/proc/self/task/4186/children` open ENOENT (2); API35
+reported `/proc/self/task/3221/children` with the same failure. That run does
+not establish census, reaping or pipe-EOF success.
+
+The revised probe enumerates numeric entries from a real `/proc` directory
+stream and parses each observed PID's stat record. It selects only PPid equal
+to the probe PID. The expected fixture set comes separately from fork and READY
+events. Never query the known PIDs to supplement a missing enumeration result.
+The three fixtures stop creating children before READY; the unreaped leader
+and waiting leaves remain stable during the post-adoption scans.
+
+Each scan must reach directory EOF, observe the probe's own PID and start ticks,
+remain inside the original monotonic deadline, and visit at most 32768 directory
+entries. Duplicate PIDs, malformed stat data, excess children, other IO errors
+and incomplete scans fail. ENOENT, ESRCH, EACCES and EPERM on a stat read are
+counted and skipped. A skipped fixture still fails the independent exact-set
+comparison. No hidden or dynamic-tree completeness follows from visible entries.
+
+Retain WNOWAIT ownership, start ticks, PGID/session checks and the pinned leader
+before every group signal. The final gate still requires actual reap, dual
+native read EOF and ECHILD. Empty enumeration alone proves no cleanup.
+
+The hosted checker tests reject a missing/duplicate/replaced fixture, a leaf in
+the pre-adoption direct set, missing non-child ECHILD, incomplete/stat-accounting
+errors, false universal-completeness claims, live final waits, missing EOF and
+altered package/UID/hash bindings. The installed API29/API35 runs must both pass
+the actual revised probe. Passing this fixed-fixture slice does not accept the
+PR5 arbitrary-tree supervisor design or satisfy its startup census requirement.
+That production design, Next-UID execution and preview availability remain open.

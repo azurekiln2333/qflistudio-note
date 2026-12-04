@@ -493,6 +493,48 @@ def instrumentation_proof(output: bytes) -> dict:
     return strict_json(proofs[0][1])
 
 
+def verify_census(value: object, fixture_ids: list[int]) -> None:
+    stages = {"preflight": [], "beforeRootExit": fixture_ids[:1],
+              "afterRootExit": fixture_ids, "beforeTerm": fixture_ids,
+              "beforeKill": fixture_ids, "afterCleanup": []}
+    census = exact_object(value, set(stages) | {"method", "claim", "universalCompleteness",
+                          "preflightWait", "beforeAdoptionWaits"}, "childCensus")
+    require(census["method"] == "proc-numeric-pid-ppid"
+            and census["claim"] == "fixed-three-fixtures"
+            and census["universalCompleteness"] is False,
+            "Census must retain its bounded fixed-fixture scope")
+    for name, expected in stages.items():
+        stage = exact_object(census[name], {"matchedPids", "directoryReadComplete", "selfObserved",
+                             "numericEntries", "parsedStats", "skippedStats"}, "census." + name)
+        matches = stage["matchedPids"]
+        require(type(matches) is list and len(matches) == len(expected), "Wrong census size: " + name)
+        require(sorted(integer(item, "census pid", 2) for item in matches) == sorted(expected),
+                "Census differs from the independent fixture set: " + name)
+        require(stage["directoryReadComplete"] is True and stage["selfObserved"] is True,
+                "Incomplete census: " + name)
+        entries = integer(stage["numericEntries"], name + ".numericEntries", 1, 32768)
+        parsed = integer(stage["parsedStats"], name + ".parsedStats", len(expected) + 1, entries)
+        skipped = exact_object(stage["skippedStats"], {"enoent", "esrch", "eacces", "eperm"},
+                               name + ".skippedStats")
+        require(parsed + sum(integer(count, name + ".skippedStats." + key, 0, entries)
+                             for key, count in skipped.items()) == entries,
+                "Census stat accounting differs from directory entries: " + name)
+    preflight = exact_object(census["preflightWait"], {"return", "errno"}, "preflightWait")
+    require(integer(preflight["return"], "preflightWait.return", -1) == -1
+            and integer(preflight["errno"], "preflightWait.errno") == 10,
+            "Preflight lacks non-reaping ECHILD evidence")
+    waits = census["beforeAdoptionWaits"]
+    require(type(waits) is list and len(waits) == 2, "Missing before-adoption negative controls")
+    waited_ids = []
+    for raw in waits:
+        wait = exact_object(raw, {"pid", "return", "errno"}, "beforeAdoptionWait")
+        waited_ids.append(integer(wait["pid"], "beforeAdoptionWait.pid", 2))
+        require(integer(wait["return"], "beforeAdoptionWait.return", -1) == -1
+                and integer(wait["errno"], "beforeAdoptionWait.errno") == 10,
+                "Leaf was not rejected as a non-child before adoption")
+    require(sorted(waited_ids) == sorted(fixture_ids[1:]), "Negative controls do not identify both leaves")
+
+
 def verify_proof(proof: dict, uid: int, installed: str, expected_hash: str,
                  api: int, page_size: int) -> None:
     wrapper_keys = {"schema", "scope", "native", "targetPackage", "targetUid", "installedPath",
@@ -542,11 +584,7 @@ def verify_proof(proof: dict, uid: int, installed: str, expected_hash: str,
         for name, expected in (("termSignal", 15), ("killSignal", 9), ("waitidCode", 2), ("waitidStatus", 9), ("waitStatus", 9)):
             require(integer(child[name], role + "." + name) == expected, "Wrong child signal/wait: " + role + "." + name)
     require(len(set(ids)) == 4, "Probe/fixture PIDs are not distinct")
-    census = exact_object(observations["childCensus"], {"afterRootExit", "afterCleanup"}, "childCensus")
-    require(type(census["afterRootExit"]) is list and len(census["afterRootExit"]) == 3
-            and type(census["afterCleanup"]) is list and not census["afterCleanup"], "Invalid child census")
-    require(sorted(integer(value, "census pid", 2) for value in census["afterRootExit"]) == sorted(ids[1:]),
-            "Census differs from the three owned fixtures")
+    verify_census(observations["childCensus"], ids[1:])
     expected_held = {"stdoutRead": -1, "stdoutErrno": 11, "stderrRead": -1, "stderrErrno": 11,
                      "stdoutBytes": 4, "stderrBytes": 4}
     held = exact_object(observations["heldPipes"], set(expected_held), "heldPipes")
@@ -616,7 +654,8 @@ def main() -> int:
     commands = Commands(evidence)
     try:
         root = Path(__file__).resolve().parents[2]
-        sources = ["tool/ci/check_note_native_ownership.py", "tool/ci/native/note_ownership_probe.c",
+        sources = ["tool/ci/check_note_native_ownership.py", "tool/ci/test_note_native_ownership.py",
+                   "tool/ci/native/note_ownership_probe.c",
                    "android/app/src/androidTest/java/com/azurekiln/qfli/note/NativeOwnershipTest.java",
                    "android/app/src/androidTest/AndroidManifest.xml",
                    "android/app/build.gradle.kts", ".github/workflows/note-native-ownership.yml",
