@@ -323,6 +323,16 @@ creating output or starting processes. Validate the installed image's exact
 its metadata declares `page_size_16kb`. Also require live `getconf PAGE_SIZE`,
 API, ABI, UID and boot identity; selecting an image name alone is insufficient.
 
+Parse `adb -s <serial> features` as one feature per line. Its CLI output is not
+the comma-separated transport representation. Require the exact `shell_v2`
+feature, then calibrate raw binary/EOF behavior and a nonzero remote exit with
+`adb -s <serial> shell -T -e none -n 'exit 37'`. Require exit 37 with empty
+stdout/stderr; a successful zero-exit command cannot establish exit propagation.
+Query the installed emulator with `-no-window -version` on headless runners.
+Keep the bounded command output and exit status before rejecting version-query
+failure, so the next investigation can distinguish launcher errors from missing
+identity. Preserve the mandatory zero-exit version query and all device checks.
+
 ### Validation and errors
 
 The two emulator actions may use `continue-on-error` only to collect both

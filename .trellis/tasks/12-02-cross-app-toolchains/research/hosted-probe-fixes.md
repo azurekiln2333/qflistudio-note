@@ -122,3 +122,32 @@ the 12-file pin/planning change. A46 remains pending at the real wire boundary.
 Core S3, Next-UID, three-surface product routing, same-ABI package identity,
 OHOS receiver and release acceptance remain open. Keep the task in progress and
 the profiles unavailable.
+
+### Successful KVM startup exposed two metadata assumptions
+
+Head `9a27ee1e345a1bbc24c231a696a241449c572124`, runtime run `47285213970`,
+x64 job `144880269050`, used checkout `4cd7f7e6a0f4fa26efbe756894bbf5c96ac81134`.
+The KVM preflight observed a character device with mode 666 and read/write
+access. Both emulators booted. The checker then rejected the feature list
+because it split `adb features` output on commas instead of lines. The strict
+aggregate correctly failed. Commit `0306013049e84ece42331ccc5f99d49cd6af284a`
+corrected the CLI parser, logged negotiated features and added a real remote
+exit-37 calibration without changing the shell-v2 requirement.
+
+Run `47292154268`, x64 job `144902886857`, at that head used checkout
+`0f764654886349f4038d362b2460ea510ce99581`. Both profiles booted and returned
+`shell_v2` with feature-query exit 0. Both then failed at the separate emulator
+version query, before transport calibration or any corpus execution. The old
+query discarded its captured diagnostic on nonzero exit; its exact failure
+reason was therefore not recorded. Use the installed executable's supported
+headless version path and retain bounded output, exit status and file hashes
+before requiring success. This requires fresh hosted results, not a relabelled
+pass. AOSP QEMU source `ae9d18d2b6261179fbd57fffec720a04f7bfb053`,
+`android/emulator/main-emulator.cpp`, recognizes `-version` and `-no-window`
+and selects the headless executable without Qt setup.
+
+The failure class is an implicit CLI boundary assumption, compounded by missing
+pre-rejection diagnostics. Keep actual command syntax/output contracts in the
+cloud-delivery spec. Keep mandatory aggregate checks and calibrations separate
+from mere workflow conclusions. No corpus, product, Next-UID or release pass
+follows from either failed run.

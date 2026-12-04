@@ -994,8 +994,21 @@ def prepare_device(adb: Adb, sdk: Path, image_package: str,
     (out / "image-package.xml").write_bytes(package_bytes)
     code, version, err = small([adb.prefix[0], "version"])
     require(code == 0 and not err, "cannot record ADB version")
-    code, emulator, stderr = small([str(sdk / "emulator/emulator"), "-version"], timeout=10)
-    require(code == 0, "cannot record emulator version")
+    # AOSP qemu ae9d18d2b6261179fbd57fffec720a04f7bfb053:
+    # android/emulator/main-emulator.cpp:587-589,656-658,1123-1125,1300-1313
+    # supports version queries on the headless executable without Qt setup.
+    emulator_command = [str(sdk / "emulator/emulator"), "-no-window", "-version"]
+    code, emulator, stderr = small(emulator_command, timeout=10)
+    stdout_path, stderr_path = out / "emulator-version.stdout.log", out / "emulator-version.stderr.log"
+    stdout_path.write_bytes(emulator)
+    stderr_path.write_bytes(stderr)
+    version_probe = {"command": emulator_command, "exitCode": code,
+                     "stdout": identity(stdout_path, False), "stderr": identity(stderr_path, False),
+                     "stdoutTail": emulator[-4096:].decode("utf-8", "replace"),
+                     "stderrTail": stderr[-4096:].decode("utf-8", "replace")}
+    write_json(out / "emulator-version.json", version_probe)
+    print(json.dumps({"kind": "note-emulator-version", **version_probe}, sort_keys=True), flush=True)
+    require(code == 0, "cannot record emulator version (exit %d; see emulator-version.json)" % code)
     return {**values, "serial": adb.serial,
             "imagePackage": "system-images;android-%d;%s;x86_64" % (api, target),
             "imageSourceProperties": identity(props_path), "imageRevision": properties["Pkg.Revision"],
