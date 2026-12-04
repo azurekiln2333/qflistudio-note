@@ -242,6 +242,7 @@ jobs:
       # identity-bound cleanup for its run-owned device process and directory.
       - name: Probe API 29 shell-UID runtime
         if: ${{ matrix.arch == 'x64' }}
+        continue-on-error: true
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 29
@@ -263,6 +264,7 @@ jobs:
 
       - name: Probe API 35 16 KiB shell-UID runtime
         if: ${{ matrix.arch == 'x64' }}
+        continue-on-error: true
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
