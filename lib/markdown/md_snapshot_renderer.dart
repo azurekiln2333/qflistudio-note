@@ -200,6 +200,18 @@ abstract final class MarkdownSnapshotRenderer {
   static String assetUrlFor(String path) =>
       'assets/${path.split('/').map(Uri.encodeComponent).join('/')}';
 
+  /// Resolve a local image against an already admitted project entry.
+  /// The caller must look up the result in the received file map.
+  static String? projectImagePath({required String entry, required String src}) {
+    if (MarkdownResourcePolicy.classify(src) != MarkdownResourceKind.localFile) {
+      return null;
+    }
+    return _SnapshotResourceResolver._normalizedImagePath(
+      p.posix.dirname(entry),
+      _SnapshotResourceResolver._pathPart(src),
+    );
+  }
+
   /// 渲染快照为完整 HTML。
   ///
   /// [admittedAssets] 是 Next 已登记受理的规范相对路径，例如 `img/图 一.png`。
@@ -294,22 +306,41 @@ final class _SnapshotResourceResolver
   }
 
   MarkdownExportImage _localImage(String src, String alt) {
-    final outside = MarkdownExportImage.blocked(
-      MarkdownSnapshotRenderer.outsideLabel(alt: alt),
-    );
-    final value = src.trim();
-    final cut = value.indexOf(_queryOrFragment);
-    final withoutFragment = cut < 0 ? value : value.substring(0, cut);
+    final withoutFragment = _pathPart(src);
     if (withoutFragment.isEmpty) {
       return MarkdownExportImage.blocked(
         MarkdownSnapshotRenderer.emptyLabel(alt: alt),
       );
     }
+    final resolved = _normalizedImagePath(entryParent, withoutFragment);
+    if (resolved == null) {
+      return MarkdownExportImage.blocked(
+        MarkdownSnapshotRenderer.outsideLabel(alt: alt),
+      );
+    }
+    if (!admitted.contains(resolved)) {
+      return MarkdownExportImage.blocked(
+        MarkdownSnapshotRenderer.missingLabel(alt: alt),
+      );
+    }
+    return MarkdownExportImage.allowed(_assetUrl(resolved));
+  }
+
+  static String _pathPart(String src) {
+    final value = src.trim();
+    final cut = value.indexOf(_queryOrFragment);
+    return cut < 0 ? value : value.substring(0, cut);
+  }
+
+  static String? _normalizedImagePath(
+    String entryParent,
+    String withoutFragment,
+  ) {
     // 绝对路径、`file:`、盘符与任何 scheme 都不是快照内引用。
     if (_scheme.hasMatch(withoutFragment) ||
         _windowsDrive.hasMatch(withoutFragment) ||
         withoutFragment.startsWith(r'\')) {
-      return outside;
+      return null;
     }
     // 先按字面量 `/` 分段，再分别解码。整串解码会把 `%2F` 变成路径
     // 分隔符；逐段处理才能拒绝编码结构字符，同时让 `%3F` 等转义命中
@@ -326,7 +357,7 @@ final class _SnapshotResourceResolver
           decoded.contains(':') ||
           _control.hasMatch(decoded) ||
           ((decoded == '.' || decoded == '..') && raw != decoded)) {
-        return outside;
+        return null;
       }
       decodedSegments.add(decoded);
     }
@@ -339,14 +370,9 @@ final class _SnapshotResourceResolver
         resolved == '..' ||
         resolved.startsWith('../') ||
         resolved.split('/').any((s) => s == '.' || s == '..' || s.isEmpty)) {
-      return outside;
+      return null;
     }
-    if (!admitted.contains(resolved)) {
-      return MarkdownExportImage.blocked(
-        MarkdownSnapshotRenderer.missingLabel(alt: alt),
-      );
-    }
-    return MarkdownExportImage.allowed(_assetUrl(resolved));
+    return resolved;
   }
 
   /// 只保留页内锚点。快照里没有可导航文档，其它本地目标降级为文字。

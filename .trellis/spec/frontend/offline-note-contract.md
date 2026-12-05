@@ -323,3 +323,30 @@ Correct: split on literal `/`, encode non-ASCII runs in each segment with
 `Uri.encodeComponent`, then decode each segment once with `Uri.decodeComponent`.
 Reject invalid escapes/UTF-8 and encoded structural characters before path
 normalization, then look up the exact admitted path and encode output segments.
+
+## Internal preview ownership
+
+`NotePreviewSnapshot.fromAdmittedBytes` accepts already-admitted bytes, not a
+filesystem root or provider URI. Copy the source and assets synchronously,
+preserve their bytes and count the entry in the 4096-file/32-MiB total. The caller
+retains responsibility for complete capture, MIME admission and no-follow IO.
+
+`NoteBackendFrames` speaks only the existing private backend framing. Validate
+the exact entry/title and unique used assets against the frozen inventory. Do
+not decode resource paths again or render the returned HTML a second time.
+Request metadata is bounded at 2 MiB; the complete response is bounded at
+128 MiB. These are distinct limits in the existing private protocol.
+
+`NoteBackendTransport.start` returns its cancellable handle synchronously.
+Result completion and `cleanedUp` are distinct futures. Cleanup succeeds only
+after spawn settles, the child is reaped and all input/output streams close.
+`NotePreviewCoordinator` revokes the prior document synchronously, coalesces
+pending snapshots and starts or publishes only after confirmed cleanup. A
+cleanup timeout/failure retains active ownership and blocks further launches.
+Observe late results and cleanup without publishing a stale generation.
+
+The three `note_preview_*`/`note_backend_client_test.dart` test files cover
+immutable bytes, frame parity against the existing backend corpus, replacement,
+reentry, cancellation and cleanup races on GitHub-hosted runners. Fake transport
+controls establish internal behavior only. Product routing, concrete transport,
+same-ABI APK bytes and Next-UID execution require separate integration evidence.

@@ -24,6 +24,7 @@ class MarkdownPreview extends StatefulWidget {
     super.key,
     required this.source,
     this.baseDirectory,
+    this.imageBuilder,
     this.controller,
     this.onToggleTask,
     this.onLink,
@@ -37,6 +38,14 @@ class MarkdownPreview extends StatefulWidget {
 
   /// 相对路径图片、链接的解析基准（通常是文档所在目录）。
   final String? baseDirectory;
+
+  /// Overrides all Markdown and HTML image loads for a scoped preview.
+  final Widget Function(
+    String src,
+    String alt,
+    double? width,
+    VoidCallback? link,
+  )? imageBuilder;
   final ScrollController? controller;
 
   /// 预览里勾选任务项。[index] 是源码里第几个任务项（见 [MarkdownAnalysis.taskOffsets]）。
