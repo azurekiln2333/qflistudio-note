@@ -2,6 +2,22 @@
 
 The rollout prerequisite passed. Code and workflow changes use a feature branch and pull request. Run validation and packaging on GitHub-hosted runners.
 
+## Coordination policy — 2026-12-06
+
+This section records the current coordination policy. It adds no product implementation authority.
+The task stays `in_progress` and the current adoption pause stays in force.
+
+- Cloud-only applies to every main agent and every Pi. No local builds or tests of any kind.
+- No local analyzers, lint, dependency install or restore, packaging, emulators or compilation.
+- Validate only in GitHub Actions. Read results with `gh`.
+- Temporary files and worktrees live only under `E:/MyNewProjects/Temp`, never the repository or its two parent directories.
+- Preserve current scope, untracked `icon/`, and other agents' work.
+- Do not create agents or panes. Use only the existing explicit panes.
+- Execution panes: `w9Z:p2` = `newapi/gpt-6.1-sol`; `w9Z:p3`, `w9Z:p4`, `w9Z:p5` = `newapi/deepseek-v4.1-flash`; all with thinking `max`.
+- The watchdog pane `w9Z:p6` is separate from the execution set.
+- Operational retry ceiling is 100. Inspect the actual outcome before resubmitting any mutating operation.
+- Report status directly to workspace coordinator `w9P:p1`. Do not recursively rebroadcast this policy.
+
 ## Dated checkpoint — 2026-12-05
 
 The source checkpoint is main `2c947c2db783ace7e79700f61db33f9e992b2e1b`.
