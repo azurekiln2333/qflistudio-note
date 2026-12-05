@@ -12,16 +12,16 @@
   "assignee": "project",
   "createdAt": "2026-12-02",
   "completedAt": null,
-  "branch": "feat/note-preview-coordinator",
+  "branch": "main",
   "base_branch": "main",
-  "worktree_path": "E:/MyNewProjects/Temp/qflistudio-note-preview-coordinator-20261204",
+  "worktree_path": "E:/MyNewProjects/QFLIProjects/qflistudio-note",
   "commit": null,
-  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/5",
+  "pr_url": "https://github.com/azurekiln2333/qflistudio-note/pull/7",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "PR #4 merged the Android shell UID probe after 27 successful checks. PR #6 adopted the accepted Core S3 revision in six workflow settings after 24 successful checks. See research/core-s3-adoption.md for separate main runs and PR #8 receiver-source checks. The standalone Dart distribution awaits a green Core main pin. Product and device acceptance remain open.",
+  "notes": "The December 5 source checkpoint records merged PRs #5, #6, #7 and #8. Core S3 consumer pins, the internal preview coordinator, synchronized receiver source/model and fixed-fixture installed Note-UID probe are merged. Core's standalone distribution pin is accepted but not adopted by the Note driver. The exact-main workflow receipt, product/extension backend identity, Next-UID acceptance, OHOS input release and release integration remain open. See research/pr5-pr8-checkpoint.md and research/core-distribution-receipt.md.",
   "meta": {
     "contract_authority": {
       "revision": 1,
@@ -37,7 +37,56 @@
       "receipt_path": ".trellis/tasks/12-03-cross-app-toolchains/research/accepted-merge-receipt.md",
       "note_consumer_pin_adoption": "merged_pr_6",
       "note_consumer_pin_merge": "7fe3c85198187256529eb4d8cf7d742175fc2b68",
-      "note_receiver_adoption": "source_checks_passed_pr_8_open"
+      "note_receiver_adoption": "source_model_merged_pr_8_receiver_unavailable",
+      "note_receiver_source_merge": "45ffd0fcc9d15bc8b332ae36ead643cb7a57e7c6"
+    },
+    "core_standalone_distribution": {
+      "state": "delivered_accepted",
+      "implementation_merge": "78ce55729e0c09fc64262703ebf6e666d54e9b84",
+      "receipt_commit": "1f399fb87d52bbdb6672e115ab874a1afc900b00",
+      "receipt_blob": "beecf7bd02f399639adf63f5122967a1c984f715",
+      "receipt_path": ".trellis/tasks/archive/2026-12/12-04-pure-dart-toolchain/accepted-merge-receipt.md",
+      "note_driver_adoption": "not_adopted",
+      "note_consumer_pin": "97cad7ed134f6f9f3f1dae00a1a4a51586b4a524"
+    },
+    "implementation_checkpoint": {
+      "date": "2026-12-05",
+      "main_commit": "2c947c2db783ace7e79700f61db33f9e992b2e1b",
+      "receipt": "research/pr5-pr8-checkpoint.md",
+      "main_workflow_receipt": "pending_at_checkpoint",
+      "task_acceptance": "incomplete",
+      "pull_requests": [
+        {
+          "number": 5,
+          "head_commit": "93fd9fcd8c65762ffce71695179ed14ff17c085b",
+          "merge_commit": "7edcfe337eea801ea9b652bb03eb9c0000e5f3ee",
+          "state": "merged",
+          "scope": "Internal preview snapshot, backend client and coordinator"
+        },
+        {
+          "number": 6,
+          "head_commit": "5ce91891fa967b781666a309455ca2c978edbbc6",
+          "merge_commit": "7fe3c85198187256529eb4d8cf7d742175fc2b68",
+          "state": "merged",
+          "scope": "Core S3 consumer workflow pin adoption"
+        },
+        {
+          "number": 7,
+          "head_commit": "d286ec58ba02cfe5db951af7d678c7f442e0d662",
+          "merge_commit": "2c947c2db783ace7e79700f61db33f9e992b2e1b",
+          "state": "merged",
+          "scope": "Installed Note-UID fixed-three-fixture ownership probe",
+          "successful_pr_checks": 25,
+          "workflow_runs": [47496706000, 47496706004, 47496706019, 47496706029, 47496706035, 47496706046]
+        },
+        {
+          "number": 8,
+          "head_commit": "ae803311b2e07e74b62c2b00e79227118898f145",
+          "merge_commit": "45ffd0fcc9d15bc8b332ae36ead643cb7a57e7c6",
+          "state": "merged",
+          "scope": "Synchronized Core receiver source and copied-project preview model"
+        }
+      ]
     },
     "checkpoint_kind": "dated_source_checkpoint",
     "checkpoint_date": "2026-12-04",
