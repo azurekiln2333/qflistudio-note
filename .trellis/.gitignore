@@ -205,6 +205,7 @@
 !/tasks/12-02-cross-app-toolchains/research/pr4-closeout.md
 !/tasks/12-02-cross-app-toolchains/research/pr5-pr8-checkpoint.md
 !/tasks/12-02-cross-app-toolchains/research/execution-policy-review-20261206.md
+!/tasks/12-02-cross-app-toolchains/research/android-transport-next-slice-20261206.md
 
 # Explicit runtime holds override every allowlist above.
 .developer
