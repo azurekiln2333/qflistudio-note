@@ -400,3 +400,77 @@ single supervised VM, binary stdout/stderr and existing wait/reap identity.
 Wrong: infer 16 KiB execution from ELF alignment or the SDK package directory.
 Correct: retain ELF evidence separately and record the live 16384-byte page size
 with successful process results on the selected emulator.
+
+## 9. Installed Note-UID ownership probe
+
+### Scope and trigger
+
+`note-native-ownership.yml` measures a debug-only executable with three fixed
+child fixtures under the installed Note application UID. It does not execute
+the renderer or establish arbitrary-tree containment, Next UID, product and
+extension parity, OHOS access, or release acceptance. Keep these claims false
+in the aggregate evidence even when both emulator profiles pass.
+
+### Command
+
+On a GitHub-hosted runner, after building the target and instrumentation APKs:
+
+```sh
+python3 tool/ci/check_note_native_ownership.py \
+  --probe "$PROBE_PATH" --target-apk "$TARGET_APK" --test-apk "$TEST_APK" \
+  --expected-api 35 --expected-page-size 16384 --evidence "$EVIDENCE_ROOT/api35-16kb"
+```
+
+The other accepted tuple is API 29 with 4096-byte pages. The target is
+`com.azurekiln.qfli.note`; instrumentation launches the subject as that target
+UID. ADB installs and starts instrumentation, but shell or `run-as` execution
+does not satisfy this gate. The probe exists only in the opted-in debug build.
+
+### Inputs and evidence
+
+Bind the source checkout, PR head, run, attempt and job to the built probe,
+target APK, test APK and installed payload. Require exactly one unchanged
+`lib/x86_64/libqfli_note_ownership_probe.so` in the target APK and none in the
+test APK. Check executable PIE, interpreter, native alignment, both final APK
+ZIP alignments, installed hash, target UID, live API, ABI and page size.
+
+The native census reports `method=proc-numeric-pid-ppid`,
+`claim=fixed-three-fixtures` and `universalCompleteness=false`. Its six stages
+must contain, in order: no child, the leader, all three fixture PIDs, all three
+fixture PIDs, all three fixture PIDs, and no child. Directory traversal must
+complete, observe self and account for parsed and skipped entries. Missing
+fixtures fail; known-PID lookups cannot fill in a missing census observation.
+
+### Validation and error matrix
+
+| Condition | Required result |
+| --- | --- |
+| Missing, duplicate, unexpected or incomplete fixture census | Fail the mechanism gate |
+| Same UID without direct wait ownership | ECHILD negative control; no signal |
+| Leader exits while descendants retain output writers | Observe EAGAIN; root exit is not native EOF |
+| Ownership, start ticks, PGID or SID differs | Reject signaling or acceptance |
+| TERM-resistant group or escaped fixture remains | Require actual KILL and identity-bound reap |
+| Either native EOF or final ECHILD is absent | Fail cleanup evidence |
+| Emulator action, checker marker or source identity differs | Fail aggregate workflow |
+
+### Good, base and bad cases
+
+Good: both installed-UID profiles prove the fixed fixtures, identity-bound
+waits, escalation, native EOFs and final ECHILD. Base: one profile succeeds
+while the other fails; retain that evidence and fail the aggregate. Bad: turn
+these fixture observations into a general supervisor or real-renderer claim.
+
+### Required hosted assertions
+
+Run `test_note_native_ownership.py` on GitHub to reject incomplete fixture sets,
+unaccounted scans, missing ECHILD controls, incorrect package/UID/hash bindings
+and absent final EOFs. Both real emulator actions must independently succeed,
+write exact `0\n` completion markers and bind their reports to the same built
+APKs, checkout, run, attempt and job. Keep failure diagnostics available.
+
+### Wrong and correct
+
+Wrong: interpret `directoryReadComplete` as a universal census of every process
+or use Java stream closure as native-pipe cleanup proof.
+Correct: retain the fixed-three-fixture scope, actual native read/wait evidence
+and separate requirements for the eventual product supervisor.
