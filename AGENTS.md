@@ -24,15 +24,16 @@ Managed by Trellis. Edits outside this block are preserved; edits inside may be 
 
 # QFLI product workspace rules
 
-These rules apply to every agent and every repository under this directory.
+These rules apply to main agents, every Pi, every subagent, and every repository
+under this directory. The prohibition binds each of them directly.
 The user requires all builds and tests to run on GitHub-hosted runners.
 
-- Do not run local builds, tests, benchmarks, emulators, or native compilation.
+- Do not run local builds, any tests, analysis, lint, benchmarks, emulators, or native compilation.
 - Do not run dependency installation, SDK installation, or dependency restore.
 - Do not download build artifacts, installers, SDKs, or build caches to this workspace.
 - Do not run Flutter, Dart, Gradle, CMake, Ninja, Xcode, Hvigor, or package-manager commands that generate output.
 - Read and edit source locally. Inspect Git metadata and text without creating build or test outputs.
-- Run validation through the repository's GitHub Actions workflows. Read results through GitHub API or log output.
+- Run all validation through the repository's GitHub Actions workflows. Read results with gh or the Actions API.
 - Keep artifacts on GitHub. Record immutable source revisions, run IDs, job conclusions, checksums, and signing limitations in Trellis.
 - Keep durable Trellis tasks, specs, research, journals, and project instructions in version control. Keep local runtime/session state and secrets ignored.
 - Use GitHub as the sole remote for migrated clones. Check both fetch and push URLs.
@@ -65,7 +66,7 @@ outputs in place and ignored. Cleanup is inventory-only unless separately approv
 - 回答先给结论，再给证据（file:line、命令输出、SHA、run ID）。不写防御性、含糊的话。真不知道的事只说一句，并写明用什么检查解决。
 - 界面文案直接陈述事实和数据范围，例如"统计从 {date} 开始"。不写"可能未包含……"这类提醒。
 - 每完成一处改动就提交。提交信息用 Conventional Commits，英文祈使句。不加 AI 署名。
-- 临时 worktree、仓库副本和临时文件只建在 `E:\MyNewProjects\Temp\<仓库>-<用途>-<YYYYMMDD>`。
+- 临时 worktree、仓库副本和临时文件只建在 `E:\MyNewProjects\Temp\<仓库>-<用途>-<YYYYMMDD>`。不得放在仓库目录、`E:/MyNewProjects/QFLIProjects` 或 `E:/MyNewProjects`。
 - 校验通过并合入 main 后，把它们移到 `E:\MyNewProjects\Temp\ARecyclerBin\`。worktree 用 `git worktree move` 移动。不要自行删除任何文件，回收目录由用户清空。
 - 不在仓库和工作区目录放临时文件。不提交缓存、日志、下载产物和密钥。
 - 本机不跑构建、测试、分析和依赖安装。全部在 GitHub Actions 跑。gh 已登录，直接读 run 状态和日志。
