@@ -195,6 +195,7 @@
 !/tasks/12-02-cross-app-toolchains/research/producer-and-renderer.md
 !/tasks/12-02-cross-app-toolchains/research/runtime-source-identity.md
 !/tasks/12-02-cross-app-toolchains/research/hosted-probe-fixes.md
+!/tasks/12-02-cross-app-toolchains/research/native-ownership-slice.md
 !/tasks/12-02-cross-app-toolchains/research/core-s3-adoption.md
 !/tasks/12-02-cross-app-toolchains/research/android-shell-green.md
 !/tasks/12-02-cross-app-toolchains/research/core-pure-dart-boundary.md

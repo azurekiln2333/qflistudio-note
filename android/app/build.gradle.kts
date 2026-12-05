@@ -24,6 +24,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "android.test.InstrumentationTestRunner"
     }
 
     buildTypes {
@@ -33,6 +34,34 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+// Opt in only for the hosted ownership slice; ordinary debug and release keep their defaults.
+val nativeOwnershipProbe = providers.gradleProperty("noteNativeOwnershipProbe")
+    .map { it.toBooleanStrict() }.getOrElse(false)
+
+// AGP 9.3 JniLibsApkPackaging uses Property<Boolean>; keepDebugSymbols is a SetProperty.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.androidTest?.packaging?.jniLibs?.excludes?.add("**/libqfli_note_ownership_probe.so")
+        if (nativeOwnershipProbe) {
+            variant.packaging.jniLibs.useLegacyPackaging.set(true)
+            variant.packaging.jniLibs.keepDebugSymbols.add("**/libqfli_note_ownership_probe.so")
+        } else {
+            variant.packaging.jniLibs.excludes.add("**/libqfli_note_ownership_probe.so")
+        }
+    }
+}
+
+// JUnit3 android.test classes are platform optional libraries, not new Maven dependencies.
+val ownershipTestPlatform = androidComponents.sdkComponents.sdkDirectory.map {
+    it.dir("platforms/android-${android.compileSdk}")
+}
+dependencies {
+    add("androidTestCompileOnly", files(
+        ownershipTestPlatform.map { it.file("optional/android.test.runner.jar") },
+        ownershipTestPlatform.map { it.file("optional/android.test.base.jar") },
+    ))
 }
 
 kotlin {

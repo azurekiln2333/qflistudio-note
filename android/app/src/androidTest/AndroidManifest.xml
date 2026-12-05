@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Platform JUnit3 is needed only by this instrumentation APK. -->
+    <application>
+        <uses-library android:name="android.test.runner" android:required="true" />
+    </application>
+</manifest>
